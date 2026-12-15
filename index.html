@@ -485,44 +485,54 @@ function createCharacter(profile){
  return {group,head,mouth,leftArm,rightArm,leftLeg,rightLeg};
 }
 
-async function loadSecondActor(){
- status.textContent="Loading second kitchen character...";
- try{
-  const loader=new GLTFLoader();
-  const gltf=await loader.loadAsync("./models/character.glb");
-  const model=gltf.scene;
-  const box=new THREE.Box3().setFromObject(model);
-  const size=box.getSize(new THREE.Vector3());
-  const centre=box.getCenter(new THREE.Vector3());
-  if(size.y>0){
-   const scale=3.3/size.y;
-   model.scale.setScalar(scale);
-   model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
-  }
-  model.traverse(object=>{
-   if(object.isMesh){
-    object.castShadow=true;
-    object.receiveShadow=true;
-   }
-  });
-  secondActorRoot.add(model);
-  attachCabangileFace(model,"second");
-  secondAnimationClips=gltf.animations||[];
-  if(secondAnimationClips.length){
-   secondMixer=new THREE.AnimationMixer(model);
-   const idle=secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")||secondAnimationClips[0];
-   secondCurrentAction=secondMixer.clipAction(idle);
-   secondCurrentAction.play();
-  }
-  registerCabangileActor("second_actor","Second Character",secondActorRoot,secondMixer,secondAnimationClips);
-  console.log("Second actor loaded. Animations:",secondAnimationClips.map(c=>c.name));
-  status.textContent="Chef Woman and second character loaded.";
- }catch(error){
-  console.error("SECOND ACTOR LOAD ERROR:",error);
-  status.textContent="Second character error: "+error.message;
- }
-}
+let secondActorLoadPromise=null;
 
+function loadSecondActor(){
+ if(secondActorLoadPromise)return secondActorLoadPromise;
+
+ secondActorLoadPromise=(async()=>{
+  status.textContent="Loading second kitchen character...";
+  try{
+   const loader=new GLTFLoader();
+   const gltf=await loader.loadAsync("./models/character.glb");
+   const model=gltf.scene;
+   const box=new THREE.Box3().setFromObject(model);
+   const size=box.getSize(new THREE.Vector3());
+   const centre=box.getCenter(new THREE.Vector3());
+   if(size.y>0){
+    const scale=3.3/size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
+   }
+   model.traverse(object=>{
+    if(object.isMesh){
+     object.castShadow=true;
+     object.receiveShadow=true;
+    }
+   });
+   secondActorRoot.add(model);
+   attachCabangileFace(model,"second");
+   secondAnimationClips=gltf.animations||[];
+   if(secondAnimationClips.length){
+    secondMixer=new THREE.AnimationMixer(model);
+    const idle=secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")||secondAnimationClips[0];
+    secondCurrentAction=secondMixer.clipAction(idle);
+    secondCurrentAction.play();
+   }
+   registerCabangileActor("second_actor","Second Character",secondActorRoot,secondMixer,secondAnimationClips);
+   console.log("Second actor loaded. Animations:",secondAnimationClips.map(c=>c.name));
+   status.textContent="Chef Woman and second character loaded.";
+   return true;
+  }catch(error){
+   console.error("SECOND ACTOR LOAD ERROR:",error);
+   status.textContent="Second character error: "+error.message;
+   secondActorLoadPromise=null;
+   return false;
+  }
+ })();
+
+ return secondActorLoadPromise;
+}
 function clearActor(){
  if(mixer)mixer.stopAllAction();
  while(actorRoot.children.length){
@@ -877,11 +887,16 @@ async function playNextLine(){
  startPendingSpeech();
 }
 
-document.getElementById('playDrama').addEventListener('click',()=>{
+document.getElementById('playDrama').addEventListener('click',async()=>{
  try {
   if(!dramaLines.length)throw new Error("Wait for the drama script to load.");
   if(!actorRoot.children.length)throw new Error("Chef Woman is still loading. Refresh and wait.");
   if(!('speechSynthesis' in window))throw new Error("Browser speech is unavailable.");
+
+  if(!secondActorRoot.children.length){
+   status.textContent="Loading Second Character...";
+   await loadSecondActor();
+  }
 
   if(dramaTimer)clearTimeout(dramaTimer);
   window.speechSynthesis.cancel();
@@ -1133,7 +1148,6 @@ window.addEventListener('resize',()=>{
 });
 
 loadCharacter('Chef_Woman');
-loadSecondActor();
 </script>
 </body>
 </html>
