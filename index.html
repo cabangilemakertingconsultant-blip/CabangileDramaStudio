@@ -90,10 +90,10 @@ const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight
 camera.position.set(0,7.5,17.5);
 camera.lookAt(0,2,-0.7);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
 renderer.setSize(stage.clientWidth,stage.clientHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=false;
 stage.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2));
