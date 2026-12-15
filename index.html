@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabangile 3D Drama Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171923;color:white;font-family:Arial}
+header{padding:7px;background:#252b3b;text-align:center}
+h2{margin:0;font-size:16px}
+p{color:#cbd5e1;font-size:11px;margin:3px 0}
+#stage{width:100%;height:62vh;min-height:260px}
+.controls{display:flex;flex-wrap:wrap;gap:5px;padding:5px;justify-content:center}
+button,select{padding:7px 9px;font-size:12px;border:0;border-radius:7px;background:#7c3aed;color:white;font-weight:bold}
+select{background:#30394e;min-width:125px}
+#dialogue{padding:7px!important;font-size:14px!important;min-height:42px!important}
+#status{text-align:center;padding:4px;color:#a5f3fc;min-height:24px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>CABANGILE 3D DRAMA STUDIO</h2>
+<p>AFRICAN CHARACTER ACTOR STUDIO</p>
+</header>
+
+<div class="controls">
+<select id="characterSelect">
+<option value="Chef_Woman">Chef Woman (GLB)</option>
+<option value="The_Chef">The Chef (ARA Test)</option>
+</option>
+</select>
+</div>
+
+<div id="stage"></div>
+
+<div class="controls">
+<button onclick="act('idle')">Stand</button>
+<button onclick="act('talk')">Talk</button>
+<button onclick="act('angry')">Angry</button>
+<button onclick="act('wave')">Wave</button>
+<button onclick="act('walk')">Walk</button>
+<button onclick="act('run')">Run</button>
+<button onclick="act('jump')">Jump</button>
+</div>
+
+<div class="controls">
+<select id="sharedActorSelect"><option value="">Loading actors...</option></select>
+<select id="sharedAnimationSelect"><option value="">Loading animations...</option></select>
+<button id="playSharedAnimation">Play Selected Animation</button>
+</div>
+<div class="controls">
+<button id="playDrama">Play Two-Character Kitchen Drama</button>
+<button id="stopDrama">Stop Drama</button>
+<button id="testVoice">Test Chef Voice</button>
+</div>
+<div id="dialogue" style="padding:14px;text-align:center;font-size:18px;color:#fff;min-height:65px">Ready for the cooking drama.</div>
+<div id="status">Loading Chef Woman GLB...</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+ }
+}
+</script>
+
+
+<div id="debugErrors" style="background:#5b1010;color:white;padding:10px;margin:8px;font-size:13px;white-space:pre-wrap">3D diagnostic: waiting...</div>
+<script>
+window.addEventListener('error',e=>{
+ document.getElementById('debugErrors').textContent='JAVASCRIPT ERROR: '+e.message+' | '+e.filename+':'+e.lineno;
+});
+window.addEventListener('unhandledrejection',e=>{
+ document.getElementById('debugErrors').textContent='LOADING ERROR: '+(e.reason?.stack||e.reason);
+});
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const stage=document.getElementById('stage');
+const status=document.getElementById('status');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9ac5df);
+
+const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,0.1,100);
+camera.position.set(0,7.5,17.5);
+camera.lookAt(0,2,-0.7);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(stage.clientWidth,stage.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+stage.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2));
+const light=new THREE.DirectionalLight(0xffffff,2.5);
+light.position.set(-3,6,5);
+light.castShadow=true;
+scene.add(light);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(20,20),
+ new THREE.MeshStandardMaterial({color:0xaaa9a2, roughness:0.85})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.05;
+ground.receiveShadow=true;
+scene.add(ground);
+
+const tileGrid = new THREE.GridHelper(20, 30, 0x777873, 0xd0cec6);
+tileGrid.position.y=-0.035;
+scene.add(tileGrid);
+
+
+// PROFESSIONAL KITCHEN ENVIRONMENT
+const kitchen = new THREE.Group();
+scene.add(kitchen);
+
+function kitchenBox(w,h,d,x,y,z,color,roughness=0.8){
+ const mesh = new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color,roughness})
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ kitchen.add(mesh);
+ return mesh;
+}
+
+// Warm kitchen walls
+kitchenBox(14,6,0.25,0,3,-3.2,0xe8dfcf);
+kitchenBox(0.25,6,8,-7,3,0,0xd8cbb8);
+kitchenBox(0.25,6,8,7,3,0,0xd8cbb8);
+
+// Lower wooden cabinets
+kitchenBox(7,1.1,0.8,0,0.55,-2.35,0x70452d);
+kitchenBox(7.2,0.12,0.95,0,1.15,-2.3,0x3b3733);
+
+// Cabinet doors
+for(let x=-2.7;x<=2.71;x+=1.35){
+ kitchenBox(1.2,0.88,0.06,x,0.55,-1.91,0x95613d);
+ kitchenBox(0.045,0.22,0.05,x+0.42,0.55,-1.86,0xd5b47a);
+}
+
+// Upper cabinets
+kitchenBox(6,1.25,0.55,0,4.35,-2.85,0x70452d);
+for(let x=-2.4;x<=2.41;x+=1.2){
+ kitchenBox(1.08,1.12,0.07,x,4.35,-2.55,0x95613d);
+ kitchenBox(0.04,0.22,0.05,x+0.38,4.35,-2.49,0xd5b47a);
+}
+
+// Kitchen window
+kitchenBox(2.2,1.55,0.08,-4.3,3.5,-3.02,0x4c7890);
+kitchenBox(2.35,0.09,0.12,-4.3,3.5,-2.94,0xf0e5d3);
+kitchenBox(0.09,1.65,0.12,-4.3,3.5,-2.94,0xf0e5d3);
+
+// Stove and cooking pot
+kitchenBox(2.2,0.18,1.1,1.7,1.32,-2.15,0x25282b);
+kitchenBox(1.05,0.48,0.85,1.7,1.62,-2.15,0x34383b);
+const cookingPot = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.42,0.36,0.48,32),
+ new THREE.MeshStandardMaterial({color:0x45494d,metalness:0.7,roughness:0.3})
+);
+cookingPot.position.set(1.7,2.05,-2.15);
+cookingPot.castShadow=true;
+kitchen.add(cookingPot);
+
+
+// FOOD PHOTOGRAPHS REMOVED: KEEP THE ORIGINAL 3D COOKING POT.
+
+// AUTOMATIC COOKING STATIONS AND INTERACTABLE KITCHEN PROPS
+const kitchenStations = {
+ sink: new THREE.Vector3(-4.8,0,-1.25),
+ prep: new THREE.Vector3(-1.8,0,-1.15),
+ stove: new THREE.Vector3(1.7,0,-0.95),
+ serve: new THREE.Vector3(4.2,0,-1.15)
+};
+
+// Sink and tap
+kitchenBox(1.5,0.22,0.9,-4.8,1.28,-2.15,0x9da8ad,0.3);
+kitchenBox(1.18,0.12,0.62,-4.8,1.42,-2.15,0x303b42,0.25);
+kitchenBox(0.12,0.55,0.12,-4.8,1.68,-2.48,0xb9c2c8,0.25);
+kitchenBox(0.42,0.10,0.12,-4.8,1.91,-2.35,0xb9c2c8,0.25);
+
+// Preparation board and knife
+kitchenBox(1.35,0.09,0.85,-1.8,1.29,-2.05,0xc99b5c);
+kitchenBox(0.52,0.035,0.36,-1.8,1.36,-2.05,0xd9b879);
+const kitchenKnife = kitchenBox(0.62,0.035,0.12,-1.55,1.40,-2.05,0xbfc7cc,0.25);
+const onion = new THREE.Mesh(
+ new THREE.SphereGeometry(0.16,20,16),
+ new THREE.MeshStandardMaterial({color:0xb58bba})
+);
+onion.position.set(-2.05,1.55,-2.05);
+kitchen.add(onion);
+const garlic = new THREE.Mesh(
+ new THREE.SphereGeometry(0.10,16,12),
+ new THREE.MeshStandardMaterial({color:0xf1e5c8})
+);
+garlic.position.set(-2.35,1.48,-2.05);
+kitchen.add(garlic);
+
+// Ingredient containers
+for(let i=0;i<3;i++){
+ const jar=kitchenBox(0.22,0.32,0.22,-0.9+i*0.32,1.48,-2.05,
+  [0xc8a66b,0xeee0c1,0x9e5141][i],0.35);
+ kitchenBox(0.24,0.045,0.24,-0.9+i*0.32,1.66,-2.05,0x77736c,0.3);
+}
+
+// Pot lid, hinged for opening and closing
+const potLid = new THREE.Group();
+const lidTop = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.43,0.43,0.055,32),
+ new THREE.MeshStandardMaterial({color:0x858d92,metalness:0.75,roughness:0.25})
+);
+lidTop.position.y=0.04;
+potLid.add(lidTop);
+const lidHandle = new THREE.Mesh(
+ new THREE.SphereGeometry(0.09,16,12),
+ new THREE.MeshStandardMaterial({color:0x303438,metalness:0.4})
+);
+lidHandle.position.y=0.13;
+potLid.add(lidHandle);
+potLid.position.set(2.35,2.15,-2.15);
+kitchen.add(potLid);
+
+// Serving counter and plates
+kitchenBox(1.8,0.18,0.9,4.25,1.25,-2.15,0x59402f);
+for(let i=0;i<2;i++){
+ const plate=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.38,0.34,0.07,32),
+  new THREE.MeshStandardMaterial({color:0xf2eee3,roughness:0.25})
+ );
+ plate.position.set(3.85+i*0.8,1.39,-2.15);
+ kitchen.add(plate);
+}
+
+// Warm ceiling light
+const kitchenLight = new THREE.PointLight(0xffd9a0,65,13);
+kitchenLight.position.set(0,5.4,1);
+kitchen.add(kitchenLight);
+
+const actorRoot=new THREE.Group();
+actorRoot.position.set(-1.35,0,0.45);
+let kitchenTarget = new THREE.Vector3(0,0,0);
+let speakingAction = "idle";
+let pendingSpeech = null;
+
+scene.add(actorRoot);
+
+const secondActorRoot=new THREE.Group();
+secondActorRoot.position.set(1.35,0,0.45);
+scene.add(secondActorRoot);
+let secondMixer=null;
+let secondAnimationClips=[];
+let secondCurrentAction=null;
+
+// SHARED ACTOR AND ANIMATION REGISTRY
+const cabangileActorRegistry = new Map();
+
+function registerCabangileActor(id,label,root,actorMixer,clips){
+ cabangileActorRegistry.set(id,{
+  id,label,root,mixer:actorMixer,clips:clips||[],activeAction:null
+ });
+ refreshSharedAnimationLibrary();
+}
+
+function refreshSharedAnimationLibrary(){
+ const actorSelect=document.getElementById("sharedActorSelect");
+ const animationSelect=document.getElementById("sharedAnimationSelect");
+ if(!actorSelect||!animationSelect)return;
+
+ const previousActor=actorSelect.value;
+ actorSelect.innerHTML="";
+ cabangileActorRegistry.forEach(actor=>{
+  const option=document.createElement("option");
+  option.value=actor.id;
+  option.textContent=actor.label;
+  actorSelect.appendChild(option);
+ });
+ if(cabangileActorRegistry.has(previousActor))actorSelect.value=previousActor;
+
+ const actor=cabangileActorRegistry.get(actorSelect.value);
+ animationSelect.innerHTML="";
+ if(!actor||!actor.clips.length){
+  animationSelect.add(new Option("No animations available",""));
+  return;
+ }
+ actor.clips.forEach(clip=>{
+  animationSelect.add(new Option(clip.name,clip.name));
+ });
+}
+
+window.registerCabangileActor=registerCabangileActor;
+
+document.getElementById("sharedActorSelect").addEventListener("change",refreshSharedAnimationLibrary);
+
+document.getElementById("playSharedAnimation").addEventListener("click",()=>{
+ const actor=cabangileActorRegistry.get(document.getElementById("sharedActorSelect").value);
+ const selectedName=document.getElementById("sharedAnimationSelect").value;
+ if(!actor||!actor.mixer||!selectedName){
+  status.textContent="Select a loaded actor and an available animation.";
+  return;
+ }
+ const clip=actor.clips.find(c=>c.name===selectedName);
+ if(!clip){
+  status.textContent="Animation is not available for this actor.";
+  return;
+ }
+ actor.mixer.stopAllAction();
+ const next=actor.mixer.clipAction(clip);
+ next.reset();
+ next.setEffectiveTimeScale(1);
+ next.setEffectiveWeight(1);
+ next.play();
+ actor.activeAction=next;
+ if(actor.id==="chef_woman")activeClipAction=next;
+ status.textContent=actor.label+" playing: "+clip.name;
+});
+
+let parts=null;
+let mixer=null;
+let animationClips=[];
+let action='idle';
+let clock=new THREE.Clock();
+let loadNumber=0;
+
+function color(value,fallback){
+ try{return new THREE.Color(value||fallback)}
+ catch(e){return new THREE.Color(fallback)}
+}
+
+function sphere(parent,x,y,z,sx,sy,sz,colour){
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(1,24,18),
+  new THREE.MeshStandardMaterial({color:colour,roughness:0.8})
+ );
+ mesh.position.set(x,y,z);
+ mesh.scale.set(sx,sy,sz);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+
+function attachCabangileFace(model, actorKey){
+ const meshes=[];
+ model.traverse(object=>{
+  if(object.isMesh && object.morphTargetDictionary && object.morphTargetInfluences){
+   const names=object.morphTargetDictionary;
+   const find=(wanted)=>{
+    const key=Object.keys(names).find(k=>k.toLowerCase()===wanted.toLowerCase());
+    return key===undefined ? -1 : names[key];
+   };
+   meshes.push({mesh:object,find});
+  }
+ });
+ window.cabangileFaceControls=window.cabangileFaceControls||{};
+ window.cabangileFaceControls[actorKey]={meshes,expression:"neutral"};
+ console.log("Cabangile facial morphs:",actorKey,"meshes",meshes.length,
+  meshes.map(x=>Object.keys(x.mesh.morphTargetDictionary||{})));
+ if(!meshes.length) console.warn("No facial morph targets found for",actorKey);
+}
+
+window.setCabangileFaceExpression=function(actorKey,expression){
+ const face=window.cabangileFaceControls?.[actorKey];
+ if(face) face.expression=String(expression||"neutral").toLowerCase();
+};
+
+function updateCabangileFaces(t){
+ const visemes=["viseme_PP","viseme_FF","viseme_TH","viseme_DD","viseme_kk",
+  "viseme_CH","viseme_SS","viseme_nn","viseme_RR","viseme_aa",
+  "viseme_E","viseme_I","viseme_O","viseme_U"];
+ const speakingActor=window.__cabangileSpeakingActor||null;
+ for(const actorKey of ["chef","second"]){
+  const face=window.cabangileFaceControls?.[actorKey];
+  if(!face) continue;
+  const speaking=actorKey===speakingActor;
+  // Smooth periodic blink. Each model retains its own morph-target dictionary.
+  const blinkPhase=t%4.1;
+  const blink=Math.max(0,1-Math.abs(blinkPhase-0.16)/0.095);
+  let expression={};
+  if(face.expression==="happy") expression={mouthSmile:0.48,browInnerUp:0.08};
+  else if(face.expression==="sad") expression={mouthFrown:0.35,browInnerUp:0.22};
+  else if(face.expression==="surprised") expression={eyeWideLeft:0.45,eyeWideRight:0.45,browInnerUp:0.35,jawOpen:0.22};
+  else if(face.expression==="angry") expression={browDownLeft:0.35,browDownRight:0.35,mouthPress:0.16};
+  else expression={mouthSmile:0.07};
+  for(const entry of face.meshes){
+   const influences=entry.mesh.morphTargetInfluences;
+   const dict=entry.mesh.morphTargetDictionary||{};
+   // Clear only the facial channels controlled here; unrelated morphs remain untouched.
+   const controlled=["eyeBlinkLeft","eyeBlinkRight","eyeWideLeft","eyeWideRight","eyeSquintLeft","eyeSquintRight",
+    "browDownLeft","browDownRight","browInnerUp","browOuterUpLeft","browOuterUpRight","jawOpen",
+    "mouthSmile","mouthFrown","mouthPucker","mouthPress","mouthStretch","noseSneerLeft","noseSneerRight",
+    "mouthUpperUp",...visemes];
+   for(const name of controlled){const i=entry.find(name);if(i>=0) influences[i]=0;}
+   const set=(name,value)=>{const i=entry.find(name);if(i>=0) influences[i]=Math.max(0,Math.min(1,value));};
+   set("eyeBlinkLeft",blink); set("eyeBlinkRight",blink);
+   for(const [name,value] of Object.entries(expression)) set(name,value);
+   if(speaking){
+    const index=Math.floor(t*8.5)%visemes.length;
+    const current=visemes[index];
+    const pulse=0.5+0.5*Math.sin(t*17.0);
+    set("jawOpen",Math.max(expression.jawOpen||0,0.12+0.38*pulse));
+    set(current,current==="viseme_PP"?0.34:0.42+0.18*pulse);
+   }
+  }
+ }
+}
+
+function limb(parent,x,y,z,length,colour,skin){
+ const pivot=new THREE.Group();
+ pivot.position.set(x,y,z);
+ parent.add(pivot);
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.105,0.13,length,16),
+  new THREE.MeshStandardMaterial({color:colour,roughness:0.8})
+ );
+ mesh.position.y=-length/2;
+ mesh.castShadow=true;
+ pivot.add(mesh);
+ sphere(pivot,0,-length,0,0.12,0.13,0.12,skin);
+ return pivot;
+}
+
+function createCharacter(profile){
+ const p=profile.params||{};
+ const group=new THREE.Group();
+ const skin=color(p.skinTint,'#8D5524');
+ const outfit=color(
+  p.garmentStyles?.ankara_gown?.color||p.garmentStyles?.ankara_gown?.color2||
+  (p.gender===1?'#263b65':'#B51224'),
+  '#B51224'
+ );
+ const hair=color(p.hairColor,'#171717');
+ const dark=new THREE.Color('#252525');
+
+ sphere(group,0,1.55,0,0.48,0.75,0.3,outfit);
+ sphere(group,0,2.05,0,0.32,0.3,0.28,skin);
+ sphere(group,0,2.34,0,0.14,0.2,0.14,skin);
+
+ const head=new THREE.Group();
+ head.position.set(0,2.75,0);
+ group.add(head);
+ sphere(head,0,0,0,0.38,0.48,0.32,skin);
+
+ sphere(head,0,0.3,-0.04,0.4,0.3,0.35,hair);
+
+ if(p.hair==='box_braids'){
+  for(let side of [-1,1]){
+   for(let i=0;i<4;i++){
+    sphere(head,side*0.34,0.05-i*0.12,0,0.075,0.13,0.08,hair);
+   }
+  }
+ }else if(p.hair==='ponytail01'){
+  sphere(head,0,0.05,-0.4,0.16,0.35,0.16,hair);
+  sphere(head,0,-0.25,-0.43,0.12,0.18,0.12,hair);
+ }else{
+  sphere(head,0,0.12,-0.24,0.28,0.23,0.2,hair);
+ }
+
+ for(let side of [-1,1]){
+  sphere(head,side*0.14,0.06,0.29,0.045,0.055,0.025,0xffffff);
+  sphere(head,side*0.14,0.06,0.315,0.022,0.03,0.015,0x171717);
+ }
+ sphere(head,0,-0.02,0.32,0.045,0.09,0.04,skin);
+ const mouth=sphere(head,0,-0.19,0.3,0.09,0.025,0.025,0x401515);
+
+ const leftArm=limb(group,-0.49,1.95,0,0.62,skin,skin);
+ const rightArm=limb(group,0.49,1.95,0,0.62,skin,skin);
+ const leftLeg=limb(group,-0.2,0.95,0,0.75,dark,skin);
+ const rightLeg=limb(group,0.2,0.95,0,0.75,dark,skin);
+
+ if(p.accessories?.includes('coral_beads')){
+  for(let i=0;i<9;i++){
+   const a=(i/9)*Math.PI*2;
+   sphere(group,Math.cos(a)*0.17,2.12,Math.sin(a)*0.16,0.035,0.045,0.035,0xff765f);
+  }
+ }
+
+ return {group,head,mouth,leftArm,rightArm,leftLeg,rightLeg};
+}
+
+async function loadSecondActor(){
+ status.textContent="Loading second kitchen character...";
+ try{
+  const loader=new GLTFLoader();
+  const gltf=await loader.loadAsync("./models/character.glb");
+  const model=gltf.scene;
+  const box=new THREE.Box3().setFromObject(model);
+  const size=box.getSize(new THREE.Vector3());
+  const centre=box.getCenter(new THREE.Vector3());
+  if(size.y>0){
+   const scale=3.3/size.y;
+   model.scale.setScalar(scale);
+   model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
+  }
+  model.traverse(object=>{
+   if(object.isMesh){
+    object.castShadow=true;
+    object.receiveShadow=true;
+   }
+  });
+  secondActorRoot.add(model);
+  attachCabangileFace(model,"second");
+  secondAnimationClips=gltf.animations||[];
+  if(secondAnimationClips.length){
+   secondMixer=new THREE.AnimationMixer(model);
+   const idle=secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")||secondAnimationClips[0];
+   secondCurrentAction=secondMixer.clipAction(idle);
+   secondCurrentAction.play();
+  }
+  registerCabangileActor("second_actor","Second Character",secondActorRoot,secondMixer,secondAnimationClips);
+  console.log("Second actor loaded. Animations:",secondAnimationClips.map(c=>c.name));
+  status.textContent="Chef Woman and second character loaded.";
+ }catch(error){
+  console.error("SECOND ACTOR LOAD ERROR:",error);
+  status.textContent="Second character error: "+error.message;
+ }
+}
+
+function clearActor(){
+ if(mixer)mixer.stopAllAction();
+ while(actorRoot.children.length){
+  const obj=actorRoot.children[0];
+  actorRoot.remove(obj);
+ }
+ parts=null;
+ mixer=null;
+ animationClips=[];
+}
+
+async function loadCharacter(name){
+ const current=++loadNumber;
+ clearActor();
+ status.textContent='Loading '+name+'...';
+
+ if(name==="Chef_Woman"){
+  status.textContent="Loading Chef Woman GLB...";
+  try{
+   const loader=new GLTFLoader();
+   const gltf=await loader.loadAsync("./models/chef-woman_rigged.glb");
+   if(current!==loadNumber)return;
+   const model=gltf.scene;
+   window.chefBones={};
+   window.chefRest={};
+   model.traverse(object=>{if(object.isBone){const n=object.name.toLowerCase();window.chefBones[n]=object;window.chefRest[n]=object.rotation.clone();}});
+   window.chefArms=window.chefBones;
+   console.log("Chef full skeleton:",Object.keys(window.chefBones));
+   const box=new THREE.Box3().setFromObject(model);
+   const size=box.getSize(new THREE.Vector3());
+   const centre=box.getCenter(new THREE.Vector3());
+   if(size.y>0){
+    const scale=3.3/size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
+   }
+   model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
+   clearActor();
+   actorRoot.add(model);
+   attachCabangileFace(model,"chef");
+   animationClips=gltf.animations;
+   if(animationClips.length){
+    mixer=new THREE.AnimationMixer(model);
+    activeClipAction=null;
+    const idleClip=animationClips.find(c=>c.name.toLowerCase()==="idle")||animationClips[0];
+    mixer.clipAction(idleClip).play();
+    window.act(action);
+   }
+   registerCabangileActor("chef_woman","Chef Woman",actorRoot,mixer,animationClips);
+   status.textContent="Chef Woman GLB loaded successfully";
+  }catch(error){
+   console.error("GLB LOAD ERROR:",error);
+   status.textContent="Chef Woman GLB ERROR: "+error.message;
+  }
+  return;
+ }
+
+ if(name==="The_Chef"){
+  status.textContent="Loading new ARA Chef GLB...";
+  try{
+   const loader=new GLTFLoader();
+   const gltf=await loader.loadAsync("./models/The_Chef.glb");
+   if(current!==loadNumber)return;
+   const model=gltf.scene;
+   const box=new THREE.Box3().setFromObject(model);
+   const size=box.getSize(new THREE.Vector3());
+   const centre=box.getCenter(new THREE.Vector3());
+   if(size.y>0){
+    const scale=3.3/size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
+   }
+   model.traverse(object=>{
+    if(object.isMesh){
+     object.castShadow=true;
+     object.receiveShadow=true;
+    }
+   });
+   clearActor();
+   actorRoot.add(model);
+   attachCabangileFace(model,"chef");
+   animationClips=gltf.animations;
+   if(animationClips.length){
+    mixer=new THREE.AnimationMixer(model);
+    activeClipAction=null;
+    const idle=animationClips.find(c=>c.name.toLowerCase()==="idle")||animationClips[0];
+    activeClipAction=mixer.clipAction(idle);
+    activeClipAction.play();
+   }
+   registerCabangileActor("chef_woman","The Chef",actorRoot,mixer,animationClips);
+   status.textContent="ARA Chef loaded: "+animationClips.length+" animations";
+   console.log("ARA Chef animations:",animationClips.map(c=>c.name));
+  }catch(error){
+   console.error("ARA CHEF GLB ERROR:",error);
+   status.textContent="ARA Chef error: "+error.message;
+  }
+  return;
+ }
+
+ let profile;
+ try{
+  const response=await fetch('./characters/'+name+'.json');
+  if(!response.ok)throw new Error('Character profile not found');
+  profile=await response.json();
+ }catch(error){
+  status.textContent='Could not load '+name+' profile: '+error.message;
+  return;
+ }
+
+ if(current!==loadNumber)return;
+
+ parts=createCharacter(profile);
+ actorRoot.add(parts.group);
+
+ if(name==='Nomsa' || name==='The_Chef'){
+  status.textContent='Loading '+name+' original ARA model...';
+  try{
+   const loader=new FBXLoader();
+   const modelPath = name==='The_Chef' ? './characters/The_Chef/The_Chef/The_Chef.fbx' : './models/Nomsa.fbx';
+   const model=await loader.loadAsync(modelPath);
+   if(current!==loadNumber)return;
+
+   const box=new THREE.Box3().setFromObject(model);
+   const size=box.getSize(new THREE.Vector3());
+   const centre=box.getCenter(new THREE.Vector3());
+
+   if(size.y>0){
+    const scale=3.3/size.y;
+    model.scale.setScalar(scale);
+    model.position.set(
+     -centre.x*scale,
+     -box.min.y*scale,
+     -centre.z*scale
+    );
+   }
+
+   model.traverse(object=>{
+    if(object.isMesh){
+     object.castShadow=true;
+     object.receiveShadow=true;
+    }
+   });
+
+   clearActor();
+   actorRoot.add(model);
+
+   if(model.animations&&model.animations.length){
+    animationClips=model.animations;
+    mixer=new THREE.AnimationMixer(model);
+    activeClipAction=null;
+    mixer.clipAction(animationClips[0]).play();
+   }
+   status.textContent=name+' original ARA FBX model loaded successfully';
+  }catch(error){
+   if(current!==loadNumber)return;
+   console.error('ARA FBX LOAD ERROR:', error);
+   status.textContent=name+' FBX ERROR: '+(error.message || String(error));
+  }
+ }else{
+  status.textContent=name+' character loaded successfully';
+ }
+}
+
+let activeClipAction=null;
+window.act=function(next){
+ action=next;
+ if(!mixer||!animationClips.length)return;
+ const aliases={
+  talk:"talk",
+  argue:"wave",
+  angry:"wave",
+  point:"wave",
+  smile:"idle",
+  dance:"run-cartoon",
+  cry:"idle",
+  carry:"walk",
+  walk:"walk",
+  run:"run",
+  idle:"idle",
+  wave:"wave",
+  jump:"jump"
+ };
+ const wanted=aliases[next]||next;
+ const clip=animationClips.find(c=>c.name.toLowerCase()===wanted)
+  ||(next==="talk" ? animationClips.find(c=>/talk|speak|gesture|wave/i.test(c.name)) : null)
+  ||animationClips.find(c=>c.name.toLowerCase()==="idle")
+  ||animationClips[0];
+ const nextAction=mixer.clipAction(clip);
+ if(activeClipAction===nextAction)return;
+ if(activeClipAction)activeClipAction.fadeOut(0.35);
+ nextAction.reset();
+ nextAction.setEffectiveTimeScale(1);
+ nextAction.setEffectiveWeight(1);
+ nextAction.fadeIn(0.35).play();
+ activeClipAction=nextAction;
+};
+
+document.getElementById('characterSelect').addEventListener('change',e=>{
+ loadCharacter(e.target.value);
+});
+
+let dramaTimer=null;
+let dramaPlaying=false;
+let dramaIndex=0;
+let dramaLines=[];
+let speakingActor="chef";
+
+fetch('./script_data.json?'+Date.now())
+ .then(r=>{if(!r.ok)throw new Error('Script file not found');return r.json();})
+ .then(scenes=>{
+  dramaLines=Array.isArray(scenes)?scenes.flatMap(item=>Array.isArray(item.lines)?item.lines:[item]):[];
+  status.textContent=dramaLines.length ? 'Two-character kitchen drama ready.' : 'No dialogue lines found.';
+ })
+ .catch(error=>status.textContent='Script loading error: '+error.message);
+
+function cookingAction(line,index){
+ const allowed=["idle","wave","wash","prepare","chop","season","brown","add","stir","pour","cover","check","serve"];
+ if(line.action && allowed.includes(line.action))return line.action;
+ const t=line.dialogue.toLowerCase();
+ if(index===0 || t.includes("welcome"))return "wave";
+ if(t.includes("chopping") || t.includes("chop"))return "chop";
+ if(t.includes("stir"))return "stir";
+ if(t.includes("season") || t.includes("salt") || t.includes("pepper") || t.includes("paprika"))return "season";
+ if(t.includes("browning") || t.includes("brown"))return "brown";
+ if(t.includes("pour") || t.includes("stock"))return "pour";
+ if(t.includes("delicious") || t.includes("enjoy") || t.includes("wonderful") || t.includes("excellent") || t.includes("finally") || t.includes("ready"))return "wave";
+ return "idle";
+}
+
+function stopDrama(){
+ if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+ dramaPlaying=false;
+ if(dramaTimer) clearTimeout(dramaTimer);
+ dramaTimer=null;
+ pendingSpeech=null;
+ speakingAction="idle";
+ window.act("idle");
+ document.getElementById('status').textContent="Drama stopped.";
+}
+
+function playSecondActorAction(next){
+ if(!secondMixer || !secondAnimationClips.length)return;
+ const aliases={
+  talk:"wave",happy:"wave",enjoy:"wave",excited:"jump",
+  wait:"idle",waiting:"idle",idle:"idle",wave:"wave",jump:"jump",
+  walk:"walk"
+ };
+ const wanted=aliases[String(next||"idle").toLowerCase()]||"idle";
+ const clip=secondAnimationClips.find(c=>c.name.toLowerCase()===wanted)
+  ||secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")
+  ||secondAnimationClips[0];
+ if(!clip)return;
+ const nextAction=secondMixer.clipAction(clip);
+ if(secondCurrentAction===nextAction)return;
+ if(secondCurrentAction)secondCurrentAction.fadeOut(0.2);
+ nextAction.reset();
+ nextAction.setEffectiveTimeScale(1);
+ nextAction.setEffectiveWeight(1);
+ nextAction.fadeIn(0.2).play();
+ secondCurrentAction=nextAction;
+}
+
+function startPendingSpeech(){
+ if(!dramaPlaying || !pendingSpeech || pendingSpeech.started)return;
+ if(speakingActor==="chef" && actorRoot.position.distanceTo(kitchenTarget)>0.12)return;
+
+ pendingSpeech.started=true;
+ const {utterance,index,actorAction}=pendingSpeech;
+
+ if(speakingActor==="chef"){
+  window.act("talk");
+  status.textContent="Chef Woman speaking and acting ("+(index+1)+"/"+dramaLines.length+")";
+ }else{
+  playSecondActorAction(actorAction);
+  status.textContent="Second Character responding ("+(index+1)+"/"+dramaLines.length+")";
+ }
+
+ try{
+  window.speechSynthesis.resume();
+  window.speechSynthesis.speak(utterance);
+ }catch(error){
+  status.textContent="Speech error: "+error.message;
+  pendingSpeech=null;
+  if(dramaPlaying)dramaTimer=setTimeout(playNextLine,1800);
+ }
+}
+
+async function playNextLine(){
+ if(!dramaPlaying)return;
+ if(dramaIndex>=dramaLines.length){
+  pendingSpeech=null;
+  stopDrama();
+  playSecondActorAction("happy");
+  document.getElementById('dialogue').textContent="The meal is ready! Enjoy your food!";
+  document.getElementById('status').textContent="Cooking drama complete.";
+  return;
+ }
+
+ const index=dramaIndex++;
+ const line=dramaLines[index];
+ const isSecond=/second/i.test(line.character||"");
+ speakingActor=isSecond?"second":"chef";
+
+ document.getElementById('dialogue').textContent=line.character+": "+line.dialogue;
+
+ let station="prep";
+ if(speakingActor==="chef"){
+  speakingAction=cookingAction(line,index);
+  if(speakingAction==="wash")station="sink";
+  else if(["brown","add","stir","pour","cover","check"].includes(speakingAction))station="stove";
+  else if(speakingAction==="serve")station="serve";
+  kitchenTarget.copy(kitchenStations[station]);
+ }else{
+  const reaction=String(line.action||"talk").toLowerCase();
+  playSecondActorAction(reaction);
+ }
+
+ const labels={sink:"sink",prep:"preparation counter",stove:"stove",serve:"serving counter"};
+ if(speakingActor==="chef"){
+  status.textContent="Chef Woman moving to the "+labels[station]+" ("+(index+1)+"/"+dramaLines.length+")";
+ }else{
+  status.textContent="Second Character is waiting and responding ("+(index+1)+"/"+dramaLines.length+")";
+ }
+
+ const u=new SpeechSynthesisUtterance(line.dialogue);
+ u.lang="en-ZA";
+ u.rate=0.9;
+ u.pitch=speakingActor==="second"?1.12:1.05;
+ u.volume=1;
+ try{
+  const voices=window.speechSynthesis.getVoices();
+  const preferred=voices.find(v=>/^en-ZA/i.test(v.lang))
+   ||voices.find(v=>/^en-GB/i.test(v.lang))
+   ||voices.find(v=>/^en-US/i.test(v.lang))
+   ||voices.find(v=>/^en/i.test(v.lang));
+  if(preferred){u.voice=preferred;u.lang=preferred.lang;}
+ }catch(e){}
+
+ u.onstart=()=>{
+  status.textContent=(speakingActor==="chef"?"Chef Woman":"Second Character")+" speaking ("+(index+1)+"/"+dramaLines.length+")";
+ };
+ u.onend=()=>{
+  pendingSpeech=null;
+  if(dramaPlaying)dramaTimer=setTimeout(playNextLine,850);
+ };
+ u.onerror=e=>{
+  status.textContent="Voice error: "+e.error;
+  pendingSpeech=null;
+  if(dramaPlaying)dramaTimer=setTimeout(playNextLine,1800);
+ };
+ pendingSpeech={utterance:u,index,started:false,actorAction:line.action||"talk"};
+ startPendingSpeech();
+}
+
+document.getElementById('playDrama').addEventListener('click',()=>{
+ try {
+  if(!dramaLines.length)throw new Error("Wait for the drama script to load.");
+  if(!actorRoot.children.length)throw new Error("Chef Woman is still loading. Refresh and wait.");
+  if(!('speechSynthesis' in window))throw new Error("Browser speech is unavailable.");
+
+  if(dramaTimer)clearTimeout(dramaTimer);
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.resume();
+  dramaIndex=0;
+  dramaPlaying=true;
+  document.getElementById('status').textContent="Starting Chef Woman's drama...";
+  playNextLine();
+ } catch(error) {
+  dramaPlaying=false;
+  document.getElementById('status').textContent="Playback error: "+error.message;
+ }
+});
+
+document.getElementById('stopDrama').addEventListener('click',stopDrama);
+
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=clock.getDelta();
+ const t=clock.elapsedTime;
+
+ // CHARACTER-FIRST DRAMA CAMERA: NO KITCHEN SHOWCASE SHOTS
+ const chefSpeaking=dramaPlaying && speakingActor==="chef" && pendingSpeech && pendingSpeech.started;
+ const secondSpeaking=dramaPlaying && speakingActor==="second" && pendingSpeech && pendingSpeech.started;
+ const speakerSpeaking=chefSpeaking || secondSpeaking;
+ window.__cabangileSpeakingActor=chefSpeaking?"chef":(secondSpeaking?"second":null);
+ updateCabangileFaces(t);
+
+ const cameraActor=dramaPlaying
+  ? (speakingActor==="second" ? secondActorRoot : actorRoot)
+  : actorRoot;
+
+ // Keep the performing character in frame and show body movements.
+ let targetX=cameraActor.position.x;
+ let targetZ=cameraActor.position.z;
+ let targetHeight=1.35;
+ let shotDistance=5.2;
+ let shotHeight=0.65;
+
+ // FRONT PRESENTATION: FRAME BOTH CHARACTERS WHEN DRAMA IS STOPPED
+ if(!dramaPlaying){
+  targetX=(actorRoot.position.x+secondActorRoot.position.x)*0.5;
+  targetZ=(actorRoot.position.z+secondActorRoot.position.z)*0.5;
+  targetHeight=1.65;
+  shotDistance=8.2;
+  shotHeight=0.85;
+ }
+
+ const desiredCameraX=targetX;
+ const desiredCameraY=targetHeight+shotHeight;
+ const desiredCameraZ=targetZ+shotDistance;
+ const cameraEase=dramaPlaying ? 0.18 : 0.055;
+
+ camera.position.x+=(desiredCameraX-camera.position.x)*cameraEase;
+ camera.position.y+=(desiredCameraY-camera.position.y)*cameraEase;
+ camera.position.z+=(desiredCameraZ-camera.position.z)*cameraEase;
+ camera.lookAt(targetX,targetHeight,targetZ);
+
+ if(dramaPlaying && speakingActor==="second"){
+  startPendingSpeech();
+ }else{
+  const dx=kitchenTarget.x-actorRoot.position.x;
+  const dz=kitchenTarget.z-actorRoot.position.z;
+  const distance=Math.sqrt(dx*dx+dz*dz);
+  if(distance>0.09){
+   actorRoot.position.x+=dx*0.018;
+   actorRoot.position.z+=dz*0.018;
+   window.act("walk");
+  }else if(dramaPlaying){
+   window.act(speakingAction);
+   startPendingSpeech();
+  }
+ }
+ actorRoot.position.y=Math.sin(t*2)*0.025;
+ // TURN QUICKLY TO CAMERA WHILE SPEAKING, THEN FACE THE KITCHEN OBJECT
+ 
+ let desiredYaw;
+ if(chefSpeaking || !dramaPlaying){
+  desiredYaw=Math.atan2(
+   camera.position.x-actorRoot.position.x,
+   camera.position.z-actorRoot.position.z
+  );
+ }else{
+  const faceX=kitchenTarget.x;
+  const faceZ=kitchenTarget.z-0.9;
+  desiredYaw=Math.atan2(faceX-actorRoot.position.x,faceZ-actorRoot.position.z);
+ }
+ const turnDiff=Math.atan2(
+  Math.sin(desiredYaw-actorRoot.rotation.y),
+  Math.cos(desiredYaw-actorRoot.rotation.y)
+ );
+ actorRoot.rotation.y+=turnDiff*(chefSpeaking ? 0.22 : 0.08);
+
+ // SECOND CHARACTER TURNS TOWARD THE CAMERA WHILE SPEAKING
+ if(secondSpeaking || !dramaPlaying){
+  const secondYaw=Math.atan2(
+   camera.position.x-secondActorRoot.position.x,
+   camera.position.z-secondActorRoot.position.z
+  );
+  const secondDiff=Math.atan2(
+   Math.sin(secondYaw-secondActorRoot.rotation.y),
+   Math.cos(secondYaw-secondActorRoot.rotation.y)
+  );
+  secondActorRoot.rotation.y+=secondDiff*0.18;
+ }
+
+ if(parts){
+  parts.head.rotation.z=Math.sin(t*1.5)*0.025;
+  parts.leftArm.rotation.z=0.08;
+  parts.rightArm.rotation.z=-0.08;
+  parts.leftLeg.rotation.x=0;
+  parts.rightLeg.rotation.x=0;
+  parts.mouth.scale.y=0.025;
+
+  if(action==='talk'){
+   parts.mouth.scale.y=0.07+Math.abs(Math.sin(t*9))*0.06;
+   parts.rightArm.rotation.z=-0.4+Math.sin(t*5)*0.25;
+   parts.head.rotation.x=Math.sin(t*5)*0.06;
+  }
+  if(action==='angry'){
+   parts.rightArm.rotation.z=-1.1+Math.sin(t*7)*0.12;
+   parts.leftArm.rotation.z=0.6;
+   parts.head.rotation.x=-0.12;
+  }
+  if(action==='wave'){
+   parts.rightArm.rotation.z=-2.1+Math.sin(t*6)*0.3;
+  }
+  if(action==='idle'){
+   parts.leftArm.rotation.z=0.08+Math.sin(t*1.5)*0.04;
+   parts.rightArm.rotation.z=-0.08-Math.sin(t*1.5)*0.04;
+  }
+ }
+ if(mixer)mixer.update(delta);
+ if(secondMixer)secondMixer.update(delta);
+ const bones=window.chefBones, rest=window.chefRest;
+ const cookActions=["chop","stir","season","brown","pour","wash","prepare","add","cover","check","serve"];
+ if(bones && rest && cookActions.includes(action)){
+  const pose=(name,x=0,y=0,z=0)=>{
+   const bone=bones[name],base=rest[name];
+   if(bone && base)bone.rotation.set(base.x+x,base.y+y,base.z+z,base.order);
+  };
+  const wave=Math.sin(t*5), beat=Math.sin(t*10);
+  pose("hips",0,0,wave*0.025);
+  pose("spine",wave*0.035,0,0);
+  pose("chest",wave*0.045,0,0);
+  pose("neck",0,wave*0.035,0);
+  pose("head",0,wave*0.045,0);
+  pose("shoulder.l",0,0,0.08);
+  pose("shoulder.r",0,0,-0.08);
+  pose("upperarm.l",-0.25,0,0.12);
+  pose("lowerarm.l",-0.55,0,0);
+  pose("hand.l",0.08,0,0);
+  pose("upperarm.r",-0.3,0,-0.12);
+  pose("lowerarm.r",-0.55,0,0);
+  pose("hand.r",0.08,0,0);
+  pose("upperleg.l",0,0,wave*0.015);
+  pose("lowerleg.l",0,0,0);
+  pose("foot.l",0,0,0);
+  pose("toe.l",0,0,0);
+  pose("upperleg.r",0,0,-wave*0.015);
+  pose("lowerleg.r",0,0,0);
+  pose("foot.r",0,0,0);
+  pose("toe.r",0,0,0);
+  if(action==="chop"){
+   pose("upperarm.r",-0.65-Math.max(0,beat)*0.35,0,-0.12);
+   pose("lowerarm.r",-0.9-Math.max(0,beat)*0.25,0,0);
+   pose("hand.r",0.15,0,0);
+   pose("chest",-0.06,0,0);
+   pose("head",0.08,0,0);
+  }else if(action==="stir"){
+   pose("upperarm.r",-0.4+wave*0.3,wave*0.3,-0.18);
+   pose("lowerarm.r",-0.8+wave*0.2,0,0);
+   pose("hand.r",wave*0.35,0,wave*0.3);
+   pose("chest",0,wave*0.06,0);
+  }else if(action==="season"){
+   pose("upperarm.r",-0.75+wave*0.12,0,-0.2);
+   pose("lowerarm.r",-0.65,0,0);
+   pose("hand.r",0.2+Math.max(0,beat)*0.3,0,0);
+   pose("head",-0.05,0,0);
+  }else if(action==="brown"){
+   pose("upperarm.r",-0.4+wave*0.18,0,-0.15);
+   pose("lowerarm.r",-0.7+wave*0.12,0,0);
+   pose("upperarm.l",-0.35-wave*0.15,0,0.15);
+   pose("lowerarm.l",-0.65,0,0);
+   pose("chest",0,wave*0.05,0);
+  }else if(action==="pour"){
+   pose("upperarm.r",-0.85,0,-0.2);
+   pose("lowerarm.r",-0.95+wave*0.1,0,0);
+   pose("hand.r",0.25+wave*0.12,0,0);
+   pose("upperarm.l",-0.5,0,0.18);
+   pose("lowerarm.l",-0.75,0,0);
+   pose("chest",-0.08,0,0);
+  }else if(action==="wash"){
+   pose("upperarm.l",-0.55+wave*0.08,0,0.2);
+   pose("lowerarm.l",-1.0+wave*0.12,0,0);
+   pose("upperarm.r",-0.55-wave*0.08,0,-0.2);
+   pose("lowerarm.r",-1.0-wave*0.12,0,0);
+   pose("hand.l",wave*0.2,0,0);
+   pose("hand.r",-wave*0.2,0,0);
+   pose("head",-0.12,0,0);
+  }else if(action==="prepare"){
+   pose("upperarm.l",-0.55+wave*0.15,0,0.2);
+   pose("lowerarm.l",-0.8,0,0);
+   pose("upperarm.r",-0.55-wave*0.15,0,-0.2);
+   pose("lowerarm.r",-0.8,0,0);
+   pose("hand.l",wave*0.15,0,0);
+   pose("hand.r",-wave*0.15,0,0);
+   pose("head",-0.08,0,0);
+  }else if(action==="add"){
+   pose("upperarm.r",-0.9+Math.max(0,beat)*0.18,0,-0.2);
+   pose("lowerarm.r",-0.85,0,0);
+   pose("hand.r",0.25+Math.max(0,beat)*0.15,0,0);
+   pose("upperarm.l",-0.4,0,0.15);
+   pose("lowerarm.l",-0.7,0,0);
+   pose("chest",-0.08,0,0);
+  }else if(action==="cover"){
+   pose("upperarm.l",-1.0+wave*0.08,0,0.3);
+   pose("lowerarm.l",-0.65,0,0);
+   pose("upperarm.r",-1.0-wave*0.08,0,-0.3);
+   pose("lowerarm.r",-0.65,0,0);
+   pose("hand.l",0.12,0,0);
+   pose("hand.r",0.12,0,0);
+   pose("chest",-0.08,0,0);
+  }else if(action==="check"){
+   pose("chest",-0.18,0,0);
+   pose("head",0.18,0,0);
+   pose("upperarm.r",-0.75+wave*0.08,0,-0.18);
+   pose("lowerarm.r",-0.9,0,0);
+   pose("hand.r",0.18,0,0);
+   pose("upperarm.l",-0.2,0,0.12);
+  }else if(action==="serve"){
+   pose("chest",-0.04,0,0);
+   pose("upperarm.l",-0.75,0,0.3);
+   pose("lowerarm.l",-0.8,0,0);
+   pose("upperarm.r",-0.75,0,-0.3);
+   pose("lowerarm.r",-0.8,0,0);
+   pose("hand.l",0.18,0,0);
+   pose("hand.r",0.18,0,0);
+  }
+ }
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=stage.clientWidth/stage.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(stage.clientWidth,stage.clientHeight);
+});
+
+loadCharacter('Chef_Woman');
+loadSecondActor();
+</script>
+</body>
+</html>
