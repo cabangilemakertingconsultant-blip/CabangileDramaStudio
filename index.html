@@ -4,57 +4,129 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabangile 3D Drama Studio</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#171923;color:white;font-family:Arial}
-header{padding:7px;background:#252b3b;text-align:center}
-h2{margin:0;font-size:16px}
-p{color:#cbd5e1;font-size:11px;margin:3px 0}
-#stage{width:100%;height:62vh;min-height:260px}
-.controls{display:flex;flex-wrap:wrap;gap:5px;padding:5px;justify-content:center}
-button,select{padding:7px 9px;font-size:12px;border:0;border-radius:7px;background:#7c3aed;color:white;font-weight:bold}
-select{background:#30394e;min-width:125px}
-#dialogue{padding:7px!important;font-size:14px!important;min-height:42px!important}
-#status{text-align:center;padding:4px;color:#a5f3fc;min-height:24px;font-size:12px}
+body{
+ margin:0;
+ background:#111827;
+ color:#f8fafc;
+ font-family:Arial,sans-serif;
+ overflow-x:hidden;
+}
+.studio-header{
+ background:#1e293b;
+ border-bottom:2px solid #7c3aed;
+ padding:14px 8px;
+ text-align:center;
+}
+.studio-header h2{font-size:19px;font-weight:800;margin:0}
+.studio-header p{color:#cbd5e1;font-size:11px;margin:5px 0 0}
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ padding:10px;
+ background:#1e293b;
+ margin:8px;
+ border-radius:12px;
+}
+.controls .btn{
+ font-size:12px;
+ font-weight:600;
+ border-radius:8px;
+ padding:8px 12px;
+}
+.controls .form-select{
+ width:auto;
+ min-width:140px;
+ max-width:100%;
+ font-size:12px;
+ background-color:#334155;
+ color:white;
+ border-color:#475569;
+}
+#stage{
+ width:calc(100% - 16px);
+ height:62vh;
+ min-height:260px;
+ margin:8px;
+ overflow:hidden;
+ border:2px solid #475569;
+ border-radius:14px;
+ background:#9ac5df;
+}
+#stage canvas{display:block;width:100%;height:100%}
+#dialogue{
+ margin:8px;
+ padding:12px!important;
+ font-size:14px!important;
+ min-height:48px!important;
+ text-align:center;
+ background:#263449;
+ border:1px solid #475569;
+ border-radius:10px;
+ color:white;
+}
+#status{
+ text-align:center;
+ padding:7px;
+ color:#67e8f9;
+ min-height:28px;
+ font-size:12px;
+}
+#debugErrors{
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+ .studio-header h2{font-size:16px}
+ .controls{gap:6px;padding:8px}
+ .controls .btn{padding:7px 9px;font-size:11px}
+ #stage{height:55vh;min-height:250px}
+}
 </style>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 <body>
-<header>
+<header class="studio-header">
 <h2>CABANGILE 3D DRAMA STUDIO</h2>
 <p>AFRICAN CHARACTER ACTOR STUDIO</p>
 </header>
 
-<div class="controls">
-<select id="characterSelect">
+<div class="controls container-fluid">
+<select class="form-select form-select-sm" id="characterSelect">
 <option value="Chef_Woman">Chef Woman (GLB)</option>
 <option value="The_Chef">The Chef (ARA Test)</option>
-</option>
 </select>
 </div>
 
-<div id="stage"></div>
+<div id="stage" class="shadow-sm"></div>
 
-<div class="controls">
-<button onclick="act('idle')">Stand</button>
-<button onclick="act('talk')">Talk</button>
-<button onclick="act('angry')">Angry</button>
-<button onclick="act('wave')">Wave</button>
-<button onclick="act('walk')">Walk</button>
-<button onclick="act('run')">Run</button>
-<button onclick="act('jump')">Jump</button>
+<div class="controls container-fluid">
+<button class="btn btn-primary btn-sm" onclick="act('idle')">Stand</button>
+<button class="btn btn-primary btn-sm" onclick="act('talk')">Talk</button>
+<button class="btn btn-primary btn-sm" onclick="act('angry')">Angry</button>
+<button class="btn btn-primary btn-sm" onclick="act('wave')">Wave</button>
+<button class="btn btn-primary btn-sm" onclick="act('walk')">Walk</button>
+<button class="btn btn-primary btn-sm" onclick="act('run')">Run</button>
+<button class="btn btn-primary btn-sm" onclick="act('jump')">Jump</button>
 </div>
 
-<div class="controls">
-<select id="sharedActorSelect"><option value="">Loading actors...</option></select>
-<select id="sharedAnimationSelect"><option value="">Loading animations...</option></select>
-<button id="playSharedAnimation">Play Selected Animation</button>
+<div class="controls container-fluid">
+<select class="form-select form-select-sm" id="sharedActorSelect"><option value="">Loading actors...</option></select>
+<select class="form-select form-select-sm" id="sharedAnimationSelect"><option value="">Loading animations...</option></select>
+<button class="btn btn-warning btn-sm" id="playSharedAnimation">Play Selected Animation</button>
 </div>
-<div class="controls">
-<button id="playDrama">Play Two-Character Kitchen Drama</button>
-<button id="stopDrama">Stop Drama</button>
-<button id="testVoice">Test Chef Voice</button>
+<div class="controls container-fluid">
+<button class="btn btn-success btn-sm" id="playDrama">Play Two-Character Kitchen Drama</button>
+<button class="btn btn-danger btn-sm" id="stopDrama">Stop Drama</button>
+<button class="btn btn-info btn-sm" id="testVoice">Test Chef Voice</button>
 </div>
-<div id="dialogue" style="padding:14px;text-align:center;font-size:18px;color:#fff;min-height:65px">Ready for the cooking drama.</div>
+<div id="dialogue" class="shadow-sm" style="padding:14px;text-align:center;font-size:18px;color:#fff;min-height:65px">Ready for the cooking drama.</div>
 <div id="status">Loading Chef Woman GLB...</div>
 
 <script type="importmap">
@@ -1149,5 +1221,6 @@ window.addEventListener('resize',()=>{
 
 loadCharacter('Chef_Woman');
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM2scQbITxI" crossorigin="anonymous"></script>
 </body>
 </html>
