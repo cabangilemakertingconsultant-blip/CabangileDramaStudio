@@ -750,13 +750,8 @@ function startPendingSpeech(){
  pendingSpeech.started=true;
  const {utterance,index,actorAction}=pendingSpeech;
 
- if(speakingActor==="chef"){
-  window.act("talk");
-  status.textContent="Chef Woman speaking and acting ("+(index+1)+"/"+dramaLines.length+")";
- }else{
-  playSecondActorAction(actorAction);
-  status.textContent="Second Character responding ("+(index+1)+"/"+dramaLines.length+")";
- }
+ window.act("talk");
+ status.textContent="Chef Woman speaking and acting ("+(index+1)+"/"+dramaLines.length+")";
 
  try{
   window.speechSynthesis.resume();
@@ -773,7 +768,6 @@ async function playNextLine(){
  if(dramaIndex>=dramaLines.length){
   pendingSpeech=null;
   stopDrama();
-  playSecondActorAction("happy");
   document.getElementById('dialogue').textContent="The meal is ready! Enjoy your food!";
   document.getElementById('status').textContent="Cooking drama complete.";
   return;
@@ -782,7 +776,7 @@ async function playNextLine(){
  const index=dramaIndex++;
  const line=dramaLines[index];
  const isSecond=/second/i.test(line.character||"");
- speakingActor=isSecond?"second":"chef";
+ speakingActor="chef";
 
  document.getElementById('dialogue').textContent=line.character+": "+line.dialogue;
 
@@ -795,7 +789,6 @@ async function playNextLine(){
   kitchenTarget.copy(kitchenStations[station]);
  }else{
   const reaction=String(line.action||"talk").toLowerCase();
-  playSecondActorAction(reaction);
  }
 
  const labels={sink:"sink",prep:"preparation counter",stove:"stove",serve:"serving counter"};
