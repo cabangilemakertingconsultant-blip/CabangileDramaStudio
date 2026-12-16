@@ -100,7 +100,7 @@ body{
 <div class="controls container-fluid">
 <select class="form-select form-select-sm" id="characterSelect">
 <option value="Chef_Woman">Chef Woman (GLB)</option>
-<option value="The_Chef">The Chef (ARA Test)</option>
+<option value="Character_Animated">Character Animated (GLB)</option>
 </select>
 </div>
 
@@ -150,7 +150,6 @@ window.addEventListener('unhandledrejection',e=>{
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const stage=document.getElementById('stage');
@@ -324,12 +323,7 @@ let pendingSpeech = null;
 
 scene.add(actorRoot);
 
-const secondActorRoot=new THREE.Group();
-secondActorRoot.position.set(1.35,0,0.45);
-scene.add(secondActorRoot);
-let secondMixer=null;
-let secondAnimationClips=[];
-let secondCurrentAction=null;
+
 
 // SHARED ACTOR AND ANIMATION REGISTRY
 const cabangileActorRegistry = new Map();
@@ -448,7 +442,7 @@ function updateCabangileFaces(t){
   "viseme_CH","viseme_SS","viseme_nn","viseme_RR","viseme_aa",
   "viseme_E","viseme_I","viseme_O","viseme_U"];
  const speakingActor=window.__cabangileSpeakingActor||null;
- for(const actorKey of ["chef","second"]){
+ for(const actorKey of ["chef","second","character_animated"]){
   const face=window.cabangileFaceControls?.[actorKey];
   if(!face) continue;
   const speaking=actorKey===speakingActor;
@@ -557,54 +551,6 @@ function createCharacter(profile){
  return {group,head,mouth,leftArm,rightArm,leftLeg,rightLeg};
 }
 
-let secondActorLoadPromise=null;
-
-function loadSecondActor(){
- if(secondActorLoadPromise)return secondActorLoadPromise;
-
- secondActorLoadPromise=(async()=>{
-  status.textContent="Loading second kitchen character...";
-  try{
-   const loader=new GLTFLoader();
-   const gltf=await loader.loadAsync("./models/character.glb");
-   const model=gltf.scene;
-   const box=new THREE.Box3().setFromObject(model);
-   const size=box.getSize(new THREE.Vector3());
-   const centre=box.getCenter(new THREE.Vector3());
-   if(size.y>0){
-    const scale=3.3/size.y;
-    model.scale.setScalar(scale);
-    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
-   }
-   model.traverse(object=>{
-    if(object.isMesh){
-     object.castShadow=true;
-     object.receiveShadow=true;
-    }
-   });
-   secondActorRoot.add(model);
-   attachCabangileFace(model,"second");
-   secondAnimationClips=gltf.animations||[];
-   if(secondAnimationClips.length){
-    secondMixer=new THREE.AnimationMixer(model);
-    const idle=secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")||secondAnimationClips[0];
-    secondCurrentAction=secondMixer.clipAction(idle);
-    secondCurrentAction.play();
-   }
-   registerCabangileActor("second_actor","Second Character",secondActorRoot,secondMixer,secondAnimationClips);
-   console.log("Second actor loaded. Animations:",secondAnimationClips.map(c=>c.name));
-   status.textContent="Chef Woman and second character loaded.";
-   return true;
-  }catch(error){
-   console.error("SECOND ACTOR LOAD ERROR:",error);
-   status.textContent="Second character error: "+error.message;
-   secondActorLoadPromise=null;
-   return false;
-  }
- })();
-
- return secondActorLoadPromise;
-}
 function clearActor(){
  if(mixer)mixer.stopAllAction();
  while(actorRoot.children.length){
@@ -619,152 +565,104 @@ function clearActor(){
 async function loadCharacter(name){
  const current=++loadNumber;
  clearActor();
- status.textContent='Loading '+name+'...';
+ status.textContent="Loading "+name+"...";
 
- if(name==="Chef_Woman"){
-  status.textContent="Loading Chef Woman GLB...";
-  try{
-   const loader=new GLTFLoader();
-   const gltf=await loader.loadAsync("./models/chef-woman_rigged.glb");
-   if(current!==loadNumber)return;
-   const model=gltf.scene;
+ const catalog={
+  Chef_Woman:{
+   id:"chef_woman",
+   label:"Chef Woman",
+   file:"./models/chef-woman_rigged.glb",
+   faceKey:"chef"
+  },
+  Character_Animated:{
+   id:"character_animated",
+   label:"Character Animated",
+   file:"./models/character-animated.glb",
+   faceKey:"character_animated"
+  }
+ };
+
+ const config=catalog[name];
+ if(!config){
+  status.textContent="Character not found: "+name;
+  return;
+ }
+
+ try{
+  const loader=new GLTFLoader();
+  const gltf=await loader.loadAsync(config.file);
+  if(current!==loadNumber)return;
+
+  const model=gltf.scene;
+
+  if(config.faceKey==="chef"){
    window.chefBones={};
    window.chefRest={};
-   model.traverse(object=>{if(object.isBone){const n=object.name.toLowerCase();window.chefBones[n]=object;window.chefRest[n]=object.rotation.clone();}});
+   model.traverse(object=>{
+    if(object.isBone){
+     const n=object.name.toLowerCase();
+     window.chefBones[n]=object;
+     window.chefRest[n]=object.rotation.clone();
+    }
+   });
    window.chefArms=window.chefBones;
    console.log("Chef full skeleton:",Object.keys(window.chefBones));
-   const box=new THREE.Box3().setFromObject(model);
-   const size=box.getSize(new THREE.Vector3());
-   const centre=box.getCenter(new THREE.Vector3());
-   if(size.y>0){
-    const scale=3.3/size.y;
-    model.scale.setScalar(scale);
-    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
-   }
-   model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});
-   clearActor();
-   actorRoot.add(model);
-   attachCabangileFace(model,"chef");
-   animationClips=gltf.animations;
-   if(animationClips.length){
-    mixer=new THREE.AnimationMixer(model);
-    activeClipAction=null;
-    const idleClip=animationClips.find(c=>c.name.toLowerCase()==="idle")||animationClips[0];
-    mixer.clipAction(idleClip).play();
-    window.act(action);
-   }
-   registerCabangileActor("chef_woman","Chef Woman",actorRoot,mixer,animationClips);
-   status.textContent="Chef Woman GLB loaded successfully";
-  }catch(error){
-   console.error("GLB LOAD ERROR:",error);
-   status.textContent="Chef Woman GLB ERROR: "+error.message;
   }
-  return;
- }
 
- if(name==="The_Chef"){
-  status.textContent="Loading new ARA Chef GLB...";
-  try{
-   const loader=new GLTFLoader();
-   const gltf=await loader.loadAsync("./models/The_Chef.glb");
-   if(current!==loadNumber)return;
-   const model=gltf.scene;
-   const box=new THREE.Box3().setFromObject(model);
-   const size=box.getSize(new THREE.Vector3());
-   const centre=box.getCenter(new THREE.Vector3());
-   if(size.y>0){
-    const scale=3.3/size.y;
-    model.scale.setScalar(scale);
-    model.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
-   }
-   model.traverse(object=>{
-    if(object.isMesh){
-     object.castShadow=true;
-     object.receiveShadow=true;
-    }
-   });
-   clearActor();
-   actorRoot.add(model);
-   attachCabangileFace(model,"chef");
-   animationClips=gltf.animations;
-   if(animationClips.length){
-    mixer=new THREE.AnimationMixer(model);
-    activeClipAction=null;
-    const idle=animationClips.find(c=>c.name.toLowerCase()==="idle")||animationClips[0];
-    activeClipAction=mixer.clipAction(idle);
-    activeClipAction.play();
-   }
-   registerCabangileActor("chef_woman","The Chef",actorRoot,mixer,animationClips);
-   status.textContent="ARA Chef loaded: "+animationClips.length+" animations";
-   console.log("ARA Chef animations:",animationClips.map(c=>c.name));
-  }catch(error){
-   console.error("ARA CHEF GLB ERROR:",error);
-   status.textContent="ARA Chef error: "+error.message;
+  const box=new THREE.Box3().setFromObject(model);
+  const size=box.getSize(new THREE.Vector3());
+  const centre=box.getCenter(new THREE.Vector3());
+
+  if(size.y>0){
+   const scale=3.3/size.y;
+   model.scale.setScalar(scale);
+   model.position.set(
+    -centre.x*scale,
+    -box.min.y*scale,
+    -centre.z*scale
+   );
   }
-  return;
- }
 
- let profile;
- try{
-  const response=await fetch('./characters/'+name+'.json');
-  if(!response.ok)throw new Error('Character profile not found');
-  profile=await response.json();
+  model.traverse(object=>{
+   if(object.isMesh){
+    object.castShadow=true;
+    object.receiveShadow=true;
+   }
+  });
+
+  clearActor();
+  actorRoot.add(model);
+
+  attachCabangileFace(model,config.faceKey);
+
+  animationClips=gltf.animations||[];
+  mixer=animationClips.length ? new THREE.AnimationMixer(model) : null;
+  activeClipAction=null;
+
+  if(mixer){
+   const idleClip=animationClips.find(c=>c.name.toLowerCase()==="idle")
+    ||animationClips[0];
+   activeClipAction=mixer.clipAction(idleClip);
+   activeClipAction.play();
+  }
+
+  cabangileActorRegistry.clear();
+  registerCabangileActor(
+   config.id,
+   config.label,
+   actorRoot,
+   mixer,
+   animationClips
+  );
+
+  status.textContent=config.label+" loaded successfully. Animations: "+animationClips.length;
+  console.log("Loaded character:",config.label);
+  console.log("Available animations:",animationClips.map(c=>c.name));
+  console.log("Facial morph controls:",window.cabangileFaceControls?.[config.faceKey]?.meshes.length||0);
+
  }catch(error){
-  status.textContent='Could not load '+name+' profile: '+error.message;
-  return;
- }
-
- if(current!==loadNumber)return;
-
- parts=createCharacter(profile);
- actorRoot.add(parts.group);
-
- if(name==='Nomsa' || name==='The_Chef'){
-  status.textContent='Loading '+name+' original ARA model...';
-  try{
-   const loader=new FBXLoader();
-   const modelPath = name==='The_Chef' ? './characters/The_Chef/The_Chef/The_Chef.fbx' : './models/Nomsa.fbx';
-   const model=await loader.loadAsync(modelPath);
-   if(current!==loadNumber)return;
-
-   const box=new THREE.Box3().setFromObject(model);
-   const size=box.getSize(new THREE.Vector3());
-   const centre=box.getCenter(new THREE.Vector3());
-
-   if(size.y>0){
-    const scale=3.3/size.y;
-    model.scale.setScalar(scale);
-    model.position.set(
-     -centre.x*scale,
-     -box.min.y*scale,
-     -centre.z*scale
-    );
-   }
-
-   model.traverse(object=>{
-    if(object.isMesh){
-     object.castShadow=true;
-     object.receiveShadow=true;
-    }
-   });
-
-   clearActor();
-   actorRoot.add(model);
-
-   if(model.animations&&model.animations.length){
-    animationClips=model.animations;
-    mixer=new THREE.AnimationMixer(model);
-    activeClipAction=null;
-    mixer.clipAction(animationClips[0]).play();
-   }
-   status.textContent=name+' original ARA FBX model loaded successfully';
-  }catch(error){
-   if(current!==loadNumber)return;
-   console.error('ARA FBX LOAD ERROR:', error);
-   status.textContent=name+' FBX ERROR: '+(error.message || String(error));
-  }
- }else{
-  status.textContent=name+' character loaded successfully';
+  console.error("CHARACTER LOAD ERROR:",error);
+  status.textContent=config.label+" loading error: "+error.message;
  }
 }
 
@@ -965,11 +863,6 @@ document.getElementById('playDrama').addEventListener('click',async()=>{
   if(!actorRoot.children.length)throw new Error("Chef Woman is still loading. Refresh and wait.");
   if(!('speechSynthesis' in window))throw new Error("Browser speech is unavailable.");
 
-  if(!secondActorRoot.children.length){
-   status.textContent="Loading Second Character...";
-   await loadSecondActor();
-  }
-
   if(dramaTimer)clearTimeout(dramaTimer);
   window.speechSynthesis.cancel();
   window.speechSynthesis.resume();
@@ -992,14 +885,10 @@ function animate(){
 
  // CHARACTER-FIRST DRAMA CAMERA: NO KITCHEN SHOWCASE SHOTS
  const chefSpeaking=dramaPlaying && speakingActor==="chef" && pendingSpeech && pendingSpeech.started;
- const secondSpeaking=dramaPlaying && speakingActor==="second" && pendingSpeech && pendingSpeech.started;
- const speakerSpeaking=chefSpeaking || secondSpeaking;
- window.__cabangileSpeakingActor=chefSpeaking?"chef":(secondSpeaking?"second":null);
+ const speakerSpeaking=chefSpeaking;
+ window.__cabangileSpeakingActor=chefSpeaking?"chef":null;
  updateCabangileFaces(t);
-
- const cameraActor=dramaPlaying
-  ? (speakingActor==="second" ? secondActorRoot : actorRoot)
-  : actorRoot;
+ const cameraActor=actorRoot;
 
  // Keep the performing character in frame and show body movements.
  let targetX=cameraActor.position.x;
@@ -1010,8 +899,8 @@ function animate(){
 
  // FRONT PRESENTATION: FRAME BOTH CHARACTERS WHEN DRAMA IS STOPPED
  if(!dramaPlaying){
-  targetX=(actorRoot.position.x+secondActorRoot.position.x)*0.5;
-  targetZ=(actorRoot.position.z+secondActorRoot.position.z)*0.5;
+  targetX=actorRoot.position.x;
+  targetZ=actorRoot.position.z;
   targetHeight=1.65;
   shotDistance=8.2;
   shotHeight=0.85;
@@ -1062,18 +951,6 @@ function animate(){
  );
  actorRoot.rotation.y+=turnDiff*(chefSpeaking ? 0.22 : 0.08);
 
- // SECOND CHARACTER TURNS TOWARD THE CAMERA WHILE SPEAKING
- if(secondSpeaking || !dramaPlaying){
-  const secondYaw=Math.atan2(
-   camera.position.x-secondActorRoot.position.x,
-   camera.position.z-secondActorRoot.position.z
-  );
-  const secondDiff=Math.atan2(
-   Math.sin(secondYaw-secondActorRoot.rotation.y),
-   Math.cos(secondYaw-secondActorRoot.rotation.y)
-  );
-  secondActorRoot.rotation.y+=secondDiff*0.18;
- }
 
  if(parts){
   parts.head.rotation.z=Math.sin(t*1.5)*0.025;
