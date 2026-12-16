@@ -743,28 +743,6 @@ function stopDrama(){
  document.getElementById('status').textContent="Drama stopped.";
 }
 
-function playSecondActorAction(next){
- if(!secondMixer || !secondAnimationClips.length)return;
- const aliases={
-  talk:"wave",happy:"wave",enjoy:"wave",excited:"jump",
-  wait:"idle",waiting:"idle",idle:"idle",wave:"wave",jump:"jump",
-  walk:"walk"
- };
- const wanted=aliases[String(next||"idle").toLowerCase()]||"idle";
- const clip=secondAnimationClips.find(c=>c.name.toLowerCase()===wanted)
-  ||secondAnimationClips.find(c=>c.name.toLowerCase()==="idle")
-  ||secondAnimationClips[0];
- if(!clip)return;
- const nextAction=secondMixer.clipAction(clip);
- if(secondCurrentAction===nextAction)return;
- if(secondCurrentAction)secondCurrentAction.fadeOut(0.2);
- nextAction.reset();
- nextAction.setEffectiveTimeScale(1);
- nextAction.setEffectiveWeight(1);
- nextAction.fadeIn(0.2).play();
- secondCurrentAction=nextAction;
-}
-
 function startPendingSpeech(){
  if(!dramaPlaying || !pendingSpeech || pendingSpeech.started)return;
  if(speakingActor==="chef" && actorRoot.position.distanceTo(kitchenTarget)>0.12)return;
@@ -979,7 +957,6 @@ function animate(){
   }
  }
  if(mixer)mixer.update(delta);
- if(secondMixer)secondMixer.update(delta);
  const bones=window.chefBones, rest=window.chefRest;
  const cookActions=["chop","stir","season","brown","pour","wash","prepare","add","cover","check","serve"];
  if(bones && rest && cookActions.includes(action)){
