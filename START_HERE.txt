@@ -1,0 +1,17 @@
+CABANGILE ARA DRAMA CREATION STUDIO
+
+ANDROID / TERMUX:
+1. Unzip this folder into:
+   ~/CabangileDramaStudio_V4/ara_drama_creation_studio
+
+2. In Termux run:
+   cd ~/CabangileDramaStudio_V4/ara_drama_creation_studio
+   python -m http.server 8768
+
+3. Open Chrome:
+   http://127.0.0.1:8768
+
+4. Import a rigged .glb, .fbx or .vrm character.
+   GLB is recommended for simple transfer.
+
+Keep this folder separate from publish_clean. This project does not modify publish_clean.
