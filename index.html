@@ -2,161 +2,677 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CABANGILE ARA DRAMA CREATION STUDIO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CABANGILE Hybrid Character Foundation</title>
 <style>
-:root{--bg:#101925;--panel:#182433;--panel2:#202f40;--line:#304255;--muted:#9babbc;--text:#edf3fa;--gold:#d9903f;--orange:#e58d36;--green:#36b58b;--red:#df6969}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px system-ui,Arial,sans-serif;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit}button{background:#29394b;border:1px solid #40546b;border-radius:7px;padding:8px 11px;cursor:pointer}button:hover{background:#354a60}button.primary{background:#c9792e;border-color:#e49a4c;color:#fff;font-weight:700}button.active{outline:2px solid var(--gold)}button:disabled{opacity:.45}
-.top{height:58px;background:#1a2635;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}.mark{font-size:27px;color:var(--gold)}.brand strong{font-size:15px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-.top-actions{display:flex;gap:7px;align-items:center}.status{font-size:11px;color:#9fcbb9;margin-right:8px}
-.workspace{height:calc(100dvh - 58px);display:grid;grid-template-columns:260px minmax(320px,1fr) 270px;grid-template-rows:minmax(300px,1fr) 250px;gap:6px;padding:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-.panel-head{padding:10px 12px;background:#1c2a3a;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.panel-body{padding:10px;overflow:auto;min-height:0}.left{grid-column:1;grid-row:1}.stage{grid-column:2;grid-row:1;position:relative;background:#080e15}.right{grid-column:3;grid-row:1}.timeline{grid-column:1/4;grid-row:2}
-.search{width:100%;padding:9px;background:#111c29;border:1px solid var(--line);border-radius:7px;margin-bottom:9px}
-.actor{display:flex;gap:9px;padding:9px;background:#202e3e;border:1px solid #35495d;border-radius:8px;margin-bottom:7px;align-items:center;cursor:pointer}
-.avatar{width:39px;height:43px;border-radius:7px;background:linear-gradient(145deg,#c68b4d,#614a3c);display:grid;place-items:center;font-size:22px;flex:none}
-.actor.selected{border-color:var(--gold);background:#2a3746}.actor small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:auto;align-self:flex-start}
-.section-label{color:#d8e1ea;font-weight:700;margin:13px 0 7px}.field{margin:8px 0}.field label{display:block;color:#afbdca;font-size:11px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;background:#101b28;border:1px solid var(--line);border-radius:6px;padding:8px}.field textarea{min-height:65px;resize:vertical}
-.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#202e3e;font-size:11px}
-#viewport{width:100%;height:100%;display:block}.stage-hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.hud{background:#101a27d9;border:1px solid #4b5664;border-radius:6px;padding:6px 9px;font-size:10px}
-.stage-bottom{position:absolute;bottom:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.stage-bottom>*{pointer-events:auto}
-.hint{color:var(--muted);font-size:10px;line-height:1.5}.timeline .panel-head{padding:8px 12px}.timeline-controls{display:flex;gap:5px;align-items:center}.timeline-body{display:grid;grid-template-columns:185px 1fr;min-height:0;flex:1}.track-labels{border-right:1px solid var(--line);padding-top:26px;background:#172332}.track-label{height:34px;padding:8px 10px;border-top:1px solid #29394b;font-size:11px;white-space:nowrap}.ruler-wrap{overflow:auto;position:relative}.ruler{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:var(--muted);font-size:10px;border-bottom:1px solid var(--line);min-width:700px}
-.tracks{position:relative;min-width:700px;background:repeating-linear-gradient(90deg,transparent 0,transparent 99px,#263648 100px)}.track{height:34px;border-bottom:1px solid #29394b;position:relative}.clip{position:absolute;top:5px;height:23px;border-radius:5px;padding:4px 7px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#9a713b;border:1px solid #d29b50;cursor:pointer}.clip.dialogue{background:#8b6738}.clip.face{background:#745d91;border-color:#a78ac9}.clip.gesture{background:#94633b}.clip.camera{background:#395d91;border-color:#648fc9}.clip.audio{background:#246c60;border-color:#43a58f}
-.playhead{position:absolute;top:0;bottom:0;width:2px;background:#f1f4f7;z-index:5;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid #f1f4f7}
-.footer{padding:7px 10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.file-input{display:none}.wide{width:100%}.muted{color:var(--muted)}.danger{color:#ff9c9c}.tiny{font-size:10px}
-@media(max-width:900px){body{overflow:auto}.workspace{height:auto;min-height:calc(100dvh - 58px);grid-template-columns:1fr;grid-template-rows:300px 55vh auto 280px}.left,.stage,.right,.timeline{grid-column:1;grid-row:auto}.stage{min-height:360px}.timeline-body{grid-template-columns:130px 1fr}.top{position:sticky;top:0;z-index:10}.top-actions .status{display:none}}
+:root{color-scheme:dark;--bg:#101714;--panel:#19231f;--line:#304139;--green:#79d6a6;--muted:#a9b9b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7f3;font:14px system-ui, sans-serif}
+header{padding:14px 16px;background:#17251e;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:17px;margin:0}header small{display:block;color:var(--muted);margin-top:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:calc(100dvh - 66px)}
+#stageWrap{position:relative;min-height:62vh;background:#202a26;overflow:hidden}
+#stage{display:block;width:100%;height:100%;min-height:62vh;touch-action:none}
+#hint{position:absolute;left:12px;bottom:12px;background:#101714d9;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:#d6e5dc;font-size:12px;max-width:90%}
+#status{position:absolute;top:10px;left:10px;background:#101714d9;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--green);font-size:12px}
+aside{padding:12px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;max-height:calc(100dvh - 66px)}
+.panel{border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:11px}
+h2{font-size:14px;margin:0 0 9px;color:var(--green)}
+p{color:var(--muted);line-height:1.45;margin:6px 0}
+button,.filebtn,select,input[type=text]{background:#26372f;color:#f4fff8;border:1px solid #496354;border-radius:7px;padding:9px;font:inherit}
+button,.filebtn{cursor:pointer}button:active,.filebtn:active{background:#355444}
+button.primary{background:#246644;border-color:#438e65}
+button.danger{background:#512d2d;border-color:#845050}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.filebtn{display:inline-block;text-align:center}.filebtn input{display:none}
+input[type=range]{width:100%;accent-color:var(--green)}
+select{width:100%;margin:4px 0 8px}
+.actor{border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:8px}
+.actor strong{display:block;margin-bottom:4px}.actor small{color:var(--muted)}
+.actor label{display:block;color:var(--muted);font-size:12px;margin-top:7px}
+textarea{width:100%;min-height:82px;resize:vertical;background:#101914;color:#f4fff8;border:1px solid #496354;border-radius:7px;padding:9px;font:inherit} .dialogue-line{border:1px solid var(--line);padding:7px;border-radius:7px;margin-top:6px;font-size:12px}
+.actor .row button{font-size:12px;padding:7px}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:#d8e5dd;pointer-events:none}
+#empty div{max-width:390px;background:#101714b8;border:1px solid var(--line);padding:20px;border-radius:14px}
+@media(max-width:850px){main{display:flex;flex-direction:column}#stageWrap{min-height:48vh}#stage{min-height:48vh}aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
 </style>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.2/lib/three-vrm.module.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
 </head>
 <body>
-<header class="top">
- <div class="brand"><span class="mark">🪘</span><div><strong>CABANGILE ARA DRAMA CREATION STUDIO</strong><small>ARA 3D Character Animation Studio &amp; Drama Creator</small></div></div>
- <div class="top-actions"><span class="status" id="status">Studio ready · Import a character to begin</span><button id="sourceBtn">⚙ Project</button><button id="saveBtn" class="primary">Save Scene</button><button id="exportBtn" class="primary">Export Video</button></div>
-</header>
-<main class="workspace">
- <section class="panel left">
-  <div class="panel-head">👥 ARA CHARACTERS <span class="muted" id="actorCount">0</span></div>
-  <div class="panel-body">
-   <input class="search" id="searchActor" placeholder="⌕ Search all characters">
-   <div id="actorList"><div class="hint">No imported characters yet. Import a rigged GLB, FBX or VRM character.</div></div>
-   <input id="modelFile" class="file-input" type="file" accept=".glb,.gltf,.fbx,.vrm" multiple>
-   <button class="wide" id="importBtn">＋ Import GLB / FBX / VRM</button>
-   <div class="hint" style="margin-top:7px">Supported: .glb, .gltf (with its resource files), .fbx and .vrm. Rigged models are recommended for animation.</div>
-   <div class="section-label">📍 Location &amp; Environment</div>
-   <div class="field"><select id="environment"><option value="kitchen">Traditional Kitchen</option><option value="courtyard">Village Courtyard</option><option value="market">Market Square</option><option value="studio">Neutral Studio</option></select></div>
-   <div class="field"><label>Scene title</label><input id="sceneTitle" value="My African Drama"></div>
-  </div>
- </section>
- <section class="panel stage">
-  <canvas id="viewport"></canvas>
-  <div class="stage-hud"><span class="hud" id="shotLabel">🎬 Auto Director: Two-Shot</span><span class="hud" id="clock">TC: 00:00 / 00:30</span><span class="hud" id="activeLabel">Active: None</span></div>
-  <div class="stage-bottom"><span class="hud">Drag to orbit · Scroll to zoom</span><div class="row"><button id="wideShot">Wide</button><button id="twoShot">Two-Shot</button><button id="closeShot">Close-Up</button></div></div>
- </section>
- <section class="panel right">
-  <div class="panel-head">📝 DRAMA SCRIPT EDITOR</div>
-  <div class="panel-body">
-   <div class="field"><label>Scene</label><input id="sceneName" value="SCENE 1 — THE KITCHEN"></div>
-   <div class="field"><label>Speaking character</label><select id="speakerSelect"><option value="">Select character</option></select></div>
-   <div class="field"><label>Dialogue</label><textarea id="dialogue" placeholder="Enter the character's line..."></textarea></div>
-   <div class="row"><button id="addDialogue" class="primary">＋ Add Dialogue</button><button id="speakBtn">▶ Speak</button></div>
-   <div class="section-label">Assign Gestures</div>
-   <div class="row"><select id="gesture"><option value="wave">Wave</option><option value="talk">Talk / Explain</option><option value="point">Point</option><option value="walk">Walk</option><option value="idle">Idle</option></select><button id="addGesture">Assign Gesture</button></div>
-   <div class="section-label">Assign Expressions</div>
-   <div class="chips" id="expressions">
-    <button data-expression="happy">Happy</button><button data-expression="angry">Angry</button><button data-expression="surprised">Surprised</button><button data-expression="sad">Sad</button><button data-expression="neutral">Neutral</button>
-   </div>
-   <div class="section-label">Dialogue Audio</div>
-   <div class="row"><button id="recordAudio">🎙 Record Voice</button><input id="audioFile" type="file" accept="audio/*" class="file-input"><button id="uploadAudio">＋ Audio File</button></div>
-   <audio id="audioPlayer" controls style="width:100%;margin-top:7px"></audio>
-   <div class="section-label">Camera Cuts</div>
-   <div class="chips"><button data-camera="wide">Wide</button><button data-camera="close">Close-Up Active</button><button data-camera="two">Two-Shot</button></div>
-   <p class="hint">Expressions use available facial morph targets. Models without facial blend shapes can still play body animation, but true lip-sync requires speech shapes or a compatible facial rig.</p>
-  </div>
- </section>
- <section class="panel timeline">
-  <div class="panel-head"><span>▤ MULTI-TRACK TIMELINE &amp; DIRECTOR</span><div class="timeline-controls"><button id="playBtn">▶</button><button id="pauseBtn">Ⅱ</button><button id="stopBtn">■</button><span id="timeReadout">00.0s / 30.0s</span><button id="autoDirector">Auto Camera Director: ON</button></div></div>
-  <div class="timeline-body">
-   <div class="track-labels"><div class="track-label">🗨 Track 1: Dialogue</div><div class="track-label">🙂 Track 2: Facial Expressions</div><div class="track-label">✋ Track 3: Body Gestures</div><div class="track-label">🎥 Track 4: Camera Direction</div><div class="track-label">🔊 Track 5: Audio &amp; Voice</div></div>
-   <div class="ruler-wrap" id="rulerWrap"><div class="ruler"><span>0s</span><span>5s</span><span>10s</span><span>15s</span><span>20s</span><span>25s</span><span>30s</span></div><div class="tracks" id="tracks">
-    <div class="track" data-track="dialogue"></div><div class="track" data-track="face"></div><div class="track" data-track="gesture"></div><div class="track" data-track="camera"></div><div class="track" data-track="audio"></div><div class="playhead" id="playhead"></div>
-   </div></div>
-  </div>
-  <div class="footer"><button id="addBeat">＋ Add Timeline Beat</button><button id="clearTimeline">Clear Timeline</button><span class="hint">Tap a clip to select it. Timeline is 30 seconds; clips can be added during script editing.</span></div>
- </section>
-</main>
+<header><div><h1>CABANGILE HYBRID DRAMA STUDIO</h1><small>Phase 3 · Dialogue, Voice &amp; Facial Performance · Local browser workspace</small></div>
+<div class="row" style="flex:0 1 auto">
+<label class="filebtn">＋ Import character<input id="modelFiles" type="file" accept=".glb,.gltf,.fbx" multiple></label>
+<button id="saveProject">Save scene JSON</button><label class="filebtn">Open scene JSON<input id="projectFile" type="file" accept=".json"></label>
+</div></header>
+<main>
+<section id="stageWrap"><canvas id="stage"></canvas><div id="status">Ready · Import a rigged character</div>
+<div id="empty"><div><h2>Character stage</h2><p>Import one or two rigged GLB, glTF or FBX characters. Each actor gets an independent animation mixer and controls.</p></div></div>
+<div id="hint">Drag to orbit · Pinch or scroll to zoom · Two-finger drag to pan</div></section>
+<aside>
+<div class="panel"><h2>3D location builder</h2>
+<p>Generate CABANGILE's original African family kitchen from editable 3D geometry. No photo background or external scene download.</p>
+<div class="row"><button class="primary" id="makeKitchen">Build kitchen</button><button id="removeKitchen">Remove kitchen</button></div>
+<button id="exportKitchen" style="width:100%;margin-top:7px">Export kitchen as GLB</button>
+<p id="kitchenNote">Kitchen not built yet.</p></div>
+<div class="panel"><h2>Funny 3D characters</h2>
+<p>Create two original CABANGILE cartoon characters directly in the 3D stage. They are editable geometry, not pictures.</p>
+<div class="row"><button class="primary" id="createFunnyDuo">Create funny duo</button><button id="clearFunny">Remove funny duo</button></div>
+<p id="funnyNote">No generated characters yet.</p></div>
+<div class="panel"><h2>Character loading</h2>
+<p>Choose rigged character files. GLB is recommended because it usually contains its textures and animations in one file.</p>
+<div class="row"><button class="primary" id="frameAll">Frame characters</button><button id="resetView">Reset camera</button></div>
+<p id="loadNote">No characters loaded yet.</p></div>
+<div class="panel"><h2>Actor controls</h2><div id="actors"><p>Imported actors will appear here.</p></div></div>
+<div class="panel"><h2>Everyday 3D actions</h2><p>Give the original CABANGILE characters simple physical tasks in the kitchen.</p><div class="row"><button class="primary" id="playKitchenScene">▶ Play kitchen scene</button><button id="stopAllActions">Stop actions</button></div><p class="tiny">First action set: walk, wash dishes, walk around and meet at the table. Procedural characters only in this build.</p></div>
+<div class="panel"><h2>Character interaction</h2><p>Direct two characters to meet, face one another, greet, speak and react.</p><div class="row"><button class="primary" id="playMeetTalk">▶ Meet &amp; talk</button><button id="approachPartner">Approach partner</button></div><div class="row" style="margin-top:7px"><button id="facePartner">Face partner</button><button id="greetPartner">Wave greeting</button></div><p class="tiny">First interaction pass supports CABANGILE original procedural characters. Imported GLB interaction will be connected through compatible walk/gesture clips in the next pass.</p></div>
+<div class="panel"><h2>Dialogue &amp; voice director</h2>
+<label>Speaking character</label><select id="dialogueSpeaker"></select>
+<label>Dialogue line</label><textarea id="dialogueText" placeholder="Type what Auntie Bubbles or Uncle Mdu should say..."></textarea>
+<label>Facial expression for this line</label><select id="dialogueExpression"><option value="happy">Happy</option><option value="surprised">Surprised</option><option value="angry">Angry</option><option value="sad">Sad</option><option value="confused">Confused</option><option value="neutral">Neutral</option></select>
+<label>Phone voice</label><select id="voiceSelect"><option value="">System default voice</option></select>
+<label>Speaking speed <span id="rateValue">1.0×</span></label><input id="speechRate" type="range" min="0.75" max="1.25" step="0.05" value="1">
+<div class="row" style="margin-top:8px"><button class="primary" id="speakDialogue">▶ Speak line</button><button id="stopDialogue">■ Stop</button></div>
+<div class="row" style="margin-top:7px"><button id="addLine">＋ Add to script</button><button id="playScript">▶ Play script</button></div>
+<div class="row" style="margin-top:7px"><button id="importFormattedScript" class="primary">Import action + dialogue script</button></div><p class="tiny">Formatted script: Character name on its own line, then Action: instructions and Dialogue: spoken words. Actions are performed silently and never sent to the voice.</p>
+<button id="loadExampleDrama" class="primary" style="width:100%;margin-top:8px">✨ Load Example Drama</button>
+<div id="scriptQueue"><p>No dialogue lines added yet.</p></div>
+<p class="tiny">Uses voices installed on your phone. Mouth movement follows speech timing; imported models need compatible facial morph targets for visible lip-sync.</p></div>
+<div class="panel"><h2>Drama video recorder</h2>
+<p>Record the 3D stage while the imported script plays. The browser will export the stage as a video file.</p>
+<div class="row"><button class="primary" id="recordDrama">● Record &amp; play script</button><button class="danger" id="stopRecording" disabled>■ Stop recording</button></div>
+<p class="tiny" id="recordNote">Video format depends on your phone browser. Some browsers export WebM rather than MP4. Phone text-to-speech audio is not included in this first recorder.</p></div>
+<div class="panel"><h2>Stage settings</h2>
+<label>Stage background</label><input id="bgColor" type="color" value="#202a26" style="width:100%;height:38px">
+<label>Grid</label><div class="row"><button id="gridToggle">Hide grid</button><button id="axesToggle">Show axes</button></div>
+<p>Use the actor cards to trigger talking, laughter, expressions and comic gestures. These are procedural facial/body controls for the original CABANGILE characters.</p></div>
+<div class="panel"><h2>Compatibility notes</h2>
+<p>ARA is used as an asset and animation source, not embedded as an undocumented runtime. Imported models must have a usable humanoid rig and animation clips for animation playback.</p>
+</div>
+</aside></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
-import {VRMLoaderPlugin} from '@pixiv/three-vrm';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 
-const $=id=>document.getElementById(id);
-const canvas=$('viewport');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth||800,canvas.clientHeight||500,false);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#b9a18a');scene.fog=new THREE.Fog('#b9a18a',18,38);
-const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,2.7,8.8);
-const controls=new OrbitControls(camera,canvas);controls.target.set(0,1.2,0);controls.enableDamping=true;
-scene.add(new THREE.HemisphereLight(0xffe7cb,0x4b5360,2.0));
-const key=new THREE.DirectionalLight(0xffe2c2,3);key.position.set(-4,8,6);key.castShadow=true;scene.add(key);
-const fill=new THREE.DirectionalLight(0xc7dcff,1.1);fill.position.set(5,4,-4);scene.add(fill);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#806d5c',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(30,30,0x6d6459,0x8e8172);grid.position.y=-.02;scene.add(grid);
-const actors=[];let activeActor=null;let clips=[];let duration=30;let currentTime=0;let playing=false;let last=performance.now();let autoCamera=true;let mediaRecorder=null;let recordedChunks=[];let micStream=null;let audioUrl=null;
-const gltfLoader=new GLTFLoader();gltfLoader.register(parser=>new VRMLoaderPlugin(parser));const fbxLoader=new FBXLoader();
-
-function setStatus(s){$('status').textContent=s}
+const canvas=document.querySelector('#stage'), statusEl=document.querySelector('#status');
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#202a26');
+const camera=new THREE.PerspectiveCamera(38,1,.1,500); camera.position.set(0,2.3,8);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=false;
+const controls=new OrbitControls(camera,canvas); controls.enableDamping=true; controls.target.set(0,1,0); controls.maxDistance=24; controls.minDistance=1.5;
+scene.add(new THREE.HemisphereLight(0xffffff,0x647568,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.1); key.position.set(4,8,5); scene.add(key);
+const fill=new THREE.DirectionalLight(0xc5e4ff,.65); fill.position.set(-5,3,-4); scene.add(fill);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x303b35,roughness:1}));
+floor.rotation.x=-Math.PI/2; floor.position.y=-.015; scene.add(floor);
+const grid=new THREE.GridHelper(30,30,0x71877a,0x43534a); scene.add(grid);
+const axes=new THREE.AxesHelper(1.5); axes.visible=false; scene.add(axes);
+const actors=[]; let nextId=1; const generatedActors=[];
+let kitchenRoot=null;
+let washDish=null;
+const gltfLoader=new GLTFLoader(), fbxLoader=new FBXLoader();
+const $=s=>document.querySelector(s);
+function setStatus(t){statusEl.textContent=t}
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-new ResizeObserver(resize).observe(canvas);
-function createBackdrop(type){scene.children.filter(x=>x.userData.backdrop).forEach(x=>scene.remove(x));const mat=new THREE.MeshStandardMaterial({color:type==='kitchen'?'#9b7556':type==='courtyard'?'#b68b62':type==='market'?'#c29a64':'#5d6876',roughness:1});const wall=new THREE.Mesh(new THREE.PlaneGeometry(18,7),mat);wall.position.set(0,3,-5);wall.userData.backdrop=true;scene.add(wall);if(type==='kitchen'){for(let i=0;i<4;i++){const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.3,.12,.35),new THREE.MeshStandardMaterial({color:'#543a29'}));shelf.position.set(-4.8+i*3.2,2.2+(i%2)*1.2,-4.65);shelf.userData.backdrop=true;scene.add(shelf)}}}
-createBackdrop('kitchen');
-function makePlaceholder(name,color,x){const root=new THREE.Group();root.position.set(x,0,0);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,5,10),new THREE.MeshStandardMaterial({color}));body.position.y=1.05;body.castShadow=true;root.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),new THREE.MeshStandardMaterial({color:'#754c37'}));head.position.y=1.9;head.castShadow=true;root.add(head);const actor={id:crypto.randomUUID(),name,root,mixer:null,actions:[],vrm:null,placeholder:true,expression:'neutral'};scene.add(root);return actor}
-function actorName(a){return a.name||'Character'}
-function addActorToUI(a){const item=document.createElement('div');item.className='actor';item.dataset.id=a.id;item.innerHTML=`<div class="avatar">🎭</div><div><b></b><small></small></div><span class="dot"></span>`;item.querySelector('b').textContent=actorName(a);item.querySelector('small').textContent=a.placeholder?'Demo placeholder':'Imported 3D character';item.onclick=()=>selectActor(a);$('actorList').append(item);refreshActors()}
-function refreshActors(){ $('actorCount').textContent=actors.length;const s=$('speakerSelect');s.innerHTML='<option value="">Select character</option>';actors.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=actorName(a);s.append(o)});document.querySelectorAll('.actor').forEach(el=>el.classList.toggle('selected',el.dataset.id===activeActor?.id));$('activeLabel').textContent='Active: '+(activeActor?actorName(activeActor):'None')}
-function selectActor(a){activeActor=a;refreshActors();if(a){controls.target.copy(a.root.position).y+=1.2;camera.position.set(a.root.position.x+2,2.4,a.root.position.z+5.4)}}
-function addActor(a){actors.push(a);addActorToUI(a);selectActor(a);setStatus('Loaded '+actorName(a))}
-function findClip(actor,terms){if(!actor.actions?.length)return null;return actor.actions.find(ac=>terms.some(t=>ac.name.toLowerCase().includes(t)))||null}
-function playAction(actor,terms){if(!actor)return;const action=findClip(actor,terms);if(action){actor.actions.forEach(a=>a.fadeOut(.15));action.reset().fadeIn(.15).play();return true}return false}
-async function importFile(file){const url=URL.createObjectURL(file);try{let root,mixer=null,actions=[],vrm=null;if(file.name.toLowerCase().endsWith('.fbx')){root=await fbxLoader.loadAsync(url);root.scale.setScalar(1);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});mixer=new THREE.AnimationMixer(root);actions=(root.animations||[]).map(c=>mixer.clipAction(c))}else{const gltf=await gltfLoader.loadAsync(url);root=gltf.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material){o.material.side=THREE.DoubleSide}}});mixer=new THREE.AnimationMixer(root);actions=(gltf.animations||[]).map(c=>mixer.clipAction(c));vrm=gltf.userData.vrm||null;if(vrm)root.rotation.y=Math.PI}
-const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());const scale=2.65/Math.max(size.y,.001);root.scale.multiplyScalar(scale);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;root.position.x=actors.length%2===0?-1.25:1.25;scene.add(root);const a={id:crypto.randomUUID(),name:file.name.replace(/\.[^.]+$/,''),root,mixer,actions,vrm,placeholder:false,expression:'neutral'};addActor(a);setStatus(`${a.name} loaded · ${actions.length} animation clips`);URL.revokeObjectURL(url)}catch(e){console.error(e);setStatus('Import failed: '+e.message);alert('Could not load '+file.name+'\\n'+e.message+'\\nFor .gltf, keep its textures and .bin files beside it. Try a GLB if possible.')} }
-$('importBtn').onclick=()=>$('modelFile').click();$('modelFile').onchange=async e=>{for(const f of e.target.files)await importFile(f);e.target.value=''};
-$('searchActor').oninput=e=>document.querySelectorAll('.actor').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'flex':'none');
-$('environment').onchange=e=>createBackdrop(e.target.value);
-$('speakerSelect').onchange=e=>selectActor(actors.find(a=>a.id===e.target.value)||null);
-function addClip(track,label,start=currentTime,len=3,actor=activeActor){const c={id:crypto.randomUUID(),track,label,start:Math.max(0,Math.min(29,start)),len:Math.max(.7,len),actorId:actor?.id||null};clips.push(c);renderTimeline();return c}
-function renderTimeline(){document.querySelectorAll('.track').forEach(t=>t.innerHTML='');for(const c of clips){const track=document.querySelector(`.track[data-track="${c.track}"]`);if(!track)continue;const el=document.createElement('div');el.className='clip '+c.track;el.style.left=(c.start/duration*100)+'%';el.style.width=(c.len/duration*100)+'%';el.textContent=c.label;el.title=c.label+' · '+c.start.toFixed(1)+'s';el.onclick=()=>{currentTime=c.start;updateTime();if(c.actorId)selectActor(actors.find(a=>a.id===c.actorId)||activeActor)};track.append(el)}$('playhead').style.left=(currentTime/duration*100)+'%'}
-function updateTime(){$('timeReadout').textContent=currentTime.toFixed(1)+'s / '+duration.toFixed(1)+'s';$('clock').textContent='TC: '+formatTime(currentTime)+' / '+formatTime(duration);$('playhead').style.left=(currentTime/duration*100)+'%'}
-function formatTime(s){return '00:'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
-$('addDialogue').onclick=()=>{const text=$('dialogue').value.trim();if(!text){alert('Enter dialogue first.');return}const a=actors.find(x=>x.id===$('speakerSelect').value)||activeActor;if(!a){alert('Import or select a character first.');return}selectActor(a);addClip('dialogue',actorName(a)+': '+text.slice(0,38),currentTime,Math.max(2,text.length/14),a);setStatus('Dialogue added to timeline')};
-$('speakBtn').onclick=()=>{const text=$('dialogue').value.trim();if(!text)return;const utter=new SpeechSynthesisUtterance(text);utter.lang='en-ZA';speechSynthesis.cancel();speechSynthesis.speak(utter);playAction(activeActor,['talk','speak','idle']);};
-$('addGesture').onclick=()=>{const g=$('gesture').value;if(!activeActor){alert('Select a character first.');return}addClip('gesture',actorName(activeActor)+': '+g,currentTime,3,activeActor);playAction(activeActor,[g,'talk','idle']);setStatus('Gesture assigned: '+g)};
-document.querySelectorAll('[data-expression]').forEach(b=>b.onclick=()=>setExpression(b.dataset.expression));
-function setExpression(expr){if(!activeActor){alert('Select a character first.');return}activeActor.expression=expr;let found=0;activeActor.root.traverse(o=>{if(o.isMesh&&o.morphTargetDictionary&&o.morphTargetInfluences){for(const [name,index] of Object.entries(o.morphTargetDictionary)){const n=name.toLowerCase();const match=expr==='happy'?/happy|smile/.test(n):expr==='angry'?/angry|mad|frown/.test(n):expr==='sad'?/sad|frown/.test(n):expr==='surprised'?/surprise|wide/.test(n):/neutral/.test(n);if(match){o.morphTargetInfluences[index]=1;found++}else if(/happy|smile|angry|mad|frown|sad|surprise|wide/.test(n))o.morphTargetInfluences[index]=0}}});addClip('face',actorName(activeActor)+': '+expr,currentTime,2,activeActor);setStatus(found?`Expression ${expr} applied`:`Expression cue saved · no matching facial morph target found`)}
-document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>cameraCut(b.dataset.camera));
-function cameraCut(type){if(type==='wide'){camera.position.set(0,3.3,11);controls.target.set(0,1,0);$('shotLabel').textContent='🎬 Camera: Wide'}else if(type==='close'){const a=activeActor;if(a){camera.position.set(a.root.position.x+1.15,2.15,3.1);controls.target.set(a.root.position.x,1.7,0)}$('shotLabel').textContent='🎬 Camera: Close-Up'}else{camera.position.set(0,2.7,8.8);controls.target.set(0,1.2,0);$('shotLabel').textContent='🎬 Camera: Two-Shot'}addClip('camera','Camera: '+type,currentTime,4,activeActor)}
-$('wideShot').onclick=()=>cameraCut('wide');$('twoShot').onclick=()=>cameraCut('two');$('closeShot').onclick=()=>cameraCut('close');
-$('autoDirector').onclick=()=>{autoCamera=!autoCamera;$('autoDirector').textContent='Auto Camera Director: '+(autoCamera?'ON':'OFF');setStatus('Auto camera '+(autoCamera?'enabled':'disabled'))};
-$('addBeat').onclick=()=>{if(!activeActor){alert('Select a character first.');return}addClip('gesture',actorName(activeActor)+': performance beat',currentTime,3,activeActor)};
-$('clearTimeline').onclick=()=>{if(confirm('Clear all timeline clips?')){clips=[];renderTimeline()}};
-$('playBtn').onclick=()=>{playing=true;last=performance.now()};$('pauseBtn').onclick=()=>playing=false;$('stopBtn').onclick=()=>{playing=false;currentTime=0;updateTime()};
-$('rulerWrap').addEventListener('click',e=>{if(e.target.closest('.clip'))return;const rect=$('tracks').getBoundingClientRect();currentTime=Math.max(0,Math.min(duration,(e.clientX-rect.left)/rect.width*duration));updateTime()});
-$('recordAudio').onclick=async()=>{try{if(mediaRecorder?.state==='recording'){mediaRecorder.stop();$('recordAudio').textContent='🎙 Record Voice';return}micStream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];mediaRecorder=new MediaRecorder(micStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});setAudio(blob);micStream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();$('recordAudio').textContent='■ Stop Recording';setStatus('Recording dialogue audio…')}catch(e){alert('Microphone access failed: '+e.message)}};
-function setAudio(blob){if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$('audioPlayer').src=audioUrl;addClip('audio','Dialogue audio',currentTime,Math.max(3,blob.size/18000),activeActor);setStatus('Audio added')}
-$('uploadAudio').onclick=()=>$('audioFile').click();$('audioFile').onchange=e=>{const f=e.target.files[0];if(f)setAudio(f)};
-$('saveBtn').onclick=()=>{const data={app:'CABANGILE ARA DRAMA CREATION STUDIO',version:1,sceneTitle:$('sceneTitle').value,sceneName:$('sceneName').value,environment:$('environment').value,duration,clips,characters:actors.map(a=>({id:a.id,name:a.name,placeholder:a.placeholder,sourceFile:a.name}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,($('sceneTitle').value||'cabangile-scene').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json');setStatus('Scene project saved as JSON')};
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-$('sourceBtn').onclick=()=>alert('CABANGILE ARA DRAMA CREATION STUDIO\\nLocal browser-based workspace. Import rigged GLB/FBX/VRM characters. Scene files save as JSON. Video export records the 3D viewport. ARA proprietary runtime integration is not included because no Studio runtime/API specification was supplied.');
-$('exportBtn').onclick=()=>{if(!window.MediaRecorder||!canvas.captureStream){alert('Video recording is not supported by this browser. Try Chrome.');return}const stream=canvas.captureStream(30);recordedChunks=[];try{mediaRecorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});}catch(e){mediaRecorder=new MediaRecorder(stream)}mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{download(new Blob(recordedChunks,{type:mediaRecorder.mimeType||'video/webm'}), 'cabangile-drama-render.webm');stream.getTracks().forEach(t=>t.stop());setStatus('Video render exported')};mediaRecorder.start();playing=true;last=performance.now();setStatus('Recording viewport video… press Export Video again to stop');$('exportBtn').textContent='Stop Export';$('exportBtn').onclick=()=>{playing=false;mediaRecorder.stop();$('exportBtn').textContent='Export Video'}};
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(playing){currentTime+=dt;if(currentTime>=duration){currentTime=duration;playing=false}updateTime();if(autoCamera&&Math.floor(currentTime)%8===0&&Math.floor(currentTime)!==Math.floor(currentTime-dt)){cameraCut(Math.floor(currentTime)%16===0?'two':'close')}}actors.forEach(a=>{if(a.mixer)a.mixer.update(dt);if(a.vrm)a.vrm.update(dt)});controls.update();renderer.render(scene,camera)}
-actors.push(makePlaceholder('Demo Chef','#e8e2d7',-1.25));actors.push(makePlaceholder('Demo Thabo','#294d7a',1.25));actors.forEach(addActor);selectActor(actors[0]);resize();renderTimeline();updateTime();requestAnimationFrame(animate);
-</script>
-</body></html>
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+function boxFor(obj){return new THREE.Box3().setFromObject(obj)}
+function buildKitchen(){
+ if(kitchenRoot){scene.remove(kitchenRoot);disposeTree(kitchenRoot);washDish=null}
+ const g=new THREE.Group();g.name='CABANGILE_African_Family_Kitchen';
+ const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const plaster=mat('#d8c6a7'), cream=mat('#eee0c6'), terracotta=mat('#a85f43'), wood=mat('#75452c'), woodLight=mat('#a87345'), darkWood=mat('#493126'), tile=mat('#c9bda6'), metal=mat('#9ba5a3',.35,.65), black=mat('#242a2a',.45,.2), glass=new THREE.MeshStandardMaterial({color:'#8ec7d8',roughness:.2,metalness:.1,transparent:true,opacity:.48}), white=mat('#f2eee4'), green=mat('#557b53');
+ function cube(name,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);g.add(o);return o}
+ function cyl(name,x,y,z,r1,r2,h,m,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.name=name;o.position.set(x,y,z);g.add(o);return o}
+ // room floor and three enclosing walls, leaving the front open for camera and actors
+ cube('Kitchen tiled floor',0,-.09,0,12,.18,9,tile);
+ cube('Back wall',0,2.15,-4.45,12,4.3,.18,plaster);
+ cube('Left wall',-5.95,2.15,0,.18,4.3,9,plaster);
+ cube('Right wall',5.95,2.15,0,.18,4.3,9,plaster);
+ // warm skirting and a terracotta feature strip
+ cube('Back wall skirting',0,.12,-4.32,11.8,.24,.08,wood);
+ cube('Feature wall band',0,2.9,-4.32,11.8,.16,.08,terracotta);
+ // back window with frame, sill and panes
+ cube('Window frame',-2.1,2.65,-4.30,2.5,1.55,.16,wood);
+ cube('Window glass',-2.1,2.65,-4.20,2.28,1.34,.035,glass);
+ cube('Window vertical divider',-2.1,2.65,-4.15,.07,1.35,.08,white);
+ cube('Window horizontal divider',-2.1,2.65,-4.15,2.3,.07,.08,white);
+ cube('Window sill',-2.1,1.84,-4.17,2.75,.12,.35,woodLight);
+ // back door on right
+ cube('Kitchen door',4.65,1.45,-4.30,1.45,2.9,.13,wood);
+ cube('Door inset',4.65,1.5,-4.21,1.15,2.35,.04,woodLight);
+ cyl('Door handle',4.12,1.35,-4.08,.055,.055,.09,metal,12).rotation.z=Math.PI/2;
+ // continuous worktop and lower cabinetry along back wall
+ cube('Back lower cabinets',.35,.52,-3.72,7.9,1.0,1.05,wood);
+ cube('Back counter',.35,1.08,-3.72,8.15,.16,1.2,black);
+ for(let x=-3.2;x<=3.8;x+=1.0){cube('Cabinet door',x,.52,-3.17,.88,.78,.055,woodLight);cube('Cabinet handle',x+.34,.54,-3.12,.045,.22,.045,metal)}
+ // upper cabinets and shelves
+ for(let x=-.5;x<=3.0;x+=1.15){cube('Upper cabinet',x,2.55,-4.0,1.0,1.0,.58,wood);cube('Upper cabinet front',x,2.55,-3.69,.91,.88,.045,woodLight);cube('Upper cabinet pull',x+.34,2.55,-3.63,.045,.22,.05,metal)}
+ cube('Open wall shelf',-3.8,2.45,-3.93,1.5,.12,.6,woodLight);
+ // sink basin and faucet
+ cube('Sink rim',-2.15,1.18,-3.65,1.35,.08,.85,metal);
+ cube('Sink dark basin',-2.15,1.20,-3.65,1.12,.04,.62,black);
+ cube('Sink inner base',-2.15,1.23,-3.65,.92,.035,.44,metal);
+ // reusable 3D plate prop for the dishwashing action
+ const dish=new THREE.Group();dish.name='CABANGILE_Washable_Plate';
+ const plate=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.045,24),white);plate.position.y=1.34;plate.name='3D ceramic plate';dish.add(plate);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.205,.018,8,24),metal);rim.rotation.x=Math.PI/2;rim.position.y=1.37;dish.add(rim);
+ dish.position.set(-2.15,0,-3.65);g.add(dish);washDish=dish;
+ cyl('Tap base',-2.15,1.28,-4.0,.08,.08,.14,metal);
+ const tap=cyl('Tap upright',-2.15,1.52,-4.0,.045,.045,.42,metal,12);tap.rotation.z=.0;
+ cyl('Tap spout',-2.15,1.72,-3.83,.04,.04,.32,metal,12).rotation.x=Math.PI/2;
+ // stove and oven on right side of counter
+ cube('Stove oven body',2.05,.58,-3.68,1.25,1.0,1.0,black);
+ cube('Oven door glass',2.05,.48,-3.15,.9,.48,.045,glass);
+ cube('Oven handle',2.05,.82,-3.10,.82,.07,.08,metal);
+ cube('Stovetop',2.05,1.14,-3.68,1.38,.12,1.1,black);
+ for(const x of [1.72,2.38])for(const z of [-3.95,-3.42]){cyl('Burner ring',x,1.22,z,.22,.22,.035,metal,20);cyl('Burner centre',x,1.245,z,.12,.12,.025,black,20)}
+ // freestanding wooden dining table in foreground
+ cube('Dining tabletop',0,1.25,1.05,3.0,.16,1.55,woodLight);
+ for(const x of [-1.28,1.28])for(const z of [.45,1.65])cube('Dining table leg',x,.62,z,.14,1.15,.14,darkWood);
+ // four chairs, seats, backs and legs
+ for(const x of [-2.15,2.15])for(const z of [.65,1.55]){
+  cube('Chair seat',x,.72,z,.82,.14,.78,woodLight);
+  cube('Chair back',x,1.28,z+(z<1?-.32:.32),.82,1.0,.13,wood);
+  for(const dx of [-.32,.32])for(const dz of [-.28,.28])cube('Chair leg',x+dx,.35,z+dz,.09,.68,.09,darkWood);
+ }
+ // side counter, spice shelf and simple pottery props
+ cube('Side counter',-4.85,.55,-1.35,1.25,1.05,3.5,wood);
+ cube('Side counter top',-4.85,1.12,-1.35,1.45,.16,3.65,black);
+ for(let i=0;i<3;i++){cyl('Storage pot',-4.85,1.38,-2.45+i*.75,.19,.16,.42,[terracotta,green,cream][i]);cyl('Pot lid',-4.85,1.61,-2.45+i*.75,.2,.2,.06,woodLight)}
+ // ceiling beam and hanging warm pendant
+ cube('Ceiling beam',0,4.12,-1.2,11.8,.18,.22,wood);
+ cyl('Pendant cord',0,3.45,-.8,.025,.025,1.2,darkWood,8);
+ cyl('Pendant shade',0,2.98,-.8,.34,.18,.3,terracotta,20);
+ const lamp=new THREE.PointLight(0xffd7a0,2.0,9);lamp.position.set(0,2.85,-.8);g.add(lamp);
+ // plant on the windowsill: pot and low-poly leaves
+ cyl('Plant pot',-3.05,2.12,-4.02,.18,.13,.38,terracotta);
+ for(let i=0;i<5;i++){const leaf=cube('Plant leaf',-3.05+(i-2)*.11,2.42,-4.02,.08,.55,.08,green);leaf.rotation.z=(i-2)*.22}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ g.position.set(0,0,0);scene.add(g);kitchenRoot=g;
+ $('#kitchenNote').textContent='Built: 3D room, kitchen fittings, dining set and props.';
+ $('#empty').style.display='none';setStatus('African Family Kitchen built · editable 3D geometry');
+ controls.target.set(0,1.2,-.2);camera.position.set(8,5.2,10);controls.update();
+}
+
+function makeFunnyCharacter(kind){
+ const root=new THREE.Group(); root.name=kind==='bubbles'?'Auntie Bubbles':'Uncle Mdu';
+ const mat=(c,rough=.78,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+ const skin=mat(kind==='bubbles'?'#9a5738':'#75442f'), dark=mat('#241b19'), white=mat('#fff4df'), black=mat('#171717'), shoe=mat('#30251f'),
+ shirt=mat(kind==='bubbles'?'#f28b32':'#168f88'), pants=mat(kind==='bubbles'?'#3c596f':'#593c76'), accent=mat(kind==='bubbles'?'#fff0d2':'#e74b45'), gold=mat('#e7b94f',.32,.55);
+ const sph=(parent,name,x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.name=name;o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o};
+ const cyl=(parent,name,x,y,z,r1,r2,h,m,seg=14)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.name=name;o.position.set(x,y,z);parent.add(o);return o};
+ const box=(parent,name,x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);parent.add(o);return o};
+ // legs and oversized shoes
+ const leftLeg=new THREE.Group();leftLeg.position.set(-.25,.78,0);root.add(leftLeg);
+ const rightLeg=new THREE.Group();rightLeg.position.set(.25,.78,0);root.add(rightLeg);
+ for(const [g,n] of [[leftLeg,'Left'],[rightLeg,'Right']]){cyl(g,n+' trouser leg',0,-.25,0,.17,.19,.62,pants);sph(g,n+' shoe',0,-.59,.12,.27,.14,.39,shoe)}
+ // body: rounded cartoon torso and belly
+ sph(root,'Cartoon torso',0,1.23,0,.53,.66,.36,shirt);
+ if(kind==='mdu')sph(root,'Uncle Mdu enormous belly',0,1.12,.27,.48,.47,.28,skin);
+ else{box(root,'Chef apron',0,1.15,.34,.57,.66,.08,white);box(root,'Apron pocket',0,1.02,.395,.25,.18,.025,accent)}
+ // neck and oversized head
+ cyl(root,'Neck',0,1.82,0,.17,.18,.28,skin);
+ const head=new THREE.Group();head.position.set(0,2.18,0);root.add(head);
+ sph(head,'Oversized funny head',0,0,0,.66,.68,.55,skin);
+ // ears
+ sph(head,'Left ear',-.66,-.02,0,.16,.23,.14,skin);sph(head,'Right ear',.66,-.02,0,.16,.23,.14,skin);
+ // hair styles
+ if(kind==='bubbles'){
+  sph(head,'Hair cap',0,.48,-.04,.62,.28,.54,dark);sph(head,'Hair bun',.35,.65,-.18,.2,.2,.2,dark);
+  // chef toque
+  cyl(head,'Chef hat band',0,.65,0,.39,.39,.16,white);sph(head,'Chef hat puff',0,.88,0,.42,.32,.4,white);
+  // earrings
+  for(const x of [-.69,.69]){cyl(head,'Gold hoop earring',x,-.25,.05,.09,.09,.045,gold,16);}
+ }else{
+  sph(head,'Short hair',0,.47,-.08,.64,.25,.54,dark);
+  // glasses: two rings and bridge
+  for(const x of [-.25,.25]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,20),gold);ring.name='Round glasses';ring.position.set(x,.1,.49);head.add(ring);}
+  box(head,'Glasses bridge',0,.1,.5,.18,.045,.05,gold);
+  // moustache
+  sph(head,'Left moustache',-.13,-.2,.5,.2,.09,.08,dark);sph(head,'Right moustache',.13,-.2,.5,.2,.09,.08,dark);
+ }
+ // expressive eyes, pupils, brows, nose, smile and comic teeth
+ for(const x of [-.25,.25]){
+  sph(head,'Eye white',x,.17,.46,.19,.22,.11,white);sph(head,'Pupil',x,.15,.56,.085,.11,.045,black);
+  sph(head,'Eye sparkle',x-.025,.2,.6,.03,.04,.018,white);
+  const brow=sph(head,'Expressive eyebrow',x,.43,.48,.22,.055,.055,dark);brow.rotation.z=x<0?.13:-.13;
+ }
+ sph(head,'Big round nose',0,-.03,.57,.13,.16,.13,skin);
+ const mouth=sph(head,'Animated comic mouth',0,-.36,.49,.18,.13,.08,dark);
+ const teeth=[];
+ if(kind==='bubbles'){for(const x of [-.065,.065])teeth.push(box(head,'Buck tooth',x,-.34,.565,.065,.12,.035,white))}
+ else{sph(head,'Lower lip',0,-.43,.52,.18,.045,accent)}
+ // arms with pivot points and mitten hands
+ const leftArm=new THREE.Group();leftArm.position.set(-.52,1.58,0);root.add(leftArm);
+ const rightArm=new THREE.Group();rightArm.position.set(.52,1.58,0);root.add(rightArm);
+ for(const [g,side] of [[leftArm,'Left'],[rightArm,'Right']]){
+  const upper=cyl(g,side+' upper arm',0,-.22,0,.14,.17,.48,shirt);upper.rotation.z=side==='Left'?.12:-.12;
+  const fore=cyl(g,side+' forearm',0,-.53,.02,.12,.13,.28,skin);fore.rotation.z=side==='Left'?.08:-.08;
+  sph(g,side+' mitten hand',0,-.72,.04,.17,.16,.15,skin);
+  for(let i=0;i<3;i++)sph(g,side+' finger '+i,(i-1)*.085,-.82,.1,.045,.1,.05,skin);
+ }
+ // distinctive accessory
+ if(kind==='bubbles'){
+  cyl(root,'Wooden spoon handle',.78,1.25,.05,.045,.045,.85,woodenMaterial(),10).rotation.z=-.65;
+  sph(root,'Spoon bowl',1.03,1.62,.05,.13,.19,.07,woodenMaterial());
+ }else{
+  sph(root,'Red bow tie left',-.12,1.75,.35,.14,.1,.07,accent);sph(root,'Red bow tie right',.12,1.75,.35,.14,.1,.07,accent);sph(root,'Bow tie knot',0,1.75,.4,.07,.07,.06,gold);
+  // shirt buttons
+  for(let y of [1.45,1.25,1.05])sph(root,'Shirt button',0,y,.36,.035,.035,.025,gold);
+ }
+ const eyes=head.children.filter(o=>o.name==='Eye white');
+ const pupils=head.children.filter(o=>o.name==='Pupil');
+ const brows=head.children.filter(o=>o.name==='Expressive eyebrow');
+ root.userData.comedy={leftArm,rightArm,leftLeg,rightLeg,head,mouth,teeth,eyes,pupils,brows,phase:kind==='bubbles'?0:1.8,kind,playing:true,baseY:0,talking:false,expression:'happy',gesture:'idle',talkTime:0,gestureTime:0,mouthTarget:.035,speechActive:false,action:null,walking:false,washing:false};
+ root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ return root;
+ function woodenMaterial(){return mat('#87512e')}
+}
+function createFunnyDuo(){
+ if(generatedActors.length){setStatus('Funny duo already exists');return}
+ if(actors.length>0){setStatus('Remove imported characters first: stage limit is two actors');alert('To protect Android memory, this starter stage supports two characters total. Remove imported characters before creating the funny duo.');return}
+ const specs=[['bubbles','Auntie Bubbles',-1.25],['mdu','Uncle Mdu',1.25]];
+ for(const [kind,name,x] of specs){const root=makeFunnyCharacter(kind);root.position.set(x,0,0);root.userData.comedy.baseRotationY=0;const a={id:'actor_'+nextId++,name,root,mixer:new THREE.AnimationMixer(root),clips:[],actions:[],active:null,playing:true,sourceName:'CABANGILE original procedural 3D character',procedural:true};scene.add(root);actors.push(a);generatedActors.push(a)}
+ $('#empty').style.display='none';$('#loadNote').textContent='2 original funny 3D characters created.';$('#funnyNote').textContent='Auntie Bubbles and Uncle Mdu are on stage. Export either character from its actor card.';renderActors();setStatus('Funny duo created · camera-safe mode');
+}
+async function exportActorGLB(actor){
+ try{setStatus('Exporting '+actor.name+' as GLB…');const exporter=new GLTFExporter();const result=await exporter.parseAsync(actor.root,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=actor.name.replace(/\s+/g,'_')+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);setStatus(actor.name+' GLB exported');}
+ catch(e){console.error(e);setStatus('Character export failed');alert('Could not export character: '+(e.message||e))}
+}
+
+function disposeTree(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.dispose()}})}
+async function exportKitchen(){
+ if(!kitchenRoot){setStatus('Build the kitchen before exporting');return}
+ try{setStatus('Preparing 3D kitchen GLB…');const exporter=new GLTFExporter();const result=await exporter.parseAsync(kitchenRoot,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='CABANGILE_African_Family_Kitchen.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setStatus('Kitchen GLB exported');}
+ catch(err){console.error(err);setStatus('GLB export failed: '+(err.message||err));alert('Could not export GLB: '+(err.message||err))}
+}
+function frameObject(obj){const b=boxFor(obj);if(b.isEmpty())return;const size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());const max=Math.max(size.x,size.y,size.z,1);controls.target.copy(center);camera.position.set(center.x+max*.25,center.y+max*.2,center.z+max*2.4);camera.near=Math.max(.01,max/1000);camera.far=max*100;camera.updateProjectionMatrix();controls.update()}
+function cleanName(n){return n.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')}
+function makeActor(root,name,clips=[]){
+  root.name=name; root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.colorSpace=THREE.SRGBColorSpace})}}});
+  const b=boxFor(root), sz=b.getSize(new THREE.Vector3()); const height=Math.max(sz.y,.01); root.scale.multiplyScalar(2.6/height);
+  const scaled=boxFor(root); root.position.y-=scaled.min.y;
+  const mixer=new THREE.AnimationMixer(root);
+  const actor={id:'actor_'+nextId++,name,root,mixer,clips,actions:[],active:null,playing:false,sourceName:name};
+  clips.forEach((clip,i)=>{const a=mixer.clipAction(clip);actor.actions.push(a)});
+  scene.add(root);actors.push(actor);renderActors();$('#empty').style.display='none';$('#loadNote').textContent=actors.length+' character(s) loaded.';
+  if(clips.length)playClip(actor,0);frameAll();setStatus('Loaded '+name+' · '+clips.length+' animation clip(s)');
+}
+function playClip(actor,index){if(!actor.actions.length)return;index=Math.max(0,Math.min(index,actor.actions.length-1));if(actor.active)actor.active.fadeOut(.18);const a=actor.actions[index];a.reset().fadeIn(.18).play();actor.active=a;actor.playing=true;renderActors()}
+let dialogueQueue=[],speechBusy=false,scriptIndex=0,speechToken=0;
+function refreshDialogueSpeakers(){
+ const sel=$('#dialogueSpeaker'); if(!sel)return; const old=sel.value; sel.innerHTML='';
+ actors.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name;sel.append(o)});
+ if(actors.some(a=>a.id===old))sel.value=old;
+}
+function refreshVoices(){
+ const sel=$('#voiceSelect'); if(!sel||!('speechSynthesis' in window))return;
+ const old=sel.value;sel.innerHTML='<option value="">System default voice</option>';
+ const voices=speechSynthesis.getVoices();
+ voices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name+' ('+v.lang+')';sel.append(o)});
+ if(old&&Number(old)<voices.length)sel.value=old;
+}
+if('speechSynthesis' in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;}
+$('#speechRate').oninput=e=>$('#rateValue').textContent=Number(e.target.value).toFixed(2)+'×';
+function selectedDialogueActor(){return actors.find(a=>a.id===$('#dialogueSpeaker').value)||actors[0]||null}
+function applyExpression(actor,expression){
+ if(!actor)return;
+ if(actor.procedural&&actor.root.userData.comedy){actor.root.userData.comedy.expression=expression;return}
+ // Apply common ARKit / Mixamo-style facial blend-shape names when available.
+ const aliases={happy:['mouthSmileLeft','mouthSmileRight','smile'],surprised:['jawOpen','eyeWideLeft','eyeWideRight'],angry:['browDownLeft','browDownRight','mouthFrownLeft','mouthFrownRight'],sad:['mouthFrownLeft','mouthFrownRight','browInnerUp'],confused:['browInnerUp','browOuterUpLeft'],neutral:[]};
+ const faceNames=[...new Set(Object.values(aliases).flat())];const names=aliases[expression]||[];actor.root.traverse(o=>{if(!o.isMesh||!o.morphTargetDictionary||!o.morphTargetInfluences)return;Object.keys(o.morphTargetDictionary).forEach(n=>{const low=n.toLowerCase();const idx=o.morphTargetDictionary[n];if(!faceNames.some(a=>low.includes(a.toLowerCase())))return;o.morphTargetInfluences[idx]=names.some(a=>low.includes(a.toLowerCase()))?(expression==='surprised'?.65:.45):0})});
+}
+function setActorTalking(actor,on){
+ if(!actor)return;
+ if(actor.procedural&&actor.root.userData.comedy){const c=actor.root.userData.comedy;c.talking=on;c.speechActive=on;if(on)c.talkTime=0;else c.mouthTarget=.035;}
+ else if(actor.root){actor.root.traverse(o=>{if(!o.isMesh||!o.morphTargetDictionary||!o.morphTargetInfluences)return;Object.keys(o.morphTargetDictionary).forEach(n=>{const l=n.toLowerCase();if(l.includes('jawopen')||l.includes('mouthopen'))o.morphTargetInfluences[o.morphTargetDictionary[n]]=on?.45:0})})}
+}
+function stopDialogue(){speechToken++;if(typeof scriptRunToken!=='undefined')scriptRunToken++;if('speechSynthesis' in window)speechSynthesis.cancel();actors.forEach(a=>setActorTalking(a,false));speechBusy=false;setStatus('Dialogue stopped')}
+function speakLine(actor,text,expression,done){
+ if(!actor||!text.trim()){if(done)done();return}
+ if(!('speechSynthesis' in window)){alert('Speech synthesis is not available in this browser. Try Chrome and check Android Text-to-Speech settings.');return}
+ const token=++speechToken;speechSynthesis.cancel();actors.forEach(a=>setActorTalking(a,false));applyExpression(actor,expression||'happy');
+ const u=new SpeechSynthesisUtterance(text.trim());u.rate=Number($('#speechRate').value||1);u.pitch=actor.name==='Auntie Bubbles'?1.12:.88;u.volume=1;
+ const voices=speechSynthesis.getVoices(),vi=$('#voiceSelect').value;if(vi!==''&&voices[Number(vi)])u.voice=voices[Number(vi)];
+ u.onstart=()=>{speechBusy=true;setActorTalking(actor,true);if(actor.procedural)actor.root.userData.comedy.talkTime=0;setStatus(actor.name+' is speaking')};
+ u.onboundary=e=>{if(actor.procedural){const c=actor.root.userData.comedy;const ch=(text[e.charIndex]||'').toLowerCase();c.mouthTarget='aeiou'.includes(ch)?.25:('mnbp'.includes(ch)?.045:.13)}};
+ u.onerror=e=>{if(token!==speechToken)return;setActorTalking(actor,false);speechBusy=false;setStatus('Voice error: '+e.error)};
+ u.onend=()=>{if(token!==speechToken)return;setActorTalking(actor,false);speechBusy=false;setStatus(actor.name+' finished speaking');if(done)done()};
+ speechSynthesis.speak(u);
+}
+$('#speakDialogue').onclick=()=>{
+ const a=selectedDialogueActor(),t=$('#dialogueText').value.trim(),ex=$('#dialogueExpression').value;
+ if(!a){alert('Create the funny duo or import a character first.');return}
+ if(!t){alert('Type a dialogue line first.');return}
+ // If the text contains script labels, treat it as a performance script, not one spoken paragraph.
+ if(/(?:^|\n)\s*(?:Auntie Bubbles|Uncle Mdu)\s*:?\s*(?:\n|$)|(?:^|\n)\s*(?:Action|Gesture|Dialogue|Expression)\s*[:=-]/im.test(t)){
+  const result=parseFormattedScript(t);
+  if(!result.parsed.length){alert('No usable script steps found. Use Action:, Gesture: or Dialogue: lines.');return}
+  dialogueQueue=result.parsed;renderScriptQueue();
+  if(result.ignored.length)console.warn('Skipped script lines:',result.ignored);
+  $('#playScript').click();return;
+ }
+ speakLine(a,t,ex);
+};
+$('#stopDialogue').onclick=stopDialogue;
+function renderScriptQueue(){const host=$('#scriptQueue');host.innerHTML='';if(!dialogueQueue.length){host.innerHTML='<p>No script steps added yet.</p>';return}dialogueQueue.forEach((q,i)=>{const d=document.createElement('div');d.className='dialogue-line';const kind=q.type==='dialogue'?'DIALOGUE · SPOKEN':q.type==='gesture'?'GESTURE · PERFORM SILENTLY':'ACTION · PERFORM SILENTLY';d.textContent=(i+1)+'. '+kind+' · '+q.name+': '+(q.type==='dialogue'?q.text:q.instruction);const b=document.createElement('button');b.textContent='Remove';b.style.marginTop='5px';b.onclick=()=>{dialogueQueue.splice(i,1);renderScriptQueue()};d.append(b);host.append(d)})}
+$('#addLine').onclick=()=>{const a=selectedDialogueActor(),t=$('#dialogueText').value.trim();if(!a||!t){alert('Choose a character and enter dialogue first.');return}dialogueQueue.push({type:'dialogue',id:a.id,name:a.name,text:t,expression:$('#dialogueExpression').value});renderScriptQueue();setStatus('Dialogue added to script')};
+function parseFormattedScript(source){
+ const rows=source.split(/\r?\n/).map(x=>x.trim().replace(/^[-*]\s*/, '').replace(/^\d+[.)]\s*/, '')).filter(Boolean);
+ const parsed=[],ignored=[];let current=selectedDialogueActor();
+ const findActor=name=>{const n=name.trim().replace(/:$/,'').toLowerCase();return actors.find(a=>a.name.toLowerCase()===n)||actors.find(a=>a.name.toLowerCase().includes(n)||n.includes(a.name.toLowerCase()))};
+ for(const raw of rows){
+  const header=raw.replace(/^#+\s*/,'').replace(/:$/,'').trim();
+  const actor=findActor(header);
+  if(actor){current=actor;continue}
+  const m=raw.match(/^(?:\[)?(Action|Gesture|Dialogue|Voice|Expression)(?:\])?\s*[:=-]\s*(.*)$/i);
+  if(m){
+   if(!current){ignored.push('No character selected for: '+raw);continue}
+   const kind=m[1].toLowerCase(),value=m[2].trim();if(!value)continue;
+   if(kind==='action'||kind==='gesture'){
+    const key=classifyAction(value,kind);
+    if(!key){ignored.push('Unsupported '+kind+': '+value);continue}
+    parsed.push({type:kind,id:current.id,name:current.name,instruction:value,action:key});
+   }else if(kind==='expression'){
+    const v=value.toLowerCase();const expression=/angry|mad|furious/.test(v)?'angry':/surpris|shock|wide/.test(v)?'surprised':/sad|cry/.test(v)?'sad':/confus|suspicious/.test(v)?'confused':/neutral/.test(v)?'neutral':'happy';
+    parsed.push({type:'gesture',id:current.id,name:current.name,instruction:value,action:'expression_'+expression});
+   }else parsed.push({type:'dialogue',id:current.id,name:current.name,text:value.replace(/^['“”]|['“”]$/g,''),expression:'happy'});
+   continue;
+  }
+  // A plain quoted sentence under a character heading is treated as dialogue.
+  if(current&&/^['“”"].*['“”"]$/.test(raw)){parsed.push({type:'dialogue',id:current.id,name:current.name,text:raw.replace(/^['“”"]|['“”"]$/g,''),expression:'happy'});continue}
+  ignored.push(raw);
+ }
+ return {parsed,ignored};
+}
+function classifyAction(text,kind='action'){
+ const t=text.toLowerCase().replace(/[’']/g,"'");
+ if(kind==='gesture'){
+  if(/eyebrow|one brow|raise.*brow|lift.*brow/.test(t))return 'raise_brow';
+  if(/angry stare|stare angrily|glare|dirty look|look.*angry/.test(t))return 'angry_stare';
+  if(/guilty|embarrass|ashamed|caught/.test(t))return 'look_guilty';
+  if(/point|pointing/.test(t))return 'point';
+  if(/hands?.*hips|arms?.*fold|cross.*arms/.test(t))return 'hands_hips';
+  if(/wave|greet/.test(t))return 'wave';if(/shrug/.test(t))return 'shrug';if(/laugh|chuckle/.test(t))return 'laugh';if(/dance/.test(t))return 'dance';
+  if(/smile|grin/.test(t))return 'smile';if(/surpris|shock/.test(t))return 'surprised';if(/idle|relax|calm/.test(t))return 'idle';return null;
+ }
+ if(/run|rush|sprint/.test(t)&&/exit|door|away|out/.test(t))return 'walk_exit';
+ if(/walk.*(to|towards?).*(auntie|uncle|character)|approach.*(auntie|uncle)/.test(t))return 'walk_to_other';
+ if(/walk.*sink|go.*sink|move.*sink/.test(t))return 'walk_sink';
+ if(/turn.*sink|face.*sink/.test(t))return 'turn_sink';
+ if(/wash|scrub|clean.*(dish|plate)|do.*dishes/.test(t))return 'wash_dishes';
+ if(/walk around|walk.*kitchen|move around|pace/.test(t))return 'walk_around';
+ if(/turn.*(auntie|uncle|character)|face.*(auntie|uncle|character)|look at/.test(t))return 'face_other';
+ if(/hide|sneak|duck/.test(t))return 'look_guilty';
+ if(/take.*bite|eat|chew/.test(t))return 'eat';
+ if(/wave|greet/.test(t))return 'wave';if(/shrug/.test(t))return 'shrug';if(/laugh/.test(t))return 'laugh';if(/dance/.test(t))return 'dance';
+ if(/stop|stand still|idle|wait/.test(t))return 'stop';return null;
+}
+$('#importFormattedScript').onclick=()=>{const source=$('#dialogueText').value.trim();if(!source){alert('Paste a formatted script into the Dialogue line box first.');return}if(!actors.length){alert('Create or load the characters first.');return}const result=parseFormattedScript(source);if(!result.parsed.length){alert('No valid script steps found. Use character names, Action: ... and Dialogue: ...');return}dialogueQueue=result.parsed;renderScriptQueue();renderActors();const first=actors.find(a=>a.id===dialogueQueue[0].id);if(first)$('#dialogueSpeaker').value=first.id;setStatus('Imported '+dialogueQueue.length+' action/dialogue steps. Actions will not be spoken.');if(result.ignored.length)alert('Imported '+result.parsed.length+' steps. Skipped '+result.ignored.length+' unsupported/unassigned lines:\n'+result.ignored.slice(0,8).join('\n'));};
+let scriptRunToken=0;
+function runScriptStep(q,done){
+ const a=actors.find(x=>x.id===q.id);if(!a){done();return}
+ if(q.type==='dialogue'){speakLine(a,q.text,q.expression||'happy',done);return}
+ setStatus(a.name+' · '+q.type+': '+q.instruction);
+ // Washing is a sustained performance: start the action and the next line together,
+ // then advance only after both the wash animation and spoken line have finished.
+ const nextCue=dialogueQueue[scriptIndex];
+ if(q.action==='wash_dishes'&&nextCue&&nextCue.type==='dialogue'&&nextCue.id===q.id){
+  scriptIndex++;
+  let actionFinished=false,voiceFinished=false,advanced=false;
+  const finish=()=>{if(actionFinished&&voiceFinished&&!advanced){advanced=true;done()}};
+  performActorAction(a,q.action,()=>{actionFinished=true;finish()});
+  speakLine(a,nextCue.text,nextCue.expression||'happy',()=>{voiceFinished=true;finish()});
+  return;
+ }
+ performActorAction(a,q.action,done);
+}
+$('#playScript').onclick=()=>{if(!dialogueQueue.length){alert('Import a formatted script or add dialogue first.');return}stopDialogue();scriptRunToken++;const run=scriptRunToken;scriptIndex=0;const next=()=>{if(run!==scriptRunToken)return;if(scriptIndex>=dialogueQueue.length){setStatus('Script finished · all actions and dialogue completed');if(dramaRecording)stopDramaRecording();return}const q=dialogueQueue[scriptIndex++];runScriptStep(q,next)};next()};
+$('#loadExampleDrama').onclick=()=>{
+ if(!actors.length)createFunnyDuo();
+ const first=actors.find(a=>a.name==='Auntie Bubbles'&&a.procedural),second=actors.find(a=>a.name==='Uncle Mdu'&&a.procedural);
+ if(!first||!second){alert('Create the funny duo first to load this action-and-dialogue example.');return}
+ stopDialogue();dialogueQueue=[
+  {type:'action',id:first.id,name:first.name,instruction:'Walk to the sink',action:'walk_sink'},
+  {type:'action',id:first.id,name:first.name,instruction:'Turn towards the sink',action:'turn_sink'},
+  {type:'action',id:first.id,name:first.name,instruction:'Start washing a plate',action:'wash_dishes'},
+  {type:'dialogue',id:first.id,name:first.name,expression:'happy',text:'Yoh! These dishes are never finished. I think they reproduce at night!'},
+  {type:'action',id:second.id,name:second.name,instruction:'Walk over to Auntie Bubbles',action:'walk_to_other'},
+  {type:'action',id:second.id,name:second.name,instruction:'Wave to Auntie Bubbles',action:'wave'},
+  {type:'dialogue',id:second.id,name:second.name,expression:'surprised',text:'Auntie! Is there anything to eat? My stomach is singing!'},
+  {type:'action',id:first.id,name:first.name,instruction:'Turn towards Uncle Mdu',action:'face_other'},
+  {type:'dialogue',id:first.id,name:first.name,expression:'angry',text:'Food? Did you wash even one plate today?'}
+ ];
+ renderScriptQueue();$('#dialogueSpeaker').value=first.id;$('#dialogueText').value='Auntie Bubbles:\nAction: Walk to sink\nAction: Turn towards sink\nAction: Start washing a plate\nDialogue: "Yoh! These dishes are never finished. I think they reproduce at night!"\n\nUncle Mdu:\nAction: Walk over to Auntie Bubbles\nGesture: Wave\nGesture: Shrug\nDialogue: "Auntie! Is there anything to eat? My stomach is singing!"';
+ $('#dialogueExpression').value='happy';setStatus('Example loaded · 5 actions/gestures and 2 spoken lines. Press Play script.');
+};
+refreshDialogueSpeakers();
+
+function stopActorAction(actor){
+ if(!actor?.procedural)return;
+ const c=actor.root.userData.comedy;c.action=null;c.walking=false;c.washing=false;c.gesture='idle';c.gestureTime=0;
+ c.leftArm.rotation.x=0;c.rightArm.rotation.x=0;
+}
+function walkActorTo(actor,x,z,then=null){
+ if(!actor?.procedural){setStatus('Walking actions currently require a CABANGILE procedural character.');return}
+ const c=actor.root.userData.comedy;c.action={type:'walk',target:new THREE.Vector3(x,0,z),then};c.gesture='walk';c.walking=true;c.washing=false;setStatus(actor.name+' is walking');
+}
+function washDishes(actor,done=null){
+ if(!kitchenRoot)buildKitchen();
+ walkActorTo(actor,-2.15,-2.55,()=>{const c=actor.root.userData.comedy;c.action={type:'wash',time:0,next:done};c.gesture='wash';c.walking=false;c.washing=true;actor.root.rotation.y=Math.PI;setStatus(actor.name+' is washing the 3D plate');});
+}
+function walkAround(actor,done=null){
+ const route=[[-2.15,-2.55],[0,-1.55],[2.35,-1.7],[2.1,.1],[0,.25],[-1.25,-.15]];let i=0;
+ const next=()=>{if(i>=route.length){stopActorAction(actor);setStatus(actor.name+' finished walking around');if(done)done();return}const [x,z]=route[i++];walkActorTo(actor,x,z,next)};next();
+}
+function performActorAction(actor,key,done=null){
+ if(!actor.procedural){setStatus('This action currently needs a CABANGILE procedural character: '+actor.name);if(done)done();return}
+ if(key==='walk_sink'){if(!kitchenRoot)buildKitchen();walkActorTo(actor,-2.15,-2.55,done);return}
+ if(key==='walk_to_other'){const other=actors.find(x=>x!==actor);if(other){const dx=actor.root.position.x-other.root.position.x,dz=actor.root.position.z-other.root.position.z,len=Math.hypot(dx,dz)||1;walkActorTo(actor,other.root.position.x+(dx/len)*1.5,other.root.position.z+(dz/len)*1.5,()=>{faceActorAt(actor,other.root.position.x,other.root.position.z);if(done)done()})}else if(done)done();return}
+ if(key==='turn_sink'){actor.root.rotation.y=Math.PI;const c=actor.root.userData.comedy;c.gesture='idle';if(done)done();return}
+ if(key==='wash_dishes'){washDishes(actor,done);return}
+ if(key==='walk_around'){walkAround(actor,done);return}
+ const c=actor.root.userData.comedy;
+ if(key==='wave'||key==='shrug'||key==='laugh'||key==='dance'||key==='raise_brow'||key==='angry_stare'||key==='look_guilty'||key==='point'||key==='hands_hips'||key==='smile'||key==='surprised'||key==='idle'||key.startsWith('expression_')){
+  c.gesture=key;c.gestureTime=0;
+  if(key==='angry_stare')c.expression='angry';else if(key==='raise_brow'||key==='surprised')c.expression='surprised';else if(key==='look_guilty')c.expression='confused';else if(key==='smile'||key==='laugh')c.expression='happy';else if(key.startsWith('expression_'))c.expression=key.slice(11);
+  if(key==='laugh')c.talking=false;
+  // Gestures stay active under the next dialogue line, so the actor performs while speaking.
+  if(done)done();return;
+ }
+ if(key==='walk_exit'){walkActorTo(actor,4.7,-1.1,()=>{if(done)done()});return}
+ if(key==='eat'){c.gesture='eat';c.expression='happy';c.gestureTime=0;if(done)setTimeout(done,1800);return}
+ if(key==='face_other'){const other=actors.find(x=>x!==actor);if(other){const dx=other.root.position.x-actor.root.position.x,dz=other.root.position.z-actor.root.position.z;actor.root.rotation.y=Math.atan2(dx,dz)}if(done)done();return}
+ if(key==='stop'){stopActorAction(actor);if(done)done();return}
+ if(done)done();
+}
+function getInteractionPair(){
+ const pair=actors.slice(0,2);
+ if(pair.length<2){setStatus('Create or import two characters first.');return null}
+ if(!pair.every(a=>a.procedural)){setStatus('This first interaction pass currently uses the original CABANGILE procedural characters.');return null}
+ return pair;
+}
+function faceActorAt(actor,x,z){
+ const dx=x-actor.root.position.x,dz=z-actor.root.position.z;
+ const angle=Math.atan2(dx,dz);actor.root.rotation.y=angle;
+ const c=actor.root.userData.comedy;c.baseRotationY=angle;
+}
+function interactionApproach(done=null){
+ const pair=getInteractionPair();if(!pair)return;
+ const [a,b]=pair;const dx=a.root.position.x-b.root.position.x,dz=a.root.position.z-b.root.position.z;
+ const len=Math.hypot(dx,dz)||1;const ux=dx/len,uz=dz/len;const gap=1.55;
+ const mx=(a.root.position.x+b.root.position.x)/2,mz=(a.root.position.z+b.root.position.z)/2;
+ const ax=mx+ux*(gap/2),az=mz+uz*(gap/2);
+ const bx=mx-ux*(gap/2),bz=mz-uz*(gap/2);
+ // Move the first actor to a safe meeting point, then the second; avoid both actors choosing the same destination.
+ walkActorTo(a,ax,az,()=>walkActorTo(b,bx,bz,()=>{faceActorAt(a,b.root.position.x,b.root.position.z);faceActorAt(b,a.root.position.x,a.root.position.z);setStatus('Characters met and are facing each other');if(done)done()}));
+}
+function interactionFace(){const pair=getInteractionPair();if(!pair)return;const [a,b]=pair;faceActorAt(a,b.root.position.x,b.root.position.z);faceActorAt(b,a.root.position.x,a.root.position.z);setStatus('Both characters are facing one another')}
+function interactionWave(){const pair=getInteractionPair();if(!pair)return;pair.forEach(a=>{const c=a.root.userData.comedy;c.gesture='wave';c.gestureTime=0});setStatus('Characters are greeting each other')}
+function playMeetAndTalk(){
+ const pair=getInteractionPair();if(!pair)return;
+ const [a,b]=pair;stopDialogue();pair.forEach(stopActorAction);
+ interactionApproach(()=>{
+  const ca=a.root.userData.comedy,cb=b.root.userData.comedy;
+  ca.gesture='wave';ca.gestureTime=0;cb.gesture='wave';cb.gestureTime=0;
+  setTimeout(()=>{
+   faceActorAt(a,b.root.position.x,b.root.position.z);faceActorAt(b,a.root.position.x,a.root.position.z);
+   speakLine(a,'Hawu! You finally came to see me. What is happening?', 'happy',()=>{
+    cb.gesture='shrug';cb.gestureTime=0;
+    speakLine(b,'I came to greet you, Auntie. I hope you are having a good day!', 'surprised',()=>{
+     ca.gesture='shrug';ca.gestureTime=0;
+     setTimeout(()=>{faceActorAt(a,a.root.position.x-1,a.root.position.z);faceActorAt(b,b.root.position.x+1,b.root.position.z);setStatus('Meet & talk interaction complete')},900);
+    });
+   });
+  },900);
+ });
+}
+$('#playMeetTalk').onclick=playMeetAndTalk;
+$('#approachPartner').onclick=()=>interactionApproach();
+$('#facePartner').onclick=interactionFace;
+$('#greetPartner').onclick=interactionWave;
+
+function playKitchenScene(){
+ const auntie=actors.find(a=>a.name==='Auntie Bubbles'&&a.procedural),uncle=actors.find(a=>a.name==='Uncle Mdu'&&a.procedural);
+ if(!auntie||!uncle){setStatus('Create the funny duo first to play this action scene.');return}
+ if(!kitchenRoot)buildKitchen();
+ stopActorAction(auntie);stopActorAction(uncle);
+ auntie.root.position.set(-1.25,0,.1);uncle.root.position.set(3.8,0,1.1);
+ walkActorTo(auntie,-2.15,-2.55,()=>{
+  const c=auntie.root.userData.comedy;c.action={type:'wash',time:0,next:()=>{
+   auntie.root.rotation.y=0;
+   const uncleArrives=()=>walkActorTo(uncle,-.65,-1.25,()=>{const u=uncle.root.userData.comedy;u.expression='surprised';u.gesture='wave';u.gestureTime=0;
+    const uncleSpeaks=()=>{const leaveSink=()=>{auntie.root.userData.comedy.talking=false;u.talking=false;walkActorTo(auntie,-.6,.15);walkActorTo(uncle,.65,.15,()=>{setStatus('Kitchen scene complete · both characters reached the table')})};if('speechSynthesis' in window)speakLine(uncle,'I came to help, Auntie! But I think you have washed that plate ten times!', 'surprised',leaveSink);else setTimeout(leaveSink,1800)};
+    if('speechSynthesis' in window)speakLine(auntie,'These dishes will be clean before lunch. Where is Uncle Mdu?', 'happy',uncleSpeaks);else setTimeout(uncleSpeaks,1800);
+   });
+   if('speechSynthesis' in window)speakLine(auntie,'One plate at a time. This kitchen must stay clean!', 'happy',uncleArrives);else setTimeout(uncleArrives,1800);
+  }};c.gesture='wash';c.washing=true;c.walking=false;setStatus('Auntie Bubbles is washing dishes');
+ });
+}
+function renderActors(){
+ const host=$('#actors');host.innerHTML='';refreshDialogueSpeakers();
+ if(!actors.length){host.innerHTML='<p>Create the funny duo or import characters. They will be directed by the script below.</p>';return}
+ actors.forEach(actor=>{
+  const card=document.createElement('div');card.className='actor';
+  const title=document.createElement('strong');title.textContent=actor.name;card.append(title);
+  const meta=document.createElement('small');meta.textContent=actor.procedural?'CABANGILE original 3D performer · script-controlled':actor.clips.length+' animation clip(s) · '+actor.sourceName;card.append(meta);
+  const state=document.createElement('p');state.className='tiny';state.textContent='Performance control: ACTION + GESTURE + DIALOGUE script';card.append(state);
+  const steps=dialogueQueue.filter(q=>q.id===actor.id);const summary=document.createElement('p');summary.className='tiny';summary.textContent=steps.length?steps.length+' assigned script cue(s) · '+steps.filter(q=>q.type==='dialogue').length+' spoken line(s)':'No cues assigned yet';card.append(summary);
+  if(actor.procedural){const ex=document.createElement('button');ex.textContent='Export character GLB';ex.className='primary';ex.style.width='100%';ex.onclick=()=>exportActorGLB(actor);card.append(ex)}
+  const remove=document.createElement('button');remove.className='danger';remove.textContent='Remove character';remove.style.marginTop='8px';remove.onclick=()=>{stopDialogue();scene.remove(actor.root);actor.mixer.stopAllAction();const i=actors.indexOf(actor);if(i>=0)actors.splice(i,1);const gi=generatedActors.indexOf(actor);if(gi>=0)generatedActors.splice(gi,1);dialogueQueue=dialogueQueue.filter(q=>q.id!==actor.id);renderScriptQueue();renderActors();$('#loadNote').textContent=actors.length+' character(s) loaded.';if(!actors.length)$('#empty').style.display='grid'};card.append(remove);
+  host.append(card);
+ });
+}
+function frameAll(){
+ if(!actors.length){setStatus('No characters to frame yet');return}
+ // Update world matrices before measuring; use a fresh bounding box for the actual actor roots.
+ const bounds=new THREE.Box3();actors.forEach(a=>{a.root.updateWorldMatrix(true,true);bounds.expandByObject(a.root)});
+ if(bounds.isEmpty()){setStatus('Character bounds are not ready yet');return}
+ const sphere=bounds.getBoundingSphere(new THREE.Sphere());const center=sphere.center;
+ const radius=Math.max(sphere.radius,1.0);resize();
+ const vFov=THREE.MathUtils.degToRad(camera.fov);const hFov=2*Math.atan(Math.tan(vFov/2)*Math.max(camera.aspect,.1));
+ const limitingFov=Math.min(vFov,hFov);const distance=Math.max(radius/Math.sin(limitingFov/2)*1.28,4.2);
+ const direction=new THREE.Vector3(.12,.08,1).normalize();
+ controls.target.copy(center);camera.position.copy(center).addScaledVector(direction,distance);
+ camera.near=Math.max(.01,distance/500);camera.far=Math.max(500,distance+radius*40);
+ controls.minDistance=Math.max(.25,radius*.25);controls.maxDistance=Math.max(60,distance*5);
+ camera.lookAt(center);camera.updateProjectionMatrix();controls.update();renderer.render(scene,camera);
+ setStatus('Characters framed and centred · '+actors.length+' actor(s)');
+}
+async function loadFile(file){
+ setStatus('Loading '+file.name+'…');
+ try{
+  const url=URL.createObjectURL(file);let root,clips=[];
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='fbx'){root=await fbxLoader.loadAsync(url);clips=root.animations||[]}
+  else if(ext==='glb'||ext==='gltf'){const gltf=await gltfLoader.loadAsync(url);root=gltf.scene;clips=gltf.animations||[]}
+  else throw new Error('Use .glb, .gltf or .fbx files.');
+  URL.revokeObjectURL(url);makeActor(root,cleanName(file.name),clips);
+ }catch(e){console.error(e);setStatus('Could not load '+file.name);alert('Character import failed: '+(e?.message||e)+'\n\nTry a rigged GLB with embedded textures and animations.')}
+}
+$('#modelFiles').addEventListener('change',async e=>{const files=[...e.target.files];for(const f of files){if(actors.length>=2){alert('Phase 1 preview is limited to two actors to protect Android memory.');break}await loadFile(f)}e.target.value=''});
+$('#frameAll').onclick=frameAll;
+$('#createFunnyDuo').onclick=createFunnyDuo;
+$('#clearFunny').onclick=()=>{for(const a of [...generatedActors]){scene.remove(a.root);disposeTree(a.root);const i=actors.indexOf(a);if(i>=0)actors.splice(i,1)}generatedActors.length=0;renderActors();$('#funnyNote').textContent='Funny duo removed.';$('#loadNote').textContent=actors.length+' character(s) loaded.';if(!actors.length)$('#empty').style.display='grid';setStatus('Generated characters removed')};
+$('#makeKitchen').onclick=buildKitchen;
+$('#playKitchenScene').onclick=playKitchenScene;
+$('#stopAllActions').onclick=()=>{scriptRunToken++;stopDialogue();actors.forEach(stopActorAction);setStatus('All actions and script playback stopped')};
+
+$('#removeKitchen').onclick=()=>{if(kitchenRoot){scene.remove(kitchenRoot);disposeTree(kitchenRoot);kitchenRoot=null;washDish=null;$('#kitchenNote').textContent='Kitchen removed.';setStatus('Kitchen removed')}};
+$('#exportKitchen').onclick=exportKitchen;
+$('#resetView').onclick=()=>{camera.position.set(0,2.3,8);controls.target.set(0,1,0);controls.update()};
+$('#bgColor').oninput=e=>scene.background=new THREE.Color(e.target.value);
+$('#gridToggle').onclick=()=>{grid.visible=!grid.visible;$('#gridToggle').textContent=grid.visible?'Hide grid':'Show grid'};
+$('#axesToggle').onclick=()=>{axes.visible=!axes.visible;$('#axesToggle').textContent=axes.visible?'Hide axes':'Show axes'};
+$('#saveProject').onclick=()=>{
+ const data={format:'cabangile-hybrid-scene',version:2,kitchenBuilt:!!kitchenRoot,actors:actors.map(a=>({name:a.name,sourceName:a.sourceName,position:a.root.position.toArray(),rotation:a.root.rotation.toArray(),scale:a.root.scale.toArray(),selectedAnimation:a.active?a.actions.indexOf(a.active):-1,animations:a.clips.map(c=>c.name)})),camera:{position:camera.position.toArray(),target:controls.target.toArray()},background:scene.background.getHexString(),dialogueQueue};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='cabangile-scene.json';a.click();URL.revokeObjectURL(u);
+};
+$('#projectFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='cabangile-hybrid-scene')throw Error('This is not a CABANGILE scene file.');for(const saved of d.actors||[]){const a=actors.find(x=>x.name===saved.name);if(a){a.root.position.fromArray(saved.position);a.root.rotation.fromArray(saved.rotation);a.root.scale.fromArray(saved.scale);if(saved.selectedAnimation>=0)playClip(a,saved.selectedAnimation)}}if(d.camera){camera.position.fromArray(d.camera.position);controls.target.fromArray(d.camera.target)}if(d.background)scene.background=new THREE.Color('#'+d.background);if(Array.isArray(d.dialogueQueue)){dialogueQueue=d.dialogueQueue;renderScriptQueue()}if(d.kitchenBuilt&&!kitchenRoot)buildKitchen();controls.update();renderActors();setStatus('Scene settings restored. Re-import any missing character files first.')}catch(err){alert('Could not open scene: '+err.message)}e.target.value=''};
+// Canvas video recording. Uses MP4 only when the current browser explicitly supports it;
+// otherwise it safely falls back to WebM instead of mislabelling the file.
+let dramaRecorder=null, dramaStream=null, dramaChunks=[], dramaMime='', dramaRecording=false;
+function stopDramaRecording(){
+ if(dramaRecorder && dramaRecorder.state!=='inactive') dramaRecorder.stop();
+}
+$('#recordDrama').onclick=()=>{
+ if(!dialogueQueue.length){alert('Load or import a script before recording.');return}
+ if(!canvas.captureStream || !window.MediaRecorder){alert('This browser does not support canvas video recording. Try a current Chrome browser.');return}
+ if(dramaRecording)return;
+ try{
+  dramaChunks=[];
+  dramaStream=canvas.captureStream(30);
+  const choices=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  dramaMime=choices.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  dramaRecorder=new MediaRecorder(dramaStream,dramaMime?{mimeType:dramaMime,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000});
+  dramaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)dramaChunks.push(e.data)};
+  dramaRecorder.onstop=()=>{
+   const type=dramaMime||'video/webm';
+   const blob=new Blob(dramaChunks,{type});
+   const ext=type.includes('mp4')?'mp4':'webm';
+   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='CABANGILE_Drama.'+ext;a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),5000);
+   if(dramaStream)dramaStream.getTracks().forEach(t=>t.stop());
+   dramaStream=null;dramaRecorder=null;dramaRecording=false;
+   $('#recordDrama').disabled=false;$('#stopRecording').disabled=true;
+   $('#recordNote').textContent='Video saved as '+ext.toUpperCase()+'. Note: phone text-to-speech audio is not included.';
+   setStatus('Drama video exported · '+ext.toUpperCase());
+  };
+  dramaRecorder.start(1000);dramaRecording=true;
+  $('#recordDrama').disabled=true;$('#stopRecording').disabled=false;
+  $('#recordNote').textContent='Recording the 3D stage. Script playback has started.';
+  setStatus('Recording CABANGILE drama…');
+  $('#playScript').click();
+ }catch(err){console.error(err);if(dramaStream)dramaStream.getTracks().forEach(t=>t.stop());dramaStream=null;dramaRecorder=null;dramaRecording=false;$('#recordDrama').disabled=false;$('#stopRecording').disabled=true;alert('Could not start recording: '+(err.message||err))}
+};
+$('#stopRecording').onclick=()=>{stopDialogue();stopDramaRecording()};
+window.cabangileStopRecording=stopDramaRecording;
+
+// Start with the original 3D kitchen ready for scene blocking.
+buildKitchen();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);actors.forEach(a=>{a.mixer.update(dt);if(a.procedural&&a.root.userData.comedy){const c=a.root.userData.comedy;if(a.proceduralPlaying!==false){c.phase+=dt*2.7;c.talkTime+=dt;c.gestureTime+=dt;const t=c.phase;const bob=Math.abs(Math.sin(t*2))*.035;a.root.position.y=c.baseY+bob;a.root.rotation.z=Math.sin(t)*.018;c.head.rotation.z=Math.sin(t*1.4)*.035;
+ let la=.12+Math.sin(t*2)*.12,ra=-.12-Math.sin(t*2+.8)*.12,leg=0;
+ if(c.action?.type==='walk'){const delta=c.action.target.clone().sub(new THREE.Vector3(a.root.position.x,0,a.root.position.z));const distance=delta.length();if(distance<.055){a.root.position.x=c.action.target.x;a.root.position.z=c.action.target.z;const done=c.action.then;c.action=null;c.walking=false;c.gesture='idle';if(done)done()}else{delta.normalize();const step=Math.min(distance,dt*1.65);a.root.position.x+=delta.x*step;a.root.position.z+=delta.z*step;a.root.rotation.y=Math.atan2(delta.x,delta.z);leg=Math.sin(c.gestureTime*10)*.48;la=.25+Math.sin(c.gestureTime*10)*.32;ra=-.25-Math.sin(c.gestureTime*10+Math.PI)*.32;}}
+ else if(c.action?.type==='wash'){c.action.time+=dt;const scrub=Math.sin(c.action.time*10);la=.3+Math.abs(scrub)*.25;ra=-.3-Math.abs(scrub)*.25;c.leftArm.rotation.x=1.05+scrub*.18;c.rightArm.rotation.x=1.05-scrub*.18;c.leftArm.rotation.z=la;c.rightArm.rotation.z=ra;if(washDish){washDish.rotation.y=Math.sin(c.action.time*5)*.16;washDish.position.y=Math.abs(scrub)*.025;}if(c.action.time>7){const next=c.action.next;c.action=null;c.washing=false;c.gesture='idle';c.leftArm.rotation.x=0;c.rightArm.rotation.x=0;if(washDish){washDish.rotation.set(0,0,0);washDish.position.y=0;}if(next)next();}}
+ else if(c.gesture==='wave'){ra=-1.15+Math.sin(c.gestureTime*7)*.48;la=.15;}
+ else if(c.gesture==='dance'){la=.85+Math.sin(t*5)*.45;ra=-.85-Math.sin(t*5+1)*.45;leg=Math.sin(t*5)*.35;a.root.rotation.y=Math.sin(t*2)*.16;}
+ else if(c.gesture==='shrug'){la=.95;ra=-.95;}
+ else if(c.gesture==='point'){ra=-1.05;la=.12;}
+ else if(c.gesture==='hands_hips'){la=.85;ra=-.85;}
+ else if(c.gesture==='eat'){ra=-1.0+Math.sin(c.gestureTime*5)*.08;la=.2;}
+ else if(c.gesture==='laugh'){la=.7+Math.sin(t*7)*.25;ra=-.7-Math.sin(t*7)*.25;a.root.position.y+=Math.abs(Math.sin(t*7))*.055;}
+ else if(c.gesture!=='wash'&&c.gesture!=='walk'&&!c.action){a.root.rotation.y=c.baseRotationY??a.root.rotation.y;}
+ if(c.action?.type!=='wash'){c.leftArm.rotation.x+=(0-c.leftArm.rotation.x)*Math.min(1,dt*8);c.rightArm.rotation.x+=(0-c.rightArm.rotation.x)*Math.min(1,dt*8);c.leftArm.rotation.z=la;c.rightArm.rotation.z=ra;}
+ c.leftLeg.rotation.x=leg;c.rightLeg.rotation.x=-leg;
+ const talking=c.talking||c.gesture==='laugh';const rhythmic=talking?(0.055+Math.abs(Math.sin(c.talkTime*15))*.17):.035;const target=talking?Math.max(rhythmic,c.mouthTarget||.035):.035;c.mouth.scale.y+=(target-c.mouth.scale.y)*Math.min(1,dt*18);c.mouth.scale.x=c.expression==='surprised'?1.25:1;
+ c.eyes.forEach(e=>{e.scale.y=c.expression==='surprised'?.28:.22});c.pupils.forEach(e=>{e.scale.y=c.expression==='surprised'?.14:.11});
+ c.brows.forEach((b,i)=>{b.rotation.z=c.expression==='angry'?(i===0?-.38:.38):c.expression==='sad'?(i===0?.3:-.3):c.expression==='confused'?(i===0?.4:-.08):c.expression==='surprised'?(i===0?.05:-.05):(i===0?.13:-.13);b.position.y=c.expression==='surprised'?.49:.43});
+ c.teeth.forEach(tooth=>{tooth.visible=!talking||c.mouth.scale.y<.14});
+ }}});controls.update();renderer.render(scene,camera)}animate();
+window.addEventListener('error',e=>setStatus('JavaScript error: '+e.message));
+window.addEventListener('unhandledrejection',e=>setStatus('Loading error: '+(e.reason?.message||e.reason)));
+</script></body></html>
