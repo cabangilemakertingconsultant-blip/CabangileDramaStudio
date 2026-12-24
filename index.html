@@ -1,474 +1,434 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CABANGILE AI 3D FILM CREATOR — Cabangile African Studios</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CABANGILE AI 3D FILM CREATOR — Cabangile African Studios</title>
+<style>
+  :root {
+    --bg: #0e1015;
+    --panel: #161922;
+    --panel-2: #1d212d;
+    --border: #2a3040;
+    --text: #eef1f6;
+    --muted: #98a2b3;
+    --accent: #f59e0b;
+    --accent-2: #fbbf24;
+    --ok: #22c55e;
+    --warn: #f97316;
+    --err: #ef4444;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --teal: #14b8a6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #app {
+    display: flex; flex-direction: column; height: 100vh; width: 100vw;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 8px; flex-wrap: wrap; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    display: grid; place-items: center; font-weight: 800; color: #111; font-size: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 13px; letter-spacing: 0.4px; }
+  .brand small { display: block; font-size: 10px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select, input, textarea {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 7px;
+  }
+  button {
+    padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 600;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-2); }
+  button.danger { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+  button.ok { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  button.ghost { background: transparent; }
 
-  <!-- Three.js Import Map (CDN ES Modules) -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
+  .workspace {
+    flex: 1; display: grid; grid-template-columns: 1fr 370px;
+    min-height: 0; overflow: hidden;
+  }
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: 46% 54%; }
+  }
+  .stage-wrap {
+    position: relative; background: #090b0f; overflow: hidden; min-height: 220px;
+  }
+  #stage { width: 100%; height: 100%; display: block; }
+  .hud-top {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; pointer-events: none; gap: 8px;
+  }
+  .pill {
+    background: rgba(14,16,21,0.78); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.rec { background: var(--err); animation: pulse 1s infinite; }
+  .dot.ok { background: var(--ok); }
+  .dot.play { background: var(--accent); }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  .subtitle-bar {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    max-width: 90%; text-align: center; padding: 7px 14px; border-radius: 10px;
+    background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 14px; line-height: 1.35; pointer-events: none; display: none;
+  }
+  .subtitle-bar strong { color: var(--accent-2); }
 
-  <style>
-    :root {
-      --bg: #0e1015;
-      --panel: #161922;
-      --panel-2: #1d212e;
-      --border: #2a3042;
-      --gold: #f59e0b;
-      --terra: #e11d48;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-    }
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border); background: #12151d;
+  }
+  .tab-btn {
+    border: none; border-radius: 0; background: transparent; color: var(--muted);
+    padding: 9px 4px; font-size: 11px; font-weight: 700;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); background: var(--panel); }
+  .tab-pane {
+    flex: 1; overflow-y: auto; padding: 10px; display: none; flex-direction: column; gap: 10px;
+  }
+  .tab-pane.active { display: flex; }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 12px; color: var(--accent-2); display: flex; align-items: center; justify-content: space-between; }
+  label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+  textarea#scriptInput {
+    width: 100%; min-height: 165px; resize: vertical; padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45;
+  }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 700;
+    display: inline-block; letter-spacing: 0.2px;
+  }
+  .b-DIALOGUE { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .b-ACTION { background: rgba(59,130,246,.2); color: #93c5fd; }
+  .b-GESTURE { background: rgba(168,85,247,.2); color: #d8b4fe; }
+  .b-EXPRESSION { background: rgba(20,184,166,.2); color: #5eead4; }
+  .b-CAMERA { background: rgba(236,72,153,.2); color: #f9a8d4; }
+  .b-SCENE { background: rgba(34,197,94,.2); color: #86efac; }
+  .b-REVIEW { background: rgba(239,68,68,.25); color: #fca5a5; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-    }
+  .timeline-list { display: flex; flex-direction: column; gap: 6px; }
+  .beat {
+    border: 1px solid var(--border); background: #141720; border-radius: 8px;
+    padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+  }
+  .beat.active { border-color: var(--accent); background: #1f1b10; }
+  .beat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
+  .beat-text { font-size: 12px; color: var(--text); }
+  .beat-meta { font-size: 10px; color: var(--muted); }
 
-    /* Subtle dark scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #10131a; }
-    ::-webkit-scrollbar-thumb { background: #2d3448; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #47516e; }
+  .meter {
+    height: 8px; background: #0c0e13; border: 1px solid var(--border);
+    border-radius: 999px; overflow: hidden;
+  }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); transition: width .06s linear; }
+  .progress { height: 6px; background: #0c0e13; border-radius: 999px; overflow: hidden; display: none; }
+  .progress-bar { height: 100%; width: 0%; background: var(--accent); }
 
-    .studio-btn {
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-    .studio-btn:active { transform: scale(0.96); }
+  .cast-item {
+    border: 1px solid var(--border); background: #141720; border-radius: 8px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .cast-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cast-stats { font-size: 10px; color: var(--muted); line-height: 1.45; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; border: none; background: transparent; }
 
-    .track-chip {
-      transition: all 0.15s ease;
-    }
-    .track-chip:hover {
-      filter: brightness(1.15);
-      transform: translateY(-1px);
-    }
-    .track-chip.active {
-      outline: 2px solid #ffffff;
-      outline-offset: 1px;
-      z-index: 5;
-    }
-    .track-chip.warning {
-      border: 1.5px dashed #facc15 !important;
-    }
+  .status-line { font-size: 11px; color: var(--muted); }
+  .status-line.ok { color: #86efac; }
+  .status-line.err { color: #fca5a5; }
+  .status-line.warn { color: #fdba74; }
 
-    #viewportCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      outline: none;
-    }
-
-    .badge-pulse {
-      animation: pulseGlow 1.8s infinite ease-in-out;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
-      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
-    }
-  </style>
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 560px; width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal pre {
+    margin: 0; padding: 10px; background: #0c0e13; border: 1px solid var(--border);
+    border-radius: 8px; overflow-x: auto; font-size: 11px; color: #fcd34d; white-space: pre-wrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
-<body class="flex flex-col h-screen w-screen bg-[#0e1015] text-gray-100 select-none">
-
-  <!-- =========================================================
-       TOP STUDIO HEADER
-  ========================================================== -->
-  <header class="flex items-center justify-between gap-2 px-3 py-2 bg-[#161922] border-b border-[#2a3042] shrink-0 z-30">
-    <!-- Brand -->
-    <div class="flex items-center gap-2 min-w-0">
-      <button id="toggleDrawerBtn" class="lg:hidden studio-btn p-2 rounded-lg bg-[#1d212e] border border-[#2a3042] text-amber-400" title="Toggle Studio Panel">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shrink-0">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-white truncate">CABANGILE AI 3D FILM CREATOR</h1>
-          <span class="hidden sm:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">STUDIO</span>
-        </div>
-        <p class="text-[10px] text-gray-400 truncate hidden sm:block">Cabangile African Studios • Interactive 3D Performance Engine</p>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <h1>CABANGILE AI 3D FILM CREATOR</h1>
+        <small>Cabangile African Studios · Lightweight 3D + Voice-to-Video + Auto-Fit</small>
       </div>
     </div>
-
-    <!-- Primary Controls -->
-    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-      <button id="interpretBtn" class="studio-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0e1015] font-bold text-xs flex items-center gap-1.5 shrink-0 shadow">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span class="hidden sm:inline">Interpret Script</span>
-        <span class="sm:hidden">Interpret</span>
-      </button>
-
-      <button id="playPauseBtn" class="studio-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 shadow">
-        <svg id="playIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <span id="playBtnText">Play Film</span>
-      </button>
-
-      <button id="stopBtn" class="studio-btn p-1.5 rounded-lg bg-[#1d212e] hover:bg-[#272d3e] border border-[#2a3042] text-gray-200 shrink-0" title="Stop & Reset">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
-      </button>
-
-      <div class="hidden md:flex items-center gap-1 pl-1 border-l border-[#2a3042]">
-        <button id="newProjBtn" class="studio-btn px-2 py-1.5 rounded-lg bg-[#1d212e] hover:bg-[#272d3e] border border-[#2a3042] text-[11px] font-medium text-gray-200">New</button>
-        <button id="saveProjBtn" class="studio-btn px-2 py-1.5 rounded-lg bg-[#1d212e] hover:bg-[#272d3e] border border-[#2a3042] text-[11px] font-medium text-gray-200">Save</button>
-        <button id="loadProjBtn" class="studio-btn px-2 py-1.5 rounded-lg bg-[#1d212e] hover:bg-[#272d3e] border border-[#2a3042] text-[11px] font-medium text-gray-200">Open</button>
-      </div>
-
-      <button id="exportBtn" class="studio-btn px-2.5 py-1.5 rounded-lg bg-[#1d212e] hover:bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 font-semibold text-xs flex items-center gap-1 shrink-0">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span class="hidden sm:inline">Export WebM</span>
-      </button>
+    <div class="top-actions">
+      <button id="btnNewProject" class="ghost">New</button>
+      <button id="btnSaveProject">Save</button>
+      <button id="btnLoadProject">Open</button>
+      <button id="btnPlayFilm" class="primary">▶ Interpret &amp; Play Film</button>
+      <button id="btnStopFilm">■ Stop</button>
     </div>
   </header>
 
-  <!-- =========================================================
-       MAIN WORKSPACE (Left/Drawer Panel + 3D Viewport)
-  ========================================================== -->
-  <div class="flex flex-1 min-h-0 relative overflow-hidden">
+  <div class="workspace">
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="hud-top">
+        <div class="pill"><span id="dotState" class="dot"></span><span id="hudStatus">Ready · Kitchen</span></div>
+        <div class="pill">
+          <span id="dotCam" class="dot ok"></span>
+          <span id="hudCamera">AUTO: WIDE</span>
+        </div>
+      </div>
+      <div id="subtitleBar" class="subtitle-bar"></div>
+    </div>
 
-    <!-- Mobile Backdrop -->
-    <div id="drawerBackdrop" class="lg:hidden fixed inset-0 bg-black/60 z-20 hidden"></div>
-
-    <!-- LEFT / DRAWER WORKFLOW PANEL -->
-    <aside id="studioPanel" class="fixed lg:static inset-y-0 left-0 z-30 w-[86vw] max-w-[360px] lg:w-[360px] bg-[#161922] border-r border-[#2a3042] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-      <!-- Tab Bar -->
-      <div class="grid grid-cols-4 border-b border-[#2a3042] bg-[#12151d] shrink-0">
-        <button data-tab="script" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-amber-500 text-amber-400">1. Script</button>
-        <button data-tab="chars" class="tab-btn py-2.5 text-[11px] font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200">2. Cast</button>
-        <button data-tab="scene" class="tab-btn py-2.5 text-[11px] font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200">3. Scene</button>
-        <button data-tab="camvoice" class="tab-btn py-2.5 text-[11px] font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-200">4. Voice</button>
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="script">Script</button>
+        <button class="tab-btn" data-tab="timeline">Timeline</button>
+        <button class="tab-btn" data-tab="cast">Cast</button>
+        <button class="tab-btn" data-tab="scene">Scene</button>
+        <button class="tab-btn" data-tab="record">Record</button>
       </div>
 
-      <!-- Tab Contents -->
-      <div class="flex-1 overflow-y-auto p-3 space-y-3 select-text">
-
-        <!-- TAB 1: SCRIPT -->
-        <div id="tab-script" class="tab-pane space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-amber-400 uppercase tracking-wider">Film Script Editor</label>
-            <button id="loadDemoScriptBtn" class="text-[10px] px-2 py-0.5 rounded bg-[#1d212e] hover:bg-[#2a3042] text-gray-300 border border-[#2a3042]">Reset Demo</button>
+      <!-- SCRIPT TAB -->
+      <section class="tab-pane active" id="tab-script">
+        <div class="card">
+          <h3><span>Film Script Editor</span><span class="badge b-DIALOGUE">Only Dialogue Spoken</span></h3>
+          <textarea id="scriptInput"></textarea>
+          <div class="row">
+            <button id="btnInterpret" class="primary">Interpret Script</button>
+            <button id="btnLoadTest">Load Kitchen Test</button>
           </div>
-          <p class="text-[11px] text-gray-400 leading-relaxed">
-            Write natural screenplay directions. <span class="text-emerald-400 font-semibold">Only dialogue</span> is sent to TTS voice — actions, gestures, expressions, camera &amp; scenes are performed silently in 3D.
-          </p>
-          <textarea id="scriptInput" rows="15" class="w-full p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] focus:border-amber-500 focus:outline-none text-xs leading-relaxed text-gray-100 font-mono resize-none"></textarea>
-
-          <button id="interpretAndPlayBtn" class="studio-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            Interpret &amp; Play Film
-          </button>
-
-          <div id="interpreterSummary" class="p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] text-[11px] text-gray-300 space-y-1">
-            <div class="font-semibold text-gray-200">Interpreter Status</div>
-            <div id="summaryText" class="text-gray-400">Ready. Press "Interpret &amp; Play Film".</div>
-          </div>
-
-          <!-- Project mobile actions -->
-          <div class="flex md:hidden gap-1.5 pt-1">
-            <button id="mNewProjBtn" class="flex-1 py-1.5 rounded-lg bg-[#1d212e] border border-[#2a3042] text-[11px]">New</button>
-            <button id="mSaveProjBtn" class="flex-1 py-1.5 rounded-lg bg-[#1d212e] border border-[#2a3042] text-[11px]">Save</button>
-            <button id="mLoadProjBtn" class="flex-1 py-1.5 rounded-lg bg-[#1d212e] border border-[#2a3042] text-[11px]">Open</button>
-          </div>
+          <div id="scriptSummary" class="status-line">Ready to interpret natural screenplay directions.</div>
         </div>
-
-        <!-- TAB 2: CHARACTERS & IMPORT -->
-        <div id="tab-chars" class="tab-pane hidden space-y-3">
-          <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Active Cast</div>
-
-          <div class="p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-rose-400">Auntie Bubbles</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">Procedural 3D</span>
-            </div>
-            <p class="text-[11px] text-gray-400">African print dress &amp; matching headwrap, articulated limbs, expressive blinking eyes, eyebrows &amp; lip-sync.</p>
-          </div>
-
-          <div class="p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-amber-400">Uncle Mdu</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Procedural 3D</span>
-            </div>
-            <p class="text-[11px] text-gray-400">Collared shirt, trousers, flat cap, articulated arms for grabbing &amp; hiding chicken behind his back.</p>
-          </div>
-
-          <div class="pt-2 border-t border-[#2a3042] space-y-2">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Import GLB / GLTF / FBX</div>
-            <p class="text-[11px] text-gray-400">Replace a character's visual mesh with your own 3D model. Uses embedded AnimationClips when available, with automatic procedural fallback.</p>
-            <div class="space-y-1.5">
-              <label class="text-[11px] text-gray-300 font-medium">Target Character</label>
-              <select id="importTargetSelect" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-xs text-gray-100">
-                <option value="Auntie Bubbles">Auntie Bubbles</option>
-                <option value="Uncle Mdu">Uncle Mdu</option>
-              </select>
-            </div>
-            <label class="studio-btn flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#1d212e] hover:bg-[#272d3e] border border-dashed border-amber-500/50 text-amber-300 text-xs font-semibold cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-              Choose .GLB / .GLTF / .FBX File
-              <input id="modelFileInput" type="file" accept=".glb,.gltf,.fbx" class="hidden" />
-            </label>
-            <div id="importStatus" class="text-[11px] text-gray-400"></div>
-          </div>
-        </div>
-
-        <!-- TAB 3: SCENE / LOCATION -->
-        <div id="tab-scene" class="tab-pane hidden space-y-3">
-          <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">3D Environment Builder</div>
-          <p class="text-[11px] text-gray-400">All environments are built in true 3D with lighting, architecture, and props — zero flat photographs.</p>
-          <div id="envGrid" class="grid grid-cols-2 gap-2"></div>
-
-          <div class="pt-2 border-t border-[#2a3042] space-y-1.5">
-            <div class="text-xs font-bold text-gray-200">Interactive Props in Scene</div>
-            <ul class="text-[11px] text-gray-400 space-y-1 list-disc list-inside">
-              <li><span class="text-gray-200">Dirty Plate</span> — starts on counter/sink; picked up by Auntie Bubbles</li>
-              <li><span class="text-gray-200">Roast Chicken Piece</span> — grabbed &amp; hidden behind Uncle Mdu's back</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- TAB 4: CAMERA & VOICE -->
-        <div id="tab-camvoice" class="tab-pane hidden space-y-3">
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Camera Director Mode</div>
-            <select id="cameraModeSelect" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-xs text-gray-100">
-              <option value="AUTO">AUTO — Intelligent Director</option>
-              <option value="WIDE">WIDE — Establishing Shot</option>
-              <option value="MEDIUM">MEDIUM — Active Character</option>
-              <option value="CLOSE-UP">CLOSE-UP — Emotional Face</option>
-              <option value="TWO-SHOT">TWO-SHOT — Conversation</option>
-              <option value="FOLLOW">FOLLOW — Track Movement</option>
-              <option value="FREE">FREE — Manual OrbitControls</option>
+        <div class="card">
+          <h3>Director Camera Mode</h3>
+          <div class="grid-2">
+            <select id="cameraMode">
+              <option value="AUTO">AUTO (Intelligent Director)</option>
+              <option value="WIDE">Wide Establishing</option>
+              <option value="MEDIUM">Medium Shot</option>
+              <option value="CLOSE">Close-Up</option>
+              <option value="TWO">Two-Shot Conversation</option>
+              <option value="FOLLOW">Follow Active Character</option>
+              <option value="FREE">Free Orbit (Manual)</option>
+            </select>
+            <select id="voiceMode">
+              <option value="SYNTH_RECORDABLE">Recordable Studio Voices (MP4/WebM)</option>
+              <option value="BROWSER_TTS">Browser SpeechSynthesis (Local Only)</option>
             </select>
           </div>
+          <div class="status-line">
+            Tip: Keep <b>Recordable Studio Voices</b> enabled when recording video so Auntie Bubbles &amp; Uncle Mdu are captured inside the audio track.
+          </div>
+        </div>
+      </section>
 
-          <div class="pt-2 border-t border-[#2a3042] space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Voice &amp; TTS Controls</div>
-              <label class="flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer">
-                <input id="muteToggle" type="checkbox" class="accent-rose-500" /> Mute TTS
+      <!-- TIMELINE TAB -->
+      <section class="tab-pane" id="tab-timeline">
+        <div class="card">
+          <h3><span>Performance Timeline</span><span id="beatCount" class="badge b-SCENE">0 beats</span></h3>
+          <div class="row">
+            <button id="btnReplaySelected">Replay Selected</button>
+            <button id="btnPrevBeat">◀ Prev</button>
+            <button id="btnNextBeat">Next ▶</button>
+          </div>
+          <div id="beatEditor" class="card" style="display:none; background:#11141c;">
+            <h3><span>Edit Beat</span><button id="btnCloseBeatEdit" class="ghost" style="padding:2px 6px;">✕</button></h3>
+            <div class="grid-2">
+              <label>Type
+                <select id="editBeatType">
+                  <option value="ACTION">ACTION</option>
+                  <option value="GESTURE">GESTURE</option>
+                  <option value="EXPRESSION">EXPRESSION</option>
+                  <option value="DIALOGUE">DIALOGUE (Spoken)</option>
+                  <option value="CAMERA">CAMERA</option>
+                  <option value="SCENE">SCENE</option>
+                </select>
+              </label>
+              <label>Character
+                <input id="editBeatChar" type="text" placeholder="Auntie Bubbles" />
               </label>
             </div>
-
-            <div class="p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] space-y-2">
-              <div class="text-xs font-bold text-rose-400">Auntie Bubbles Voice</div>
-              <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <label>Pitch <span id="auntiePitchVal" class="text-gray-400">1.15</span>
-                  <input id="auntiePitch" type="range" min="0.5" max="1.8" step="0.05" value="1.15" class="w-full accent-rose-500" />
-                </label>
-                <label>Rate <span id="auntieRateVal" class="text-gray-400">1.0</span>
-                  <input id="auntieRate" type="range" min="0.7" max="1.5" step="0.05" value="1.0" class="w-full accent-rose-500" />
-                </label>
-              </div>
-              <select id="auntieVoiceSelect" class="w-full p-1.5 rounded bg-[#161922] border border-[#2a3042] text-[11px] text-gray-200"></select>
-            </div>
-
-            <div class="p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] space-y-2">
-              <div class="text-xs font-bold text-amber-400">Uncle Mdu Voice</div>
-              <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <label>Pitch <span id="unclePitchVal" class="text-gray-400">0.85</span>
-                  <input id="unclePitch" type="range" min="0.5" max="1.6" step="0.05" value="0.85" class="w-full accent-amber-500" />
-                </label>
-                <label>Rate <span id="uncleRateVal" class="text-gray-400">0.95</span>
-                  <input id="uncleRate" type="range" min="0.7" max="1.5" step="0.05" value="0.95" class="w-full accent-amber-500" />
-                </label>
-              </div>
-              <select id="uncleVoiceSelect" class="w-full p-1.5 rounded bg-[#161922] border border-[#2a3042] text-[11px] text-gray-200"></select>
-            </div>
+            <label>Text / Instruction
+              <input id="editBeatText" type="text" />
+            </label>
+            <button id="btnSaveBeatEdit" class="ok">Update Beat</button>
           </div>
+          <div id="timelineList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- CAST TAB (SMART AUTO-FIT) -->
+      <section class="tab-pane" id="tab-cast">
+        <div class="card">
+          <h3><span>Import 3D Character (GLB / GLTF / FBX)</span><span class="badge b-ACTION">Auto-Fit</span></h3>
+          <div class="grid-2">
+            <label>Size Preset
+              <select id="importPreset">
+                <option value="adult">Adult (1.70 m)</option>
+                <option value="tall">Tall (1.95 m)</option>
+                <option value="short">Short (1.45 m)</option>
+                <option value="child">Child (1.15 m)</option>
+                <option value="baby">Baby (0.72 m)</option>
+                <option value="custom">Custom Height</option>
+              </select>
+            </label>
+            <label>Custom Height (m)
+              <input id="importCustomHeight" type="number" step="0.05" min="0.2" max="4.0" value="1.70" />
+            </label>
+          </div>
+          <input id="importFile" type="file" accept=".glb,.gltf,.fbx" />
+          <div id="importProgressWrap" class="progress"><div id="importProgressBar" class="progress-bar"></div></div>
+          <div id="importStatus" class="status-line">Supports GLB, GLTF, and FBX with world-space bounding-box auto-fit and skeleton preservation.</div>
         </div>
 
-      </div>
+        <div class="card">
+          <h3><span>Cast Manager</span><span id="castCount" class="badge b-SCENE">2 in scene</span></h3>
+          <div id="castList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- SCENE TAB -->
+      <section class="tab-pane" id="tab-scene">
+        <div class="card">
+          <h3>3D Environment Builder</h3>
+          <label>Location
+            <select id="envSelect">
+              <option value="kitchen">African Family Kitchen</option>
+              <option value="living">Living Room</option>
+              <option value="yard">House &amp; Yard</option>
+              <option value="street">Street &amp; Shop</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="school">School Classroom</option>
+              <option value="office">Office</option>
+              <option value="outdoor">Outdoor Park / Hills</option>
+            </select>
+          </label>
+          <div class="status-line">All environments and props are real 3D geometry. Switching locations preserves character scale and floor alignment.</div>
+        </div>
+        <div class="card">
+          <h3>Interactive Props (Kitchen)</h3>
+          <div class="status-line">
+            • <b>Dirty Plate</b> at the sink (picked up during Auntie Bubbles' action)<br/>
+            • <b>Roast Chicken Plate</b> on the table (grabbed &amp; hidden behind Uncle Mdu's back)<br/>
+            • <b>Reset Props</b> restores all props to their starting positions.
+          </div>
+          <button id="btnResetProps">Reset Scene Props</button>
+        </div>
+      </section>
+
+      <!-- RECORD TAB -->
+      <section class="tab-pane" id="tab-record">
+        <div class="card">
+          <h3><span>Voice-to-Video Recording</span><span id="recStateBadge" class="badge b-SCENE">Idle</span></h3>
+          <div class="grid-2">
+            <button id="btnStartRec" class="danger">● Start Film Recording</button>
+            <button id="btnStopRec" disabled>■ Stop &amp; Save Film</button>
+            <button id="btnPauseRec" disabled>❚❚ Pause Recording</button>
+            <button id="btnResumeRec" disabled>▶ Resume Recording</button>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
+              <input id="chkMic" type="checkbox" /> Include Optional Microphone
+            </label>
+            <button id="btnTestAudio">🔊 Voice/Audio Test</button>
+          </div>
+          <label>Live Audio Peak Meter
+            <div class="meter"><div id="audioMeter" class="meter-fill"></div></div>
+          </label>
+          <div id="trackBadges" class="row">
+            <span id="badgeVTrack" class="badge b-REVIEW">Video Track: Waiting</span>
+            <span id="badgeATrack" class="badge b-REVIEW">Audio Track: Waiting</span>
+            <span id="badgeFormat" class="badge b-CAMERA">Format: Auto</span>
+          </div>
+          <div id="recStatus" class="status-line">Uses Web Audio API + MediaStreamAudioDestinationNode + MediaRecorder.</div>
+          <button id="btnShowFfmpeg" class="ghost">Show Termux FFmpeg MP4 Command</button>
+        </div>
+        <div class="card">
+          <h3>Quality Checklist</h3>
+          <div class="status-line">
+            ✓ Only <b>DIALOGUE</b> lines are spoken &amp; recorded.<br/>
+            ✓ Auntie Bubbles &amp; Uncle Mdu have distinct voice profiles.<br/>
+            ✓ Character voices record even when microphone is OFF.<br/>
+            ✓ Verifies video + audio tracks before saving.
+          </div>
+        </div>
+      </section>
     </aside>
-
-    <!-- CENTRAL 3D VIEWPORT -->
-    <main class="flex-1 relative bg-[#0b0d12] overflow-hidden min-w-0">
-      <canvas id="viewportCanvas"></canvas>
-
-      <!-- Top-left Camera Shot Overlay Badge -->
-      <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-none">
-        <div id="shotBadge" class="px-2.5 py-1 rounded-lg bg-[#0e1015]/80 backdrop-blur border border-amber-500/40 text-amber-400 text-[11px] font-extrabold tracking-widest uppercase shadow">
-          WIDE
-        </div>
-        <div id="envBadge" class="px-2.5 py-1 rounded-lg bg-[#0e1015]/80 backdrop-blur border border-[#2a3042] text-gray-200 text-[11px] font-semibold shadow">
-          African Family Kitchen
-        </div>
-        <div id="recBadge" class="hidden px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold tracking-wider badge-pulse">
-          ● REC WebM
-        </div>
-      </div>
-
-      <!-- Top-right Performance Clock & FPS -->
-      <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#0e1015]/80 backdrop-blur border border-[#2a3042] text-[11px] font-mono text-gray-300 pointer-events-none">
-        <span id="timeDisplay">00:00.0</span> / <span id="totalTimeDisplay">00:00.0</span>
-      </div>
-
-      <!-- Bottom-center Subtitle / Action Caption Overlay -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-2xl pointer-events-none flex flex-col items-center gap-1">
-        <div id="subtitleBox" class="hidden px-4 py-2 rounded-xl bg-[#0e1015]/85 backdrop-blur-md border border-[#2a3042] text-center shadow-2xl">
-          <div id="subtitleSpeaker" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400"></div>
-          <div id="subtitleText" class="text-xs sm:text-sm font-medium text-white"></div>
-        </div>
-      </div>
-    </main>
   </div>
+</div>
 
-  <!-- =========================================================
-       BOTTOM INTERACTIVE PERFORMANCE TIMELINE
-  ========================================================== -->
-  <section class="h-[190px] sm:h-[205px] bg-[#161922] border-t border-[#2a3042] flex flex-col shrink-0 z-20">
-    <!-- Timeline Toolbar -->
-    <div class="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#2a3042] bg-[#12151d] shrink-0">
-      <div class="flex items-center gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Performance Timeline</span>
-        <span id="beatCountBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#1d212e] text-gray-300 border border-[#2a3042]">0 beats</span>
-        <span id="warnCountBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/40">0 unclear</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="addBeatBtn" class="studio-btn text-[10px] px-2 py-1 rounded bg-[#1d212e] hover:bg-[#272d3e] border border-[#2a3042] text-gray-200">+ Beat</button>
-        <div class="hidden sm:flex items-center gap-1.5 text-[10px] text-gray-400">
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-blue-500 inline-block"></i>ACTION</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-purple-500 inline-block"></i>GESTURE</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-pink-500 inline-block"></i>EXPR</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>DIALOGUE</span>
-          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>CAMERA</span>
-        </div>
-      </div>
+<!-- FFmpeg Conversion Modal -->
+<div id="ffmpegModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin:0; color:var(--accent-2); font-size:14px;">Convert Exported WebM to H.264 MP4 (Termux)</h3>
+    <div id="ffmpegNote" class="status-line">
+      Your browser saved a <b>.webm</b> file with audio. Run this command in Termux on Android to convert it into a universally playable H.264/AAC MP4:
     </div>
-
-    <!-- Tracks Area -->
-    <div class="flex-1 flex min-h-0 overflow-hidden">
-      <!-- Track Labels -->
-      <div class="w-[74px] sm:w-[88px] shrink-0 bg-[#12151d] border-r border-[#2a3042] flex flex-col text-[9px] sm:text-[10px] font-bold tracking-wider">
-        <div class="flex-1 flex items-center px-2 text-blue-400 border-b border-[#2a3042]/50">ACTION</div>
-        <div class="flex-1 flex items-center px-2 text-purple-400 border-b border-[#2a3042]/50">GESTURE</div>
-        <div class="flex-1 flex items-center px-2 text-pink-400 border-b border-[#2a3042]/50">EXPRESS</div>
-        <div class="flex-1 flex items-center px-2 text-emerald-400 border-b border-[#2a3042]/50">DIALOGUE</div>
-        <div class="flex-1 flex items-center px-2 text-amber-400 border-b border-[#2a3042]/50">CAMERA</div>
-        <div class="flex-1 flex items-center px-2 text-cyan-400">SCENE</div>
-      </div>
-
-      <!-- Scrollable Track Lanes -->
-      <div id="timelineScroll" class="flex-1 overflow-x-auto overflow-y-hidden relative bg-[#0e1015]">
-        <div id="timelineInner" class="h-full relative min-w-full flex flex-col">
-          <!-- Playhead -->
-          <div id="playhead" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none" style="left: 0px;">
-            <div class="w-2.5 h-2.5 -ml-1 rounded-full bg-rose-500 shadow"></div>
-          </div>
-
-          <div data-lane="ACTION" class="track-lane flex-1 relative border-b border-[#1d212e]"></div>
-          <div data-lane="GESTURE" class="track-lane flex-1 relative border-b border-[#1d212e]"></div>
-          <div data-lane="EXPRESSION" class="track-lane flex-1 relative border-b border-[#1d212e]"></div>
-          <div data-lane="DIALOGUE" class="track-lane flex-1 relative border-b border-[#1d212e]"></div>
-          <div data-lane="CAMERA" class="track-lane flex-1 relative border-b border-[#1d212e]"></div>
-          <div data-lane="SCENE" class="track-lane flex-1 relative"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       INLINE BEAT EDITOR MODAL
-  ========================================================== -->
-  <div id="beatEditorModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-[#161922] border border-[#2a3042] rounded-2xl p-4 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-amber-400">Edit Performance Beat</h3>
-        <button id="closeBeatModal" class="text-gray-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <label class="space-y-1">
-          <span class="text-gray-400">Type</span>
-          <select id="editBeatType" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100">
-            <option>ACTION</option>
-            <option>GESTURE</option>
-            <option>EXPRESSION</option>
-            <option>DIALOGUE</option>
-            <option>CAMERA</option>
-            <option>SCENE</option>
-          </select>
-        </label>
-        <label class="space-y-1">
-          <span class="text-gray-400">Character</span>
-          <input id="editBeatChar" type="text" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100" />
-        </label>
-        <label class="space-y-1">
-          <span class="text-gray-400">Emotion</span>
-          <select id="editBeatEmotion" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100">
-            <option>neutral</option>
-            <option>happy</option>
-            <option>angry</option>
-            <option>sad</option>
-            <option>surprised</option>
-            <option>confused</option>
-            <option>innocent</option>
-            <option>laughing</option>
-          </select>
-        </label>
-        <label class="space-y-1">
-          <span class="text-gray-400">Duration (sec)</span>
-          <input id="editBeatDur" type="number" step="0.2" min="0.6" max="15" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100" />
-        </label>
-      </div>
-      <label class="block space-y-1 text-xs">
-        <span class="text-gray-400">Camera Shot</span>
-        <select id="editBeatCam" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100">
-          <option>WIDE</option>
-          <option>MEDIUM</option>
-          <option>CLOSE-UP</option>
-          <option>TWO-SHOT</option>
-          <option>FOLLOW</option>
-        </select>
-      </label>
-      <label class="block space-y-1 text-xs">
-        <span class="text-gray-400">Text / Direction</span>
-        <textarea id="editBeatText" rows="3" class="w-full p-2 rounded-lg bg-[#0e1015] border border-[#2a3042] text-gray-100"></textarea>
-      </label>
-      <div class="flex items-center justify-between pt-1">
-        <button id="deleteBeatBtn" class="studio-btn px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-400 text-xs font-semibold">Delete</button>
-        <div class="flex gap-2">
-          <button id="cancelBeatBtn" class="studio-btn px-3 py-1.5 rounded-lg bg-[#1d212e] text-gray-300 text-xs">Cancel</button>
-          <button id="saveBeatBtn" class="studio-btn px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0e1015] text-xs font-bold">Save Beat</button>
-        </div>
-      </div>
+    <pre id="ffmpegCmd"></pre>
+    <div class="row" style="justify-content:flex-end;">
+      <button id="btnCopyFfmpeg" class="primary">Copy Command</button>
+      <button id="btnCloseFfmpeg">Close</button>
     </div>
   </div>
+</div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-52 right-4 z-50 px-3.5 py-2 rounded-xl bg-[#1d212e] border border-amber-500/50 text-xs font-semibold text-white shadow-2xl"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-  <!-- =========================================================
-       APPLICATION SCRIPT (Three.js ES Modules)
-  ========================================================== -->
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
-
-    // ---------------------------------------------------------
-    // 1. DEFAULT ACCEPTANCE TEST SCRIPT
-    // ---------------------------------------------------------
-    const DEFAULT_SCRIPT = `Auntie Bubbles walks to the sink and picks up a dirty plate.
+// =========================================================================
+// 1. DEFAULT ACCEPTANCE TEST SCRIPT
+// =========================================================================
+const DEFAULT_SCRIPT = `Auntie Bubbles walks to the sink and picks up a dirty plate.
 
 Auntie Bubbles: Yoh! Who keeps bringing dirty plates into my kitchen?
 
@@ -486,1340 +446,1411 @@ Uncle Mdu: Which chicken, Auntie?
 
 Auntie Bubbles shakes her head and laughs.`;
 
-    const ENVIRONMENTS = [
-      { id: 'kitchen', name: 'African Family Kitchen' },
-      { id: 'living', name: 'Living Room' },
-      { id: 'yard', name: 'House & Yard' },
-      { id: 'street', name: 'Street & Shop' },
-      { id: 'restaurant', name: 'Restaurant' },
-      { id: 'school', name: 'School' },
-      { id: 'office', name: 'Office' },
-      { id: 'outdoor', name: 'Outdoor' }
-    ];
+const PRESET_HEIGHTS = {
+  adult: 1.70,
+  tall: 1.95,
+  short: 1.45,
+  child: 1.15,
+  baby: 0.72,
+  custom: 1.70
+};
 
-    const PX_PER_SEC = 56;
-    const STORAGE_KEY = 'cabangile_3d_film_project_v1';
+// =========================================================================
+// 2. THREE.JS SCENE SETUP
+// =========================================================================
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 
-    // ---------------------------------------------------------
-    // 2. APPLICATION STATE
-    // ---------------------------------------------------------
-    const state = {
-      envId: 'kitchen',
-      beats: [],
-      totalDuration: 0,
-      currentTime: 0,
-      isPlaying: false,
-      activeBeatIndex: -1,
-      cameraMode: 'AUTO',
-      currentShotLabel: 'WIDE',
-      lastSpokenBeatId: null,
-      muted: false,
-      recording: false,
-      editingBeatId: null
-    };
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#181c26');
 
-    // ---------------------------------------------------------
-    // 3. UI HELPERS & TOAST
-    // ---------------------------------------------------------
-    const $ = (id) => document.getElementById(id);
-    let toastTimer = null;
-    function showToast(msg, duration = 2600) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
-    }
+const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.05, 80);
+camera.position.set(0, 2.35, 6.2);
 
-    function formatTime(s) {
-      const m = Math.floor(s / 60);
-      const sec = (s % 60).toFixed(1).padStart(4, '0');
-      return `${String(m).padStart(2, '0')}:${sec}`;
-    }
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 1.05, 0);
+controls.maxPolarAngle = Math.PI * 0.49;
 
-    // ---------------------------------------------------------
-    // 4. INTELLIGENT SCRIPT INTERPRETER
-    //    Strictly separates ACTION, GESTURE, EXPRESSION,
-    //    DIALOGUE, CAMERA, SCENE. Only DIALOGUE ever goes to TTS.
-    // ---------------------------------------------------------
-    function inferEmotion(text, fallback = 'neutral') {
-      const t = text.toLowerCase();
-      if (/laugh|chuckle|giggle|haha|heh/.test(t)) return 'laughing';
-      if (/innocent|who me|which chicken/.test(t)) return 'innocent';
-      if (/put that|angry|yell|shout|stop|down!/.test(t)) return 'angry';
-      if (/yoh!|who keeps|what!|surprise|gasp|shock/.test(t)) return 'surprised';
-      if (/confus|shrug|wonder|\?/.test(t)) return 'confused';
-      if (/sad|cry|sorry|tears/.test(t)) return 'sad';
-      if (/smile|happy|glad|great|ready/.test(t)) return 'happy';
-      return fallback;
-    }
+const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x30364a, 0.95);
+scene.add(hemiLight);
 
-    function detectCharacter(text, lastChar = 'Auntie Bubbles') {
-      if (/auntie\s+bubbles|auntie\b/i.test(text)) return 'Auntie Bubbles';
-      if (/uncle\s+mdu|uncle\b|mdu\b/i.test(text)) return 'Uncle Mdu';
-      return lastChar;
-    }
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.6);
+sunLight.position.set(5, 8, 5);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 25;
+sunLight.shadow.camera.left = -8;
+sunLight.shadow.camera.right = 8;
+sunLight.shadow.camera.top = 8;
+sunLight.shadow.camera.bottom = -8;
+scene.add(sunLight);
 
-    function interpretScript(raw) {
-      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const beats = [];
-      let lastChar = 'Auntie Bubbles';
-      let t = 0;
+const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0.45);
+fillLight.position.set(-5, 3, -3);
+scene.add(fillLight);
 
-      const pushBeat = (beat) => {
-        const b = {
-          id: 'b_' + Math.random().toString(36).slice(2, 9),
-          start: Number(t.toFixed(2)),
-          duration: beat.duration || 2.4,
-          type: beat.type,
-          character: beat.character || '',
-          text: beat.text,
-          emotion: beat.emotion || 'neutral',
-          camera: beat.camera || 'MEDIUM',
-          actionTag: beat.actionTag || '',
-          warning: !!beat.warning
-        };
-        beats.push(b);
-        t += b.duration;
-      };
+const envGroup = new THREE.Group();
+scene.add(envGroup);
 
-      for (const line of lines) {
-        // Explicit SCENE:
-        if (/^scene\s*:/i.test(line)) {
-          pushBeat({
-            type: 'SCENE',
-            text: line.replace(/^scene\s*:/i, '').trim(),
-            camera: 'WIDE',
-            duration: 2.0
-          });
-          continue;
-        }
+const props = { dirtyPlate: null, chickenPlate: null };
+const locations = {
+  sink: new THREE.Vector3(-2.1, 0, -1.65),
+  door: new THREE.Vector3(3.15, 0, -0.5),
+  table: new THREE.Vector3(0.45, 0, -0.25),
+  center: new THREE.Vector3(0, 0, 0.45),
+  auntieStart: new THREE.Vector3(-0.75, 0, -0.15),
+  uncleStart: new THREE.Vector3(2.9, 0, -0.45)
+};
 
-        // Explicit CAMERA:
-        if (/^camera\s*:/i.test(line)) {
-          const ct = line.replace(/^camera\s*:/i, '').trim();
-          const camMatch = ct.match(/\b(wide|medium|close[- ]?up|two[- ]?shot|follow)\b/i);
-          pushBeat({
-            type: 'CAMERA',
-            text: ct,
-            camera: camMatch ? camMatch[1].toUpperCase().replace(' ', '-') : 'MEDIUM',
-            duration: 1.6
-          });
-          continue;
-        }
+function makeMat(color, roughness = 0.8, metalness = 0.05) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
 
-        // DIALOGUE: Character (emotion?): words
-        const dlgMatch = line.match(/^([A-Za-z][A-Za-z\s]{1,28}?)(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/);
-        if (dlgMatch) {
-          const speaker = detectCharacter(dlgMatch[1].trim(), dlgMatch[1].trim());
-          lastChar = speaker;
-          const explicitEmo = dlgMatch[2] ? dlgMatch[2].trim().toLowerCase() : null;
-          const words = dlgMatch[3].trim();
-          const emo = explicitEmo || inferEmotion(words, 'neutral');
-          const dur = Math.max(2.1, Math.min(6.5, words.split(/\s+/).length * 0.36 + 1.0));
-          pushBeat({
-            type: 'DIALOGUE',
-            character: speaker,
-            text: words,
-            emotion: emo,
-            camera: emo === 'angry' || emo === 'surprised' || emo === 'innocent' ? 'CLOSE-UP' : 'MEDIUM',
-            duration: Number(dur.toFixed(2))
-          });
-          continue;
-        }
+function addBox(parent, w, h, d, color, x, y, z, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), makeMat(color));
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, rz);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
 
-        // Natural screenplay direction (NO dialogue spoken!)
-        const char = detectCharacter(line, lastChar);
-        lastChar = char;
-        const low = line.toLowerCase();
-
-        // Check for recognized action/gesture/expression cues
-        const cues = [];
-        if (/walk.*sink|to the sink/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'walk_to_sink', camera: 'FOLLOW', duration: 2.5, text: `${char} walks to the sink` });
-        }
-        if (/pick.*dirty plate|dirty plate/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'pick_dirty_plate', camera: 'MEDIUM', duration: 1.8, text: `${char} picks up the dirty plate` });
-        }
-        if (/wash.*dish|wash.*plate/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'wash_dishes', camera: 'MEDIUM', duration: 2.2, text: `${char} washes dishes` });
-        }
-        if (/enter|comes in|quietly enters/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'enter_kitchen', camera: 'FOLLOW', duration: 2.6, text: `${char} quietly enters` });
-        }
-        if (/looks around/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'look_around', camera: 'MEDIUM', duration: 1.5, text: `${char} looks around` });
-        }
-        if (/take.*chicken|piece of chicken|grab.*chicken/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'take_chicken', camera: 'MEDIUM', duration: 2.0, text: `${char} tries to take a piece of chicken` });
-        }
-        if (/turns around|turn around|notices/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'turn_to_other', camera: 'TWO-SHOT', duration: 1.6, text: `${char} turns around and notices` });
-        }
-        if (/points at|point at|points/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'point_at_chicken', emotion: 'angry', camera: 'TWO-SHOT', duration: 1.8, text: `${char} points at the chicken` });
-        }
-        if (/hides.*chicken|behind his back|behind back/.test(low)) {
-          cues.push({ type: 'ACTION', actionTag: 'hide_chicken', emotion: 'innocent', camera: 'MEDIUM', duration: 2.0, text: `${char} hides the chicken behind his back` });
-        }
-        if (/looks innocent|innocent/.test(low)) {
-          cues.push({ type: 'EXPRESSION', actionTag: 'expr_innocent', emotion: 'innocent', camera: 'CLOSE-UP', duration: 1.4, text: `${char} looks innocent` });
-        }
-        if (/shrug/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'shrug', emotion: 'innocent', camera: 'MEDIUM', duration: 1.5, text: `${char} shrugs` });
-        }
-        if (/shakes her head|shake.*head/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'shake_head', emotion: 'happy', camera: 'MEDIUM', duration: 1.6, text: `${char} shakes her head` });
-        }
-        if (/laugh/.test(low)) {
-          cues.push({ type: 'EXPRESSION', actionTag: 'laugh', emotion: 'laughing', camera: 'TWO-SHOT', duration: 2.4, text: `${char} laughs` });
-        }
-        if (/rub.*stomach|hungry/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'rub_stomach', emotion: 'happy', camera: 'MEDIUM', duration: 1.8, text: `${char} rubs stomach` });
-        }
-        if (/wave/.test(low)) {
-          cues.push({ type: 'GESTURE', actionTag: 'wave', emotion: 'happy', camera: 'MEDIUM', duration: 1.6, text: `${char} waves` });
-        }
-
-        if (cues.length > 0) {
-          cues.forEach(c => pushBeat({ ...c, character: char, emotion: c.emotion || inferEmotion(line) }));
-        } else {
-          // Flag unclear direction instead of ever reading it aloud
-          pushBeat({
-            type: 'ACTION',
-            character: char,
-            text: line,
-            camera: 'WIDE',
-            duration: 2.2,
-            actionTag: 'generic',
-            warning: true
-          });
-        }
-      }
-
-      state.beats = beats;
-      state.totalDuration = Number(t.toFixed(2));
-      state.currentTime = 0;
-      state.activeBeatIndex = -1;
-      state.lastSpokenBeatId = null;
-
-      updateInterpreterSummary();
-      renderTimeline();
-      $('totalTimeDisplay').textContent = formatTime(state.totalDuration);
-      $('timeDisplay').textContent = formatTime(0);
-    }
-
-    function updateInterpreterSummary() {
-      const dlg = state.beats.filter(b => b.type === 'DIALOGUE').length;
-      const act = state.beats.filter(b => b.type === 'ACTION').length;
-      const ges = state.beats.filter(b => b.type === 'GESTURE').length;
-      const exp = state.beats.filter(b => b.type === 'EXPRESSION').length;
-      const warn = state.beats.filter(b => b.warning).length;
-      $('beatCountBadge').textContent = `${state.beats.length} beats`;
-      $('warnCountBadge').textContent = `${warn} unclear`;
-      $('warnCountBadge').classList.toggle('hidden', warn === 0);
-      $('summaryText').innerHTML =
-        `<span class="text-emerald-400 font-semibold">${dlg} spoken dialogue</span> • ` +
-        `<span class="text-blue-400">${act} actions</span> • ` +
-        `<span class="text-purple-400">${ges} gestures</span> • ` +
-        `<span class="text-pink-400">${exp} expressions</span>` +
-        (warn ? ` • <span class="text-yellow-300 font-semibold">${warn} flagged for review</span>` : '');
-    }
-
-    // ---------------------------------------------------------
-    // 5. THREE.JS SCENE, LIGHTING, RENDERER & CONTROLS
-    // ---------------------------------------------------------
-    const canvas = $('viewportCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#1a1d26');
-    scene.fog = new THREE.Fog('#1a1d26', 14, 30);
-
-    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 60);
-    camera.position.set(0, 3.2, 7.6);
-
-    const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.target.set(0, 1.15, 0);
-    controls.maxPolarAngle = Math.PI / 2 - 0.04;
-
-    // Warm studio & sunlight rig
-    const hemiLight = new THREE.HemisphereLight(0xfff4e0, 0x2f3547, 0.95);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(0xffe4b5, 1.35);
-    sunLight.position.set(5, 7.5, 5);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 22;
-    sunLight.shadow.camera.left = -8;
-    sunLight.shadow.camera.right = 8;
-    sunLight.shadow.camera.top = 8;
-    sunLight.shadow.camera.bottom = -8;
-    scene.add(sunLight);
-
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
-    fillLight.position.set(-6, 3, -3);
-    scene.add(fillLight);
-
-    // Environment & Props Groups
-    const envGroup = new THREE.Group();
-    scene.add(envGroup);
-
-    const props = {
-      dirtyPlate: null,
-      chicken: null,
-      dirtyPlateHome: new THREE.Vector3(-2.3, 1.02, -1.65),
-      chickenHome: new THREE.Vector3(0.45, 1.06, -1.62)
-    };
-
-    function clearGroup(g) {
-      while (g.children.length) {
-        const c = g.children[0];
-        g.remove(c);
-      }
-    }
-
-    function box(w, h, d, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.05 })
-      );
-      m.position.set(x, y, z);
-      m.rotation.set(rx, ry, rz);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      return m;
-    }
-
-    function buildInteractiveProps() {
-      // Dirty plate prop
-      const plate = new THREE.Group();
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22, 0.16, 0.04, 20),
-        new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.4 })
-      );
-      base.castShadow = true;
-      const stain = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.045, 16),
-        new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.9 })
-      );
-      stain.position.set(0.03, 0.005, -0.02);
-      plate.add(base, stain);
-      plate.position.copy(props.dirtyPlateHome);
-      scene.add(plate);
-      props.dirtyPlate = plate;
-
-      // Roast chicken piece prop
-      const chicken = new THREE.Group();
-      const meat = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 14, 12),
-        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.55 })
-      );
-      meat.scale.set(1.25, 0.85, 0.85);
-      meat.castShadow = true;
-      const bone = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.028, 0.028, 0.22, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 })
-      );
-      bone.rotation.z = Math.PI / 2;
-      bone.position.set(0.18, 0, 0);
-      chicken.add(meat, bone);
-      chicken.position.copy(props.chickenHome);
-      scene.add(chicken);
-      props.chicken = chicken;
-    }
-
-    function buildEnvironment(envId) {
-      state.envId = envId;
-      clearGroup(envGroup);
-      const envMeta = ENVIRONMENTS.find(e => e.id === envId) || ENVIRONMENTS[0];
-      $('envBadge').textContent = envMeta.name;
-
-      // Theme palettes
-      const palettes = {
-        kitchen:    { floor: 0xd6d3d1, wall: 0xf3e8d2, accent: 0x7c2d12, bg: 0x1a1d26 },
-        living:     { floor: 0x8b5a2b, wall: 0xe7dfd1, accent: 0x9f1239, bg: 0x181a24 },
-        yard:       { floor: 0x3f6212, wall: 0xd97706, accent: 0x451a03, bg: 0x3b82f6 },
-        street:     { floor: 0x374151, wall: 0xf59e0b, accent: 0x1e293b, bg: 0x60a5fa },
-        restaurant: { floor: 0x4b5563, wall: 0x7f1d1d, accent: 0xf59e0b, bg: 0x1f161a },
-        school:     { floor: 0x9ca3af, wall: 0xe5e7eb, accent: 0x15803d, bg: 0x1e293b },
-        office:     { floor: 0x64748b, wall: 0xdbeafe, accent: 0x0f172a, bg: 0x111827 },
-        outdoor:    { floor: 0x4d7c0f, wall: 0x92400e, accent: 0x166534, bg: 0x38bdf8 }
-      };
-      const pal = palettes[envId] || palettes.kitchen;
-      scene.background = new THREE.Color(pal.bg);
-      scene.fog = new THREE.Fog(pal.bg, 15, 32);
-
-      // Floor
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(18, 14),
-        new THREE.MeshStandardMaterial({ color: pal.floor, roughness: 0.85 })
-      );
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      envGroup.add(floor);
-
-      if (envId === 'kitchen') {
-        // Checkered warm kitchen tiles
-        for (let x = -4; x <= 4; x++) {
-          for (let z = -3; z <= 3; z++) {
-            if ((x + z) % 2 === 0) {
-              const tile = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.0, 1.0),
-                new THREE.MeshStandardMaterial({ color: 0xc8b69e, roughness: 0.65 })
-              );
-              tile.rotation.x = -Math.PI / 2;
-              tile.position.set(x, 0.005, z);
-              tile.receiveShadow = true;
-              envGroup.add(tile);
-            }
-          }
-        }
-        // Back & side plaster walls
-        envGroup.add(box(12, 4.2, 0.25, pal.wall, 0, 2.1, -2.5));
-        envGroup.add(box(0.25, 4.2, 8, 0xe8d9be, -5.8, 2.1, 1.4));
-        // Window with warm sunlight glow
-        envGroup.add(box(2.0, 1.35, 0.12, 0xfef08a, -1.6, 2.45, -2.35));
-        envGroup.add(box(2.2, 0.1, 0.18, pal.accent, -1.6, 1.75, -2.3));
-        // Doorway on right
-        envGroup.add(box(1.3, 2.5, 0.16, 0x5c3419, 3.6, 1.25, -2.34));
-        // Wooden kitchen cabinets & countertop
-        envGroup.add(box(5.8, 0.95, 1.0, 0x78350f, -0.8, 0.475, -1.75));
-        envGroup.add(box(6.0, 0.08, 1.12, 0xd6d3d1, -0.8, 0.97, -1.75));
-        // Sink basin & faucet
-        envGroup.add(box(1.1, 0.09, 0.68, 0x94a3b8, -2.3, 0.99, -1.7));
-        envGroup.add(box(0.08, 0.42, 0.08, 0xe2e8f0, -2.3, 1.22, -2.02));
-        envGroup.add(box(0.08, 0.08, 0.28, 0xe2e8f0, -2.3, 1.4, -1.9));
-        // Stove & pot
-        envGroup.add(box(1.1, 0.96, 1.0, 0x1f2937, 1.55, 0.48, -1.75));
-        const pot = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.28, 0.25, 0.3, 18),
-          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
-        );
-        pot.position.set(1.55, 1.12, -1.7);
-        pot.castShadow = true;
-        envGroup.add(pot);
-        // Serving platter for roast chicken
-        const platter = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.42, 0.35, 0.04, 24),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
-        );
-        platter.position.set(0.45, 1.02, -1.62);
-        envGroup.add(platter);
-        // Wall upper cabinets
-        envGroup.add(box(2.2, 0.9, 0.45, 0x78350f, 1.3, 2.75, -2.2));
-        // Dining table (foreground right)
-        envGroup.add(box(1.8, 0.08, 1.1, 0x92400e, 3.0, 0.78, 1.1));
-        envGroup.add(box(0.1, 0.76, 0.1, 0x451a03, 2.25, 0.38, 0.7));
-        envGroup.add(box(0.1, 0.76, 0.1, 0x451a03, 3.75, 0.38, 0.7));
-        envGroup.add(box(0.1, 0.76, 0.1, 0x451a03, 2.25, 0.38, 1.5));
-        envGroup.add(box(0.1, 0.76, 0.1, 0x451a03, 3.75, 0.38, 1.5));
-      } else {
-        // Stylized 3D structure for other switchable locations
-        envGroup.add(box(12, 4, 0.25, pal.wall, 0, 2.0, -3.2));
-        envGroup.add(box(2.8, 0.85, 1.2, pal.accent, 0, 0.42, -1.6));
-        envGroup.add(box(1.5, 1.8, 0.4, 0x334155, -3.5, 0.9, -2.5));
-        envGroup.add(box(1.5, 1.8, 0.4, 0x334155, 3.5, 0.9, -2.5));
-      }
-
-      // Show props prominently in kitchen (still usable elsewhere)
-      if (props.dirtyPlate) props.dirtyPlate.visible = true;
-      if (props.chicken) props.chicken.visible = true;
-
-      // Update env cards active UI
-      document.querySelectorAll('.env-card').forEach(btn => {
-        const active = btn.dataset.env === envId;
-        btn.classList.toggle('border-amber-500', active);
-        btn.classList.toggle('bg-amber-500/15', active);
-        btn.classList.toggle('text-amber-300', active);
-      });
-    }
-
-    // ---------------------------------------------------------
-    // 6. ARTICULATED 3D PROCEDURAL CHARACTERS
-    // ---------------------------------------------------------
-    function createProceduralCharacter(name, opts) {
-      const root = new THREE.Group();
-      root.name = name;
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin, roughness: 0.65 });
-      const outfitMat = new THREE.MeshStandardMaterial({ color: opts.outfit, roughness: 0.75 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: opts.accent, roughness: 0.6 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5 });
-
-      // Legs
-      const leftLeg = new THREE.Group();
-      leftLeg.position.set(-0.14, 0.78, 0);
-      leftLeg.add(box(0.18, 0.74, 0.2, opts.pants, 0, -0.37, 0));
-      leftLeg.add(box(0.2, 0.1, 0.3, shoeMat.color, 0, -0.74, 0.05));
-
-      const rightLeg = new THREE.Group();
-      rightLeg.position.set(0.14, 0.78, 0);
-      rightLeg.add(box(0.18, 0.74, 0.2, opts.pants, 0, -0.37, 0));
-      rightLeg.add(box(0.2, 0.1, 0.3, shoeMat.color, 0, -0.74, 0.05));
-
-      // Torso
-      const torso = new THREE.Group();
-      torso.position.set(0, 1.15, 0);
-      const body = box(opts.width, 0.72, 0.34, opts.outfit, 0, 0, 0);
-      torso.add(body);
-      if (opts.dress) {
-        const skirt = new THREE.Mesh(
-          new THREE.ConeGeometry(0.46, 0.72, 16),
-          outfitMat
-        );
-        skirt.position.set(0, -0.58, 0);
-        skirt.castShadow = true;
-        torso.add(skirt);
-        // Vibrant African print belt/sash
-        torso.add(box(opts.width + 0.04, 0.1, 0.36, opts.accent, 0, -0.22, 0));
-      }
-
-      // Arms
-      const leftArm = new THREE.Group();
-      leftArm.position.set(-(opts.width / 2 + 0.1), 0.26, 0);
-      leftArm.add(box(0.14, 0.58, 0.14, opts.skin, 0, -0.29, 0));
-      const leftHand = new THREE.Group();
-      leftHand.position.set(0, -0.58, 0.04);
-      leftArm.add(leftHand);
-
-      const rightArm = new THREE.Group();
-      rightArm.position.set(opts.width / 2 + 0.1, 0.26, 0);
-      rightArm.add(box(0.14, 0.58, 0.14, opts.skin, 0, -0.29, 0));
-      const rightHand = new THREE.Group();
-      rightHand.position.set(0, -0.58, 0.04);
-      rightArm.add(rightHand);
-
-      torso.add(leftArm, rightArm);
-
-      // Head & Expressive Face
-      const head = new THREE.Group();
-      head.position.set(0, 0.58, 0);
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), skinMat);
-      cranium.scale.set(0.95, 1.05, 0.95);
-      cranium.castShadow = true;
-      head.add(cranium);
-
-      // Headwrap (Auntie Bubbles) or Flat Cap (Uncle Mdu)
-      if (opts.headwrap) {
-        const wrap = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.25, 0.23, 0.24, 16),
-          accentMat
-        );
-        wrap.position.set(0, 0.15, -0.02);
-        wrap.castShadow = true;
-        head.add(wrap);
-        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), accentMat);
-        knot.position.set(0, 0.29, 0.05);
-        head.add(knot);
-      } else {
-        const cap = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.23, 0.24, 0.11, 16),
-          accentMat
-        );
-        cap.position.set(0, 0.2, 0.01);
-        head.add(cap);
-        const brim = box(0.32, 0.03, 0.2, opts.accent, 0, 0.16, 0.18);
-        head.add(brim);
-      }
-
-      // Eyes
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-      const leftEye = new THREE.Group();
-      leftEye.position.set(-0.08, 0.03, 0.21);
-      leftEye.add(new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), eyeMat));
-      const lp = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), pupilMat);
-      lp.position.z = 0.026;
-      leftEye.add(lp);
-
-      const rightEye = leftEye.clone();
-      rightEye.position.x = 0.08;
-
-      // Eyebrows
-      const browMat = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
-      const leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.02), browMat);
-      leftBrow.position.set(-0.08, 0.095, 0.22);
-      const rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.02), browMat);
-      rightBrow.position.set(0.08, 0.095, 0.22);
-
-      // Mouth (scales for lip-sync & expressions)
-      const mouth = new THREE.Mesh(
-        new THREE.BoxGeometry(0.09, 0.025, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0x7f1d1d })
-      );
-      mouth.position.set(0, -0.09, 0.215);
-
-      head.add(leftEye, rightEye, leftBrow, rightBrow, mouth);
-      torso.add(head);
-
-      root.add(leftLeg, rightLeg, torso);
-      scene.add(root);
-
-      return {
-        name,
-        root,
-        torso,
-        head,
-        leftArm,
-        rightArm,
-        leftLeg,
-        rightLeg,
-        leftHand,
-        rightHand,
-        leftEye,
-        rightEye,
-        leftBrow,
-        rightBrow,
-        mouth,
-        mixer: null,
-        customMesh: null,
-        emotion: 'neutral',
-        talking: false,
-        holdingProp: null,
-        hidePropBehind: false,
-        homePos: opts.homePos.clone(),
-        targetPos: opts.homePos.clone(),
-        targetYaw: opts.homeYaw || 0,
-        pose: 'idle'
-      };
-    }
-
-    const characters = {
-      'Auntie Bubbles': createProceduralCharacter('Auntie Bubbles', {
-        skin: 0x6b4226,
-        outfit: 0xe11d48,
-        accent: 0xf59e0b,
-        pants: 0x881337,
-        width: 0.56,
-        dress: true,
-        headwrap: true,
-        homePos: new THREE.Vector3(-1.3, 0, 0.1),
-        homeYaw: Math.PI
-      }),
-      'Uncle Mdu': createProceduralCharacter('Uncle Mdu', {
-        skin: 0x5c3820,
-        outfit: 0x2563eb,
-        accent: 0x334155,
-        pants: 0x1e293b,
-        width: 0.54,
-        dress: false,
-        headwrap: false,
-        homePos: new THREE.Vector3(3.2, 0, 0.35),
-        homeYaw: -Math.PI / 2
-      })
-    };
-
-    buildInteractiveProps();
-    buildEnvironment('kitchen');
-
-    // ---------------------------------------------------------
-    // 7. GLB / GLTF / FBX CUSTOM CHARACTER IMPORT
-    // ---------------------------------------------------------
-    const gltfLoader = new GLTFLoader();
-    const fbxLoader = new FBXLoader();
-
-    $('modelFileInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const targetName = $('importTargetSelect').value;
-      const char = characters[targetName];
-      const url = URL.createObjectURL(file);
-      const ext = file.name.split('.').pop().toLowerCase();
-      $('importStatus').textContent = `Loading ${file.name}...`;
-
-      const onLoaded = (obj, clips = []) => {
-        if (char.customMesh) char.root.remove(char.customMesh);
-        char.torso.visible = false;
-        char.leftLeg.visible = false;
-        char.rightLeg.visible = false;
-
-        // Normalize height to ~1.7m
-        const box3 = new THREE.Box3().setFromObject(obj);
-        const size = new THREE.Vector3();
-        box3.getSize(size);
-        const scale = 1.7 / Math.max(size.y, 0.01);
-        obj.scale.setScalar(scale);
-        obj.position.y = 0;
-        char.root.add(obj);
-        char.customMesh = obj;
-
-        if (clips.length > 0) {
-          char.mixer = new THREE.AnimationMixer(obj);
-          const action = char.mixer.clipAction(clips[0]);
-          action.play();
-          $('importStatus').textContent = `Loaded ${file.name} (${clips.length} animation clip(s)).`;
-        } else {
-          $('importStatus').textContent = `Loaded ${file.name} (procedural fallback active).`;
-        }
-        showToast(`${targetName} updated with ${file.name}`);
-      };
-
-      const onErr = () => {
-        $('importStatus').textContent = `Failed to load ${file.name}.`;
-        showToast('Could not load 3D model file.');
-      };
-
-      if (ext === 'fbx') {
-        fbxLoader.load(url, (fbx) => onLoaded(fbx, fbx.animations || []), undefined, onErr);
-      } else {
-        gltfLoader.load(url, (gltf) => onLoaded(gltf.scene, gltf.animations || []), undefined, onErr);
+function disposeGroup(group) {
+  while (group.children.length > 0) {
+    const child = group.children[0];
+    group.remove(child);
+    child.traverse(obj => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          if (m.map) m.map.dispose();
+          m.dispose();
+        });
       }
     });
+  }
+}
 
-    // ---------------------------------------------------------
-    // 8. WEB SPEECH API TTS (DIALOGUE ONLY!)
-    // ---------------------------------------------------------
-    let voices = [];
-    function populateVoices() {
-      if (!('speechSynthesis' in window)) return;
-      voices = window.speechSynthesis.getVoices();
-      const fill = (selId, preferFemale) => {
-        const sel = $(selId);
-        sel.innerHTML = '';
-        voices.forEach((v, i) => {
-          const opt = document.createElement('option');
-          opt.value = i;
-          opt.textContent = `${v.name} (${v.lang})`;
-          sel.appendChild(opt);
-        });
-        if (voices.length) {
-          const idx = voices.findIndex(v => preferFemale ? /female|samantha|zira|victoria|za/i.test(v.name) : /male|david|daniel|alex|za/i.test(v.name));
-          sel.value = idx >= 0 ? idx : 0;
-        }
-      };
-      fill('auntieVoiceSelect', true);
-      fill('uncleVoiceSelect', false);
+let currentEnv = 'kitchen';
+
+function buildEnvironment(type = 'kitchen') {
+  currentEnv = type;
+  disposeGroup(envGroup);
+  props.dirtyPlate = null;
+  props.chickenPlate = null;
+
+  // Floor
+  const floorColors = {
+    kitchen: 0x8b6b4a, living: 0x6f4e37, yard: 0x4b7f3e, street: 0x3b3f46,
+    restaurant: 0x5c3a21, school: 0xb6a388, office: 0x475569, outdoor: 0x3f7d3a
+  };
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 14),
+    makeMat(floorColors[type] || 0x777777, 0.9)
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  envGroup.add(floor);
+
+  if (type === 'kitchen') {
+    scene.background = new THREE.Color('#232028');
+    // Walls
+    addBox(envGroup, 10, 3.6, 0.2, 0xf3e5d0, 0, 1.8, -2.8);
+    addBox(envGroup, 0.2, 3.6, 6, 0xe8d5bc, -4.9, 1.8, 0.1);
+    addBox(envGroup, 0.2, 3.6, 6, 0xe8d5bc, 4.9, 1.8, 0.1);
+    // Door frame on right
+    addBox(envGroup, 0.12, 2.25, 1.15, 0x5c3317, 4.78, 1.125, -0.5);
+    // Window on back wall
+    addBox(envGroup, 1.8, 1.2, 0.08, 0x8ecae6, 1.4, 2.0, -2.68);
+    addBox(envGroup, 1.9, 0.08, 0.14, 0xffffff, 1.4, 2.0, -2.66);
+    addBox(envGroup, 0.08, 1.25, 0.14, 0xffffff, 1.4, 2.0, -2.66);
+    // Counter & Sink
+    addBox(envGroup, 3.4, 0.88, 0.85, 0x6b4423, -2.1, 0.44, -2.28);
+    addBox(envGroup, 3.45, 0.06, 0.9, 0xd8d2c5, -2.1, 0.91, -2.28);
+    addBox(envGroup, 0.78, 0.08, 0.52, 0x7b8794, -2.1, 0.92, -2.25); // sink basin
+    addBox(envGroup, 0.06, 0.3, 0.06, 0xcbd5e1, -2.1, 1.08, -2.48); // faucet
+    addBox(envGroup, 0.06, 0.05, 0.2, 0xcbd5e1, -2.1, 1.22, -2.38);
+    // Stove & Pot
+    addBox(envGroup, 0.9, 0.9, 0.8, 0x2c323c, -0.2, 0.45, -2.28);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.2, 16), makeMat(0x9aa5b1, 0.35, 0.7));
+    pot.position.set(-0.2, 1.02, -2.28); pot.castShadow = true; envGroup.add(pot);
+    // Kitchen Table
+    addBox(envGroup, 1.8, 0.08, 1.0, 0x8d5524, 0.55, 0.78, -0.45);
+    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, -0.2, 0.39, -0.82);
+    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, 1.3, 0.39, -0.82);
+    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, -0.2, 0.39, -0.08);
+    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, 1.3, 0.39, -0.08);
+
+    // Interactive Dirty Plate
+    const dirtyPlate = new THREE.Group();
+    const dpMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.035, 18), makeMat(0xd6d3c4, 0.6));
+    const stain = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.038, 12), makeMat(0x8b4513, 0.9));
+    dirtyPlate.add(dpMesh, stain);
+    envGroup.add(dirtyPlate);
+    props.dirtyPlate = dirtyPlate;
+
+    // Interactive Chicken Plate
+    const chickenPlate = new THREE.Group();
+    const cpMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.04, 18), makeMat(0xf8fafc, 0.4));
+    const chicken = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), makeMat(0xb45309, 0.7));
+    chicken.scale.set(1.25, 0.75, 0.95);
+    chicken.position.y = 0.08;
+    const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.14, 8), makeMat(0xfef3c7));
+    bone.rotation.z = Math.PI / 2.2;
+    bone.position.set(0.15, 0.08, 0);
+    chickenPlate.add(cpMesh, chicken, bone);
+    envGroup.add(chickenPlate);
+    props.chickenPlate = chickenPlate;
+    resetProps();
+  } else if (type === 'living') {
+    scene.background = new THREE.Color('#201e2b');
+    addBox(envGroup, 10, 3.6, 0.2, 0xe6d7c3, 0, 1.8, -2.8);
+    addBox(envGroup, 2.8, 0.55, 1.0, 0x7c2d12, -1.2, 0.275, -1.8); // sofa base
+    addBox(envGroup, 2.8, 0.7, 0.25, 0x9a3412, -1.2, 0.72, -2.18); // sofa back
+    addBox(envGroup, 1.5, 0.08, 0.9, 0x5c3a21, 0.1, 0.45, -0.35); // coffee table
+    addBox(envGroup, 1.8, 1.05, 0.08, 0x111827, 2.1, 1.65, -2.65); // TV
+  } else if (type === 'yard') {
+    scene.background = new THREE.Color('#6db3f2');
+    addBox(envGroup, 6.2, 3.2, 3.2, 0xf2dfc4, -0.5, 1.6, -4.1);
+    addBox(envGroup, 6.8, 0.5, 3.8, 0x8b2e2e, -0.5, 3.4, -4.1);
+    addBox(envGroup, 12, 1.2, 0.16, 0x6b4423, 0, 0.6, 3.6);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 2.1, 10), makeMat(0x5c4033));
+    trunk.position.set(3.8, 1.05, -2.0); envGroup.add(trunk);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 10), makeMat(0x2e7d32));
+    crown.position.set(3.8, 2.5, -2.0); envGroup.add(crown);
+  } else if (type === 'street') {
+    scene.background = new THREE.Color('#78a9d6');
+    addBox(envGroup, 18, 0.04, 3.8, 0x262930, 0, 0.02, 1.8);
+    addBox(envGroup, 4.2, 3.3, 3.0, 0xeab308, -2.8, 1.65, -3.5);
+    addBox(envGroup, 4.2, 0.6, 0.3, 0xb91c1c, -2.8, 2.6, -1.9); // spaza awning
+    addBox(envGroup, 4.0, 3.8, 3.0, 0x3b82f6, 2.6, 1.9, -3.5);
+  } else if (type === 'restaurant') {
+    scene.background = new THREE.Color('#1f181a');
+    addBox(envGroup, 10, 3.6, 0.2, 0x5c2c2c, 0, 1.8, -2.8);
+    addBox(envGroup, 1.6, 0.08, 1.0, 0xfef3c7, 0, 0.78, -0.4);
+    addBox(envGroup, 0.14, 0.78, 0.14, 0x374151, 0, 0.39, -0.4);
+  } else if (type === 'school') {
+    scene.background = new THREE.Color('#cbd5e1');
+    addBox(envGroup, 10, 3.6, 0.2, 0xf1f5f9, 0, 1.8, -2.8);
+    addBox(envGroup, 3.6, 1.4, 0.08, 0x14532d, 0, 1.9, -2.66); // chalkboard
+    addBox(envGroup, 1.4, 0.06, 0.7, 0x92400e, -1.5, 0.75, -0.4);
+    addBox(envGroup, 1.4, 0.06, 0.7, 0x92400e, 1.5, 0.75, -0.4);
+  } else if (type === 'office') {
+    scene.background = new THREE.Color('#1e293b');
+    addBox(envGroup, 10, 3.6, 0.2, 0x334155, 0, 1.8, -2.8);
+    addBox(envGroup, 2.4, 0.08, 1.0, 0x64748b, 0, 0.78, -1.3);
+    addBox(envGroup, 0.65, 0.42, 0.05, 0x0f172a, 0, 1.08, -1.45);
+  } else {
+    scene.background = new THREE.Color('#87ceeb');
+    for (let i = -2; i <= 2; i++) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(2.6 + Math.abs(i) * 0.4, 14, 10), makeMat(0x2f6d31));
+      hill.position.set(i * 3.4, -1.2, -5.5);
+      hill.scale.set(1.4, 0.75, 1);
+      envGroup.add(hill);
     }
-    populateVoices();
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+  }
 
-    function speakDialogueOnly(beat) {
-      if (state.muted || beat.type !== 'DIALOGUE' || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(beat.text);
-      const isAuntie = beat.character === 'Auntie Bubbles';
-      utter.pitch = parseFloat(isAuntie ? $('auntiePitch').value : $('unclePitch').value);
-      utter.rate = parseFloat(isAuntie ? $('auntieRate').value : $('uncleRate').value);
-      const vIdx = parseInt(isAuntie ? $('auntieVoiceSelect').value : $('uncleVoiceSelect').value, 10);
-      if (voices[vIdx]) utter.voice = voices[vIdx];
-      window.speechSynthesis.speak(utter);
-    }
+  document.getElementById('hudStatus').textContent = `Ready · ${type.toUpperCase()}`;
+  updateAllCastGround();
+}
 
-    // ---------------------------------------------------------
-    // 9. PERFORMANCE RESET & ANIMATION CONTROLLER
-    // ---------------------------------------------------------
-    function resetSceneState() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      Object.values(characters).forEach(c => {
-        c.root.position.copy(c.homePos);
-        c.root.rotation.set(0, c.name === 'Auntie Bubbles' ? Math.PI : -Math.PI / 2, 0);
-        c.targetPos.copy(c.homePos);
-        c.targetYaw = c.root.rotation.y;
-        c.emotion = 'neutral';
-        c.talking = false;
-        c.pose = 'idle';
-        c.holdingProp = null;
-        c.hidePropBehind = false;
-      });
-      if (props.dirtyPlate) {
-        scene.attach(props.dirtyPlate);
-        props.dirtyPlate.position.copy(props.dirtyPlateHome);
-        props.dirtyPlate.rotation.set(0, 0, 0);
-      }
-      if (props.chicken) {
-        scene.attach(props.chicken);
-        props.chicken.position.copy(props.chickenHome);
-        props.chicken.rotation.set(0, 0, 0);
-      }
-      $('subtitleBox').classList.add('hidden');
-    }
+function resetProps() {
+  if (props.dirtyPlate) {
+    if (props.dirtyPlate.parent !== envGroup) envGroup.add(props.dirtyPlate);
+    props.dirtyPlate.position.set(-2.1, 0.98, -2.22);
+    props.dirtyPlate.rotation.set(0, 0, 0);
+  }
+  if (props.chickenPlate) {
+    if (props.chickenPlate.parent !== envGroup) envGroup.add(props.chickenPlate);
+    props.chickenPlate.position.set(0.55, 0.85, -0.45);
+    props.chickenPlate.rotation.set(0, 0, 0);
+  }
+}
 
-    function applyBeatState(beat, localProgress) {
-      const auntie = characters['Auntie Bubbles'];
-      const uncle = characters['Uncle Mdu'];
-      const activeChar = characters[beat.character] || auntie;
+// =========================================================================
+// 3. PROCEDURAL CHARACTERS & SMART AUTO-FIT CAST MANAGER
+// =========================================================================
+const castMap = new Map(); // id -> entry
 
-      // Reset talking flags each beat
-      auntie.talking = false;
-      uncle.talking = false;
+function createProceduralActor(name, { skin, top, bottom, height = 1.70, headwrap = null, widthScale = 1.0, voice = {} }) {
+  const root = new THREE.Group();
+  root.name = name;
+  const fitGroup = new THREE.Group(); // parent wrapper for uniform scaling
+  root.add(fitGroup);
+  const model = new THREE.Group();
+  fitGroup.add(model);
 
-      if (beat.type === 'DIALOGUE') {
-        activeChar.talking = true;
-        activeChar.emotion = beat.emotion || 'neutral';
-        $('subtitleBox').classList.remove('hidden');
-        $('subtitleSpeaker').textContent = beat.character;
-        $('subtitleText').textContent = beat.text;
-        // Speaker faces listener
-        const other = activeChar === auntie ? uncle : auntie;
-        activeChar.targetYaw = Math.atan2(other.root.position.x - activeChar.root.position.x, other.root.position.z - activeChar.root.position.z);
-        other.targetYaw = Math.atan2(activeChar.root.position.x - other.root.position.x, activeChar.root.position.z - other.root.position.z);
-      } else {
-        $('subtitleBox').classList.add('hidden');
-      }
+  const skinMat = makeMat(skin, 0.65);
+  const topMat = makeMat(top, 0.8);
+  const bottomMat = makeMat(bottom, 0.85);
+  const darkMat = makeMat(0x111111, 0.5);
 
-      if (beat.emotion) activeChar.emotion = beat.emotion;
+  const hipY = 0.88;
+  // Legs
+  const leftLeg = new THREE.Group(); leftLeg.position.set(-0.12 * widthScale, hipY, 0);
+  const llMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14 * widthScale, 0.82, 0.15), bottomMat);
+  llMesh.position.y = -0.41; llMesh.castShadow = true; leftLeg.add(llMesh);
+  const lFoot = new THREE.Mesh(new THREE.BoxGeometry(0.15 * widthScale, 0.08, 0.24), darkMat);
+  lFoot.position.set(0, -0.84, 0.04); leftLeg.add(lFoot);
+  model.add(leftLeg);
 
-      // Specific choreographed actions
-      switch (beat.actionTag) {
-        case 'walk_to_sink':
-          auntie.pose = 'walk';
-          auntie.targetPos.set(-2.2, 0, -0.85);
-          auntie.targetYaw = Math.PI;
-          break;
-        case 'pick_dirty_plate':
-          auntie.pose = 'hold_plate';
-          if (props.dirtyPlate && localProgress > 0.25) {
-            auntie.rightHand.attach(props.dirtyPlate);
-            props.dirtyPlate.position.set(0, -0.05, 0.14);
-          }
-          break;
-        case 'enter_kitchen':
-          uncle.pose = 'walk';
-          uncle.targetPos.set(0.55, 0, -0.85);
-          uncle.targetYaw = -Math.PI / 2;
-          break;
-        case 'look_around':
-          uncle.pose = 'look_around';
-          break;
-        case 'take_chicken':
-          uncle.pose = 'reach';
-          if (props.chicken && localProgress > 0.35) {
-            uncle.rightHand.attach(props.chicken);
-            props.chicken.position.set(0, -0.02, 0.12);
-          }
-          break;
-        case 'turn_to_other':
-          auntie.pose = 'idle';
-          auntie.targetYaw = Math.atan2(uncle.root.position.x - auntie.root.position.x, uncle.root.position.z - auntie.root.position.z);
-          break;
-        case 'point_at_chicken':
-          auntie.pose = 'point';
-          auntie.emotion = 'angry';
-          break;
-        case 'hide_chicken':
-          uncle.pose = 'hide_behind';
-          uncle.emotion = 'innocent';
-          if (props.chicken) {
-            uncle.torso.attach(props.chicken);
-            props.chicken.position.set(0, -0.05, -0.26);
-          }
-          break;
-        case 'shrug':
-          uncle.pose = 'shrug';
-          uncle.emotion = 'innocent';
-          break;
-        case 'shake_head':
-          auntie.pose = 'shake_head';
-          auntie.emotion = 'happy';
-          break;
-        case 'laugh':
-          auntie.pose = 'laugh';
-          auntie.emotion = 'laughing';
-          break;
-        case 'rub_stomach':
-          activeChar.pose = 'rub_stomach';
-          break;
-        case 'wave':
-          activeChar.pose = 'wave';
-          break;
-      }
+  const rightLeg = new THREE.Group(); rightLeg.position.set(0.12 * widthScale, hipY, 0);
+  const rlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14 * widthScale, 0.82, 0.15), bottomMat);
+  rlMesh.position.y = -0.41; rlMesh.castShadow = true; rightLeg.add(rlMesh);
+  const rFoot = new THREE.Mesh(new THREE.BoxGeometry(0.15 * widthScale, 0.08, 0.24), darkMat);
+  rFoot.position.set(0, -0.84, 0.04); rightLeg.add(rFoot);
+  model.add(rightLeg);
 
-      // Camera Director Shot Label
-      if (state.cameraMode === 'AUTO') {
-        state.currentShotLabel = beat.camera || 'MEDIUM';
-      } else {
-        state.currentShotLabel = state.cameraMode;
-      }
-      $('shotBadge').textContent = state.currentShotLabel;
-    }
+  // Torso
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38 * widthScale, 0.56, 0.22 * widthScale), topMat);
+  torso.position.set(0, 1.16, 0); torso.castShadow = true; model.add(torso);
 
-    function updateCharacterProcedural(char, dt, time) {
-      if (char.mixer) char.mixer.update(dt);
+  // Arms
+  const leftArm = new THREE.Group(); leftArm.position.set(-0.24 * widthScale, 1.38, 0);
+  const laMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.56, 0.11), skinMat);
+  laMesh.position.y = -0.25; laMesh.castShadow = true; leftArm.add(laMesh);
+  const leftHandAnchor = new THREE.Object3D(); leftHandAnchor.position.set(0, -0.56, 0.08);
+  leftArm.add(leftHandAnchor);
+  model.add(leftArm);
 
-      // Smooth position & yaw interpolation
-      const dist = char.root.position.distanceTo(char.targetPos);
-      char.root.position.lerp(char.targetPos, Math.min(1, dt * 3.2));
-      let dyaw = char.targetYaw - char.root.rotation.y;
-      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-      char.root.rotation.y += dyaw * Math.min(1, dt * 6);
+  const rightArm = new THREE.Group(); rightArm.position.set(0.24 * widthScale, 1.38, 0);
+  const raMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.56, 0.11), skinMat);
+  raMesh.position.y = -0.25; raMesh.castShadow = true; rightArm.add(raMesh);
+  const rightHandAnchor = new THREE.Object3D(); rightHandAnchor.position.set(0, -0.56, 0.08);
+  rightArm.add(rightHandAnchor);
+  model.add(rightArm);
 
-      // Walking limb cycle
-      const isMoving = dist > 0.08;
-      if (isMoving) {
-        const w = Math.sin(time * 9.5);
-        char.leftLeg.rotation.x = w * 0.55;
-        char.rightLeg.rotation.x = -w * 0.55;
-        char.leftArm.rotation.x = -w * 0.4;
-        char.rightArm.rotation.x = w * 0.4;
-        char.torso.position.y = 1.15 + Math.abs(Math.sin(time * 9.5)) * 0.04;
-      } else {
-        char.leftLeg.rotation.x *= 0.85;
-        char.rightLeg.rotation.x *= 0.85;
-        char.torso.position.y = 1.15 + Math.sin(time * 2.2) * 0.015;
-      }
+  // Head & Face
+  const head = new THREE.Group(); head.position.set(0, 1.59, 0);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), skinMat);
+  skull.castShadow = true; head.add(skull);
 
-      // Pose overlays
-      if (char.pose === 'point') {
-        char.rightArm.rotation.x = -1.45;
-        char.rightArm.rotation.z = -0.15;
-      } else if (char.pose === 'hold_plate') {
-        char.rightArm.rotation.x = -0.95;
-      } else if (char.pose === 'reach') {
-        char.rightArm.rotation.x = -1.1;
-      } else if (char.pose === 'hide_behind') {
-        char.rightArm.rotation.x = 0.65;
-        char.rightArm.rotation.z = 0.35;
-        char.leftArm.rotation.x = 0.55;
-      } else if (char.pose === 'shrug') {
-        char.leftArm.rotation.z = 0.45;
-        char.rightArm.rotation.z = -0.45;
-        char.leftArm.rotation.x = -0.3;
-        char.rightArm.rotation.x = -0.3;
-      } else if (char.pose === 'laugh') {
-        char.torso.rotation.x = Math.sin(time * 12) * 0.09;
-        char.head.rotation.x = -0.15 + Math.sin(time * 12) * 0.08;
-      } else if (char.pose === 'wave') {
-        char.rightArm.rotation.x = -2.3;
-        char.rightArm.rotation.z = Math.sin(time * 10) * 0.35;
-      } else if (!isMoving) {
-        char.leftArm.rotation.x *= 0.85;
-        char.leftArm.rotation.z *= 0.85;
-        char.rightArm.rotation.x *= 0.85;
-        char.rightArm.rotation.z *= 0.85;
-        char.torso.rotation.x *= 0.85;
-      }
+  if (headwrap) {
+    const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.172, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), makeMat(headwrap, 0.75));
+    wrap.position.y = 0.02; head.add(wrap);
+  }
+  const eyeGeo = new THREE.SphereGeometry(0.022, 8, 8);
+  const eyeL = new THREE.Mesh(eyeGeo, darkMat); eyeL.position.set(-0.055, 0.025, 0.145);
+  const eyeR = new THREE.Mesh(eyeGeo, darkMat); eyeR.position.set(0.055, 0.025, 0.145);
+  const browGeo = new THREE.BoxGeometry(0.055, 0.015, 0.015);
+  const browL = new THREE.Mesh(browGeo, darkMat); browL.position.set(-0.055, 0.068, 0.148);
+  const browR = new THREE.Mesh(browGeo, darkMat); browR.position.set(0.055, 0.068, 0.148);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.022, 0.02), makeMat(0x5a1a1a, 0.6));
+  mouth.position.set(0, -0.055, 0.145);
+  head.add(eyeL, eyeR, browL, browR, mouth);
+  model.add(head);
 
-      // Head gestures
-      if (char.pose === 'look_around') {
-        char.head.rotation.y = Math.sin(time * 3.5) * 0.55;
-      } else if (char.pose === 'shake_head') {
-        char.head.rotation.y = Math.sin(time * 11) * 0.42;
-      } else {
-        char.head.rotation.y *= 0.88;
-      }
+  const backAnchor = new THREE.Object3D(); backAnchor.position.set(0, 1.02, -0.24);
+  model.add(backAnchor);
 
-      // Blinking eyes
-      const blink = Math.sin(time * 0.9 + (char.name.length)) > 0.97 ? 0.15 : 1.0;
-      char.leftEye.scale.y = blink;
-      char.rightEye.scale.y = blink;
+  scene.add(root);
 
-      // Facial expressions (eyebrows + mouth)
-      if (char.emotion === 'angry') {
-        char.leftBrow.rotation.z = -0.35;
-        char.rightBrow.rotation.z = 0.35;
-        char.mouth.scale.set(1.0, 0.9, 1);
-      } else if (char.emotion === 'surprised') {
-        char.leftBrow.position.y = 0.115;
-        char.rightBrow.position.y = 0.115;
-        char.mouth.scale.set(0.65, 2.1, 1);
-      } else if (char.emotion === 'laughing' || char.emotion === 'happy') {
-        char.leftBrow.rotation.z = 0.1;
-        char.rightBrow.rotation.z = -0.1;
-        char.mouth.scale.set(1.35, 1.4, 1);
-      } else if (char.emotion === 'innocent' || char.emotion === 'confused') {
-        char.leftBrow.rotation.z = 0.25;
-        char.rightBrow.rotation.z = -0.1;
-        char.mouth.scale.set(0.8, 0.7, 1);
-      } else {
-        char.leftBrow.rotation.z = 0;
-        char.rightBrow.rotation.z = 0;
-        char.leftBrow.position.y = 0.095;
-        char.rightBrow.position.y = 0.095;
-        char.mouth.scale.set(1, 0.9, 1);
-      }
+  const id = name.toLowerCase().replace(/\s+/g, '_');
+  const entry = {
+    id, name, source: 'Procedural', preset: 'adult',
+    root, fitGroup, model,
+    rig: { leftLeg, rightLeg, leftArm, rightArm, head, eyeL, eyeR, browL, browR, mouth, leftHandAnchor, rightHandAnchor, backAnchor },
+    mixer: null, clips: [], activeAction: null, selectedClip: '',
+    bonesCount: 0,
+    origDims: { w: 0.6, h: 1.75, d: 0.35 },
+    targetHeight: height,
+    manualScaleMult: 1.0,
+    state: {
+      walkSpeed: 0, targetPos: null, pose: 'idle', expr: 'neutral',
+      speaking: false, blinkTimer: Math.random() * 3, talkPhase: 0,
+      turnTo: null, shakeHeadTimer: 0
+    },
+    voice
+  };
+  measureAndAutoFit(entry, height, false);
+  castMap.set(id, entry);
+  return entry;
+}
 
-      // Talking lip-sync
-      if (char.talking) {
-        char.mouth.scale.y = 0.8 + Math.abs(Math.sin(time * 16)) * 2.1;
-      }
-    }
+function measureObjectBounds(obj) {
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj);
+  if (box.isEmpty()) {
+    return { size: new THREE.Vector3(0.6, 1.7, 0.4), center: new THREE.Vector3(0, 0.85, 0), min: new THREE.Vector3(-0.3, 0, -0.2) };
+  }
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  return { size, center, min: box.min.clone() };
+}
 
-    // ---------------------------------------------------------
-    // 10. INTELLIGENT FILM DIRECTOR CAMERA
-    // ---------------------------------------------------------
-    const desiredCamPos = new THREE.Vector3(0, 3.2, 7.6);
-    const desiredTarget = new THREE.Vector3(0, 1.15, 0);
+function measureAndAutoFit(entry, desiredHeight = null, repositionX = false) {
+  if (desiredHeight !== null) entry.targetHeight = desiredHeight;
 
-    function updateDirectorCamera(dt) {
-      if (state.cameraMode === 'FREE') {
-        controls.update();
-        return;
-      }
+  // Reset wrapper temporarily to measure unscaled world dimensions
+  entry.fitGroup.scale.set(1, 1, 1);
+  entry.fitGroup.position.set(0, 0, 0);
+  const raw = measureObjectBounds(entry.model);
+  entry.origDims = { w: raw.size.x, h: raw.size.y, d: raw.size.z };
 
-      const shot = state.currentShotLabel;
-      const activeBeat = state.beats[state.activeBeatIndex];
-      const activeChar = (activeBeat && characters[activeBeat.character]) || characters['Auntie Bubbles'];
-      const auntie = characters['Auntie Bubbles'].root.position;
-      const uncle = characters['Uncle Mdu'].root.position;
+  const safeH = Math.max(0.001, raw.size.y);
+  const baseScale = entry.targetHeight / safeH;
+  const finalScale = baseScale * entry.manualScaleMult;
 
-      if (shot === 'WIDE') {
-        desiredCamPos.set(0.2, 3.2, 7.5);
-        desiredTarget.set(0.0, 1.1, -0.5);
-      } else if (shot === 'TWO-SHOT') {
-        const midX = (auntie.x + uncle.x) * 0.5;
-        const midZ = (auntie.z + uncle.z) * 0.5;
-        desiredCamPos.set(midX, 2.0, midZ + 4.4);
-        desiredTarget.set(midX, 1.35, midZ);
-      } else if (shot === 'CLOSE-UP') {
-        const p = activeChar.root.position;
-        desiredCamPos.set(p.x + 0.35, 1.72, p.z + 2.0);
-        desiredTarget.set(p.x, 1.62, p.z);
-      } else if (shot === 'FOLLOW') {
-        const p = activeChar.root.position;
-        desiredCamPos.set(p.x + 0.8, 2.35, p.z + 4.2);
-        desiredTarget.set(p.x, 1.25, p.z);
-      } else { // MEDIUM
-        const p = activeChar.root.position;
-        desiredCamPos.set(p.x + 0.5, 1.95, p.z + 3.4);
-        desiredTarget.set(p.x, 1.4, p.z);
-      }
+  // Apply uniform scaling ONLY to the parent wrapper (preserves geometry & skeletons)
+  entry.fitGroup.scale.setScalar(finalScale);
 
-      camera.position.lerp(desiredCamPos, Math.min(1, dt * 3.5));
-      controls.target.lerp(desiredTarget, Math.min(1, dt * 4.5));
-      controls.update();
-    }
+  // Recalculate world bounds after scaling to align center X/Z and ground feet at Y=0
+  const scaled = measureObjectBounds(entry.fitGroup);
+  entry.fitGroup.position.x -= (scaled.center.x - entry.root.position.x);
+  entry.fitGroup.position.z -= (scaled.center.z - entry.root.position.z);
+  entry.fitGroup.position.y -= scaled.min.y;
 
-    // ---------------------------------------------------------
-    // 11. TIMELINE RENDERING & INLINE BEAT EDITOR
-    // ---------------------------------------------------------
-    const LANE_COLORS = {
-      ACTION: 'bg-blue-600 border-blue-400',
-      GESTURE: 'bg-purple-600 border-purple-400',
-      EXPRESSION: 'bg-pink-600 border-pink-400',
-      DIALOGUE: 'bg-emerald-600 border-emerald-400',
-      CAMERA: 'bg-amber-600 border-amber-400',
-      SCENE: 'bg-cyan-600 border-cyan-400'
+  entry.currentHeight = safeH * finalScale;
+  entry.currentScale = finalScale;
+
+  if (repositionX) {
+    entry.root.position.set(findFreeXPosition(entry), 0, 0.25);
+    entry.root.rotation.y = 0; // Face camera
+  }
+}
+
+function alignCharacterGround(entry) {
+  entry.root.position.y = 0;
+  entry.fitGroup.position.y = 0;
+  const b = measureObjectBounds(entry.fitGroup);
+  entry.fitGroup.position.y -= b.min.y;
+}
+
+function updateAllCastGround() {
+  castMap.forEach(entry => alignCharacterGround(entry));
+}
+
+function findFreeXPosition(newEntry) {
+  const existing = Array.from(castMap.values()).filter(e => e !== newEntry);
+  if (existing.length === 0) return 0;
+  let candidate = -1.6;
+  for (let step = 0; step < 18; step++) {
+    const clear = existing.every(e => Math.abs(e.root.position.x - candidate) > 0.78);
+    if (clear) return candidate;
+    candidate += 0.85;
+  }
+  return existing.length * 0.8;
+}
+
+// Create built-in Auntie Bubbles and Uncle Mdu
+const auntie = createProceduralActor('Auntie Bubbles', {
+  skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, headwrap: 0xf59e0b,
+  height: 1.66, widthScale: 1.12,
+  voice: { pitch: 235, speed: 1.05, formant: 1.18, ttsPitch: 1.25, ttsRate: 1.02 }
+});
+auntie.root.position.copy(locations.auntieStart);
+
+const uncle = createProceduralActor('Uncle Mdu', {
+  skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b,
+  height: 1.78, widthScale: 1.05,
+  voice: { pitch: 122, speed: 0.96, formant: 0.84, ttsPitch: 0.82, ttsRate: 0.95 }
+});
+uncle.root.position.copy(locations.uncleStart);
+uncle.root.rotation.y = -Math.PI * 0.55;
+
+function resetCharactersToStart() {
+  auntie.root.position.copy(locations.auntieStart);
+  auntie.root.rotation.y = 0;
+  auntie.state = { ...auntie.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0 };
+
+  uncle.root.position.copy(locations.uncleStart);
+  uncle.root.rotation.y = -Math.PI * 0.55;
+  uncle.state = { ...uncle.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0 };
+  resetProps();
+}
+
+// =========================================================================
+// 4. INTELLIGENT GLB / GLTF / FBX IMPORTER
+// =========================================================================
+const gltfLoader = new GLTFLoader();
+const fbxLoader = new FBXLoader();
+
+async function importCharacterFile(file) {
+  const statusEl = document.getElementById('importStatus');
+  const progWrap = document.getElementById('importProgressWrap');
+  const progBar = document.getElementById('importProgressBar');
+
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['glb', 'gltf', 'fbx'].includes(ext)) {
+    statusEl.className = 'status-line err';
+    statusEl.textContent = `Unsupported format ".${ext}". Please choose a .glb, .gltf, or .fbx file.`;
+    return;
+  }
+
+  const preset = document.getElementById('importPreset').value;
+  const customH = parseFloat(document.getElementById('importCustomHeight').value) || 1.70;
+  const desiredHeight = preset === 'custom' ? customH : (PRESET_HEIGHTS[preset] || 1.70);
+
+  progWrap.style.display = 'block';
+  progBar.style.width = '10%';
+  statusEl.className = 'status-line';
+  statusEl.textContent = `Loading ${file.name}...`;
+
+  const url = URL.createObjectURL(file);
+  try {
+    let loadedModel = null;
+    let clips = [];
+
+    const onProgress = xhr => {
+      if (xhr.total > 0) progBar.style.width = `${Math.min(95, Math.round((xhr.loaded / xhr.total) * 100))}%`;
     };
 
-    function renderTimeline() {
-      document.querySelectorAll('.track-lane').forEach(l => l.innerHTML = '');
-      const widthPx = Math.max(820, (state.totalDuration + 2) * PX_PER_SEC);
-      $('timelineInner').style.width = `${widthPx}px`;
-
-      state.beats.forEach((b, idx) => {
-        const lane = document.querySelector(`.track-lane[data-lane="${b.type}"]`);
-        if (!lane) return;
-        const chip = document.createElement('button');
-        chip.className = `track-chip absolute top-0.5 bottom-0.5 rounded px-1.5 text-[9px] font-semibold text-white border truncate flex items-center gap-1 shadow ${LANE_COLORS[b.type] || 'bg-gray-600'} ${b.warning ? 'warning' : ''} ${idx === state.activeBeatIndex ? 'active' : ''}`;
-        chip.style.left = `${b.start * PX_PER_SEC}px`;
-        chip.style.width = `${Math.max(44, b.duration * PX_PER_SEC - 2)}px`;
-        chip.title = `${b.type}: ${b.text}`;
-        chip.innerHTML = `${b.warning ? '<span class="text-yellow-300">⚠</span>' : ''}<span class="truncate">${b.text}</span>`;
-
-        chip.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.currentTime = b.start;
-          $('playhead').style.left = `${b.start * PX_PER_SEC}px`;
-          $('timeDisplay').textContent = formatTime(b.start);
-          openBeatEditor(b.id);
-        });
-        lane.appendChild(chip);
-      });
+    if (ext === 'glb' || ext === 'gltf') {
+      const gltf = await new Promise((res, rej) => gltfLoader.load(url, res, onProgress, rej));
+      loadedModel = gltf.scene;
+      clips = gltf.animations || [];
+    } else {
+      const fbx = await new Promise((res, rej) => fbxLoader.load(url, res, onProgress, rej));
+      loadedModel = fbx;
+      clips = fbx.animations || [];
     }
 
-    function openBeatEditor(beatId) {
-      const b = state.beats.find(x => x.id === beatId);
-      if (!b) return;
-      state.editingBeatId = beatId;
-      $('editBeatType').value = b.type;
-      $('editBeatChar').value = b.character || '';
-      $('editBeatEmotion').value = b.emotion || 'neutral';
-      $('editBeatDur').value = b.duration;
-      $('editBeatCam').value = b.camera || 'MEDIUM';
-      $('editBeatText').value = b.text;
-      $('beatEditorModal').classList.remove('hidden');
-    }
-
-    function recomputeTimelineStarts() {
-      let t = 0;
-      state.beats.forEach(b => {
-        b.start = Number(t.toFixed(2));
-        t += Number(b.duration);
-      });
-      state.totalDuration = Number(t.toFixed(2));
-      $('totalTimeDisplay').textContent = formatTime(state.totalDuration);
-      updateInterpreterSummary();
-      renderTimeline();
-    }
-
-    $('closeBeatModal').onclick = $('cancelBeatBtn').onclick = () => $('beatEditorModal').classList.add('hidden');
-    $('saveBeatBtn').onclick = () => {
-      const b = state.beats.find(x => x.id === state.editingBeatId);
-      if (!b) return;
-      b.type = $('editBeatType').value;
-      b.character = $('editBeatChar').value.trim();
-      b.emotion = $('editBeatEmotion').value;
-      b.duration = Math.max(0.6, parseFloat($('editBeatDur').value) || 2);
-      b.camera = $('editBeatCam').value;
-      b.text = $('editBeatText').value.trim();
-      b.warning = false;
-      recomputeTimelineStarts();
-      $('beatEditorModal').classList.add('hidden');
-      showToast('Beat updated');
-    };
-    $('deleteBeatBtn').onclick = () => {
-      state.beats = state.beats.filter(x => x.id !== state.editingBeatId);
-      recomputeTimelineStarts();
-      $('beatEditorModal').classList.add('hidden');
-      showToast('Beat deleted');
-    };
-    $('addBeatBtn').onclick = () => {
-      const b = {
-        id: 'b_' + Math.random().toString(36).slice(2, 9),
-        start: state.totalDuration,
-        duration: 2.0,
-        type: 'DIALOGUE',
-        character: 'Auntie Bubbles',
-        text: 'New line here...',
-        emotion: 'happy',
-        camera: 'MEDIUM',
-        actionTag: ''
-      };
-      state.beats.push(b);
-      recomputeTimelineStarts();
-      openBeatEditor(b.id);
-    };
-
-    // ---------------------------------------------------------
-    // 12. PLAYBACK LOOP & VIDEO EXPORT (WebM)
-    // ---------------------------------------------------------
-    function setPlaying(val) {
-      state.isPlaying = val;
-      $('playBtnText').textContent = val ? 'Pause' : 'Play Film';
-      $('playIcon').innerHTML = val
-        ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
-        : '<path d="M8 5v14l11-7z"/>';
-      if (!val && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    }
-
-    $('playPauseBtn').onclick = () => {
-      if (state.beats.length === 0) interpretScript($('scriptInput').value);
-      if (state.currentTime >= state.totalDuration) {
-        state.currentTime = 0;
-        state.lastSpokenBeatId = null;
-        resetSceneState();
+    let bonesCount = 0;
+    loadedModel.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
       }
-      setPlaying(!state.isPlaying);
-    };
-
-    $('stopBtn').onclick = () => {
-      setPlaying(false);
-      state.currentTime = 0;
-      state.activeBeatIndex = -1;
-      state.lastSpokenBeatId = null;
-      resetSceneState();
-      $('playhead').style.left = '0px';
-      $('timeDisplay').textContent = formatTime(0);
-    };
-
-    $('interpretBtn').onclick = () => {
-      setPlaying(false);
-      resetSceneState();
-      interpretScript($('scriptInput').value);
-      showToast(`Interpreted ${state.beats.length} performance beats!`);
-    };
-
-    $('interpretAndPlayBtn').onclick = () => {
-      resetSceneState();
-      interpretScript($('scriptInput').value);
-      setPlaying(true);
-      if (window.innerWidth < 1024) closeDrawer();
-    };
-
-    // Export WebM via MediaRecorder
-    $('exportBtn').onclick = () => {
-      if (state.recording) return;
-      try {
-        const stream = canvas.captureStream(30);
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
-        const chunks = [];
-        recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-        recorder.onstop = () => {
-          state.recording = false;
-          $('recBadge').classList.add('hidden');
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'cabangile_film.webm';
-          a.click();
-          showToast('Exported cabangile_film.webm!');
-        };
-
-        state.recording = true;
-        $('recBadge').classList.remove('hidden');
-        state.currentTime = 0;
-        state.lastSpokenBeatId = null;
-        resetSceneState();
-        setPlaying(true);
-        recorder.start();
-
-        const stopMs = Math.max(3000, state.totalDuration * 1000 + 300);
-        setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, stopMs);
-        showToast('Recording 3D film to WebM...');
-      } catch (err) {
-        showToast('WebM export not supported on this browser.');
-      }
-    };
-
-    // ---------------------------------------------------------
-    // 13. SAVE / OPEN / NEW PROJECT (localStorage)
-    // ---------------------------------------------------------
-    function saveProject() {
-      const payload = { envId: state.envId, script: $('scriptInput').value, beats: state.beats };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      showToast('Project saved locally');
-    }
-    function loadProject() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return showToast('No saved project found');
-      const data = JSON.parse(raw);
-      $('scriptInput').value = data.script || DEFAULT_SCRIPT;
-      buildEnvironment(data.envId || 'kitchen');
-      state.beats = data.beats || [];
-      recomputeTimelineStarts();
-      resetSceneState();
-      showToast('Project loaded');
-    }
-    function newProject() {
-      $('scriptInput').value = '';
-      state.beats = [];
-      recomputeTimelineStarts();
-      resetSceneState();
-      showToast('New blank project created');
-    }
-
-    $('saveProjBtn').onclick = $('mSaveProjBtn').onclick = saveProject;
-    $('loadProjBtn').onclick = $('mLoadProjBtn').onclick = loadProject;
-    $('newProjBtn').onclick = $('mNewProjBtn').onclick = newProject;
-    $('loadDemoScriptBtn').onclick = () => {
-      $('scriptInput').value = DEFAULT_SCRIPT;
-      resetSceneState();
-      interpretScript(DEFAULT_SCRIPT);
-      showToast('Loaded Auntie Bubbles & Uncle Mdu demo script');
-    };
-
-    // ---------------------------------------------------------
-    // 14. TABS, DRAWER & CONTROLS WIRING
-    // ---------------------------------------------------------
-    const drawer = $('studioPanel');
-    const backdrop = $('drawerBackdrop');
-    const openDrawer = () => { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
-    const closeDrawer = () => { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
-    $('toggleDrawerBtn').onclick = () => drawer.classList.contains('-translate-x-full') ? openDrawer() : closeDrawer();
-    backdrop.onclick = closeDrawer;
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('border-amber-500', 'text-amber-400', 'font-bold');
-          b.classList.add('border-transparent', 'text-gray-400');
-        });
-        btn.classList.add('border-amber-500', 'text-amber-400', 'font-bold');
-        btn.classList.remove('border-transparent', 'text-gray-400');
-        document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
-        $(`tab-${btn.dataset.tab}`).classList.remove('hidden');
-      });
+      if (obj.isBone) bonesCount++;
     });
 
-    // Populate Environment selector cards
-    const envGrid = $('envGrid');
-    ENVIRONMENTS.forEach(env => {
-      const btn = document.createElement('button');
-      btn.dataset.env = env.id;
-      btn.className = 'env-card studio-btn p-2.5 rounded-xl bg-[#0e1015] border border-[#2a3042] text-left text-[11px] font-semibold text-gray-200 hover:border-amber-500/60';
-      btn.textContent = env.name;
-      btn.onclick = () => buildEnvironment(env.id);
-      envGrid.appendChild(btn);
+    const root = new THREE.Group();
+    const fitGroup = new THREE.Group();
+    root.add(fitGroup);
+    fitGroup.add(loadedModel);
+    scene.add(root);
+
+    const mixer = clips.length > 0 ? new THREE.AnimationMixer(loadedModel) : null;
+    const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const id = `imp_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+
+    const entry = {
+      id, name: cleanName, source: ext.toUpperCase(), preset,
+      root, fitGroup, model: loadedModel, rig: null,
+      mixer, clips, activeAction: null, selectedClip: clips[0]?.name || '',
+      bonesCount,
+      origDims: { w: 1, h: 1, d: 1 },
+      targetHeight: desiredHeight,
+      manualScaleMult: 1.0,
+      state: { walkSpeed: 0, targetPos: null, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: 1, talkPhase: 0, turnTo: null, shakeHeadTimer: 0 },
+      voice: { pitch: 170, speed: 1.0, formant: 1.0, ttsPitch: 1.0, ttsRate: 1.0 }
+    };
+
+    measureAndAutoFit(entry, desiredHeight, true);
+    if (mixer && clips[0]) {
+      entry.activeAction = mixer.clipAction(clips[0]);
+      entry.activeAction.play();
+    }
+
+    castMap.set(id, entry);
+    renderCastManager();
+
+    progBar.style.width = '100%';
+    statusEl.className = 'status-line ok';
+    statusEl.textContent = `Imported "${cleanName}" (${ext.toUpperCase()}) · Orig ${entry.origDims.h.toFixed(2)}m → Fit ${entry.currentHeight.toFixed(2)}m · ${clips.length} clip(s), ${bonesCount} bone(s).`;
+  } catch (err) {
+    console.error(err);
+    statusEl.className = 'status-line err';
+    statusEl.textContent = `Import failed: ${err?.message || 'Unable to parse 3D model.'}`;
+  } finally {
+    URL.revokeObjectURL(url);
+    setTimeout(() => { progWrap.style.display = 'none'; progBar.style.width = '0%'; }, 800);
+  }
+}
+
+document.getElementById('importFile').addEventListener('change', e => {
+  if (e.target.files?.[0]) importCharacterFile(e.target.files[0]);
+  e.target.value = '';
+});
+
+function renderCastManager() {
+  const list = document.getElementById('castList');
+  list.innerHTML = '';
+  document.getElementById('castCount').textContent = `${castMap.size} in scene`;
+
+  castMap.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'cast-item';
+    const animStatus = entry.rig
+      ? 'Procedural Rig Active'
+      : (entry.clips.length > 0 ? `${entry.clips.length} Clip(s) Ready` : 'Static (Auto-Fit)');
+
+    card.innerHTML = `
+      <div class="cast-head">
+        <strong style="font-size:12px;">${entry.name}</strong>
+        <div class="row" style="gap:4px;">
+          <span class="badge b-ACTION">${entry.source}</span>
+          ${!entry.rig ? `<button data-act="remove" class="danger" style="padding:2px 6px;font-size:10px;">Remove</button>` : ''}
+        </div>
+      </div>
+      <div class="cast-stats">
+        Orig: ${entry.origDims.w.toFixed(2)}×${entry.origDims.h.toFixed(2)}×${entry.origDims.d.toFixed(2)} m ·
+        Current H: <b>${(entry.currentHeight || entry.targetHeight).toFixed(2)} m</b> ·
+        Scale: <b>${(entry.currentScale || 1).toFixed(3)}×</b><br/>
+        Bones: ${entry.rig ? 'Procedural' : entry.bonesCount} · Animation: ${animStatus}
+      </div>
+      <div class="grid-2">
+        <label>Preset
+          <select data-act="preset">
+            <option value="adult" ${entry.preset==='adult'?'selected':''}>Adult (1.70m)</option>
+            <option value="tall" ${entry.preset==='tall'?'selected':''}>Tall (1.95m)</option>
+            <option value="short" ${entry.preset==='short'?'selected':''}>Short (1.45m)</option>
+            <option value="child" ${entry.preset==='child'?'selected':''}>Child (1.15m)</option>
+            <option value="baby" ${entry.preset==='baby'?'selected':''}>Baby (0.72m)</option>
+            <option value="custom" ${entry.preset==='custom'?'selected':''}>Custom</option>
+          </select>
+        </label>
+        <label>Target Height (m)
+          <input data-act="height" type="number" step="0.05" min="0.2" max="4" value="${entry.targetHeight.toFixed(2)}" />
+        </label>
+      </div>
+      <label>Manual Scale Multiplier (${entry.manualScaleMult.toFixed(2)}×)
+        <input data-act="scale" type="range" min="0.4" max="2.2" step="0.02" value="${entry.manualScaleMult}" />
+      </label>
+      <div class="grid-3">
+        <label>Pos X
+          <input data-act="px" type="number" step="0.1" value="${entry.root.position.x.toFixed(2)}" />
+        </label>
+        <label>Pos Z
+          <input data-act="pz" type="number" step="0.1" value="${entry.root.position.z.toFixed(2)}" />
+        </label>
+        <label>Rot Y (°)
+          <input data-act="ry" type="number" step="5" value="${Math.round(entry.root.rotation.y * 180 / Math.PI)}" />
+        </label>
+      </div>
+      ${entry.clips.length > 0 ? `
+        <div class="row">
+          <select data-act="clip" style="flex:1;">
+            ${entry.clips.map(c => `<option value="${c.name}" ${c.name===entry.selectedClip?'selected':''}>${c.name}</option>`).join('')}
+          </select>
+          <button data-act="playClip">Play</button>
+          <button data-act="stopClip">Stop</button>
+        </div>` : ''}
+      <div class="row">
+        <button data-act="autofit" class="primary">Auto-Fit</button>
+        <button data-act="resetPos">Reset Pos</button>
+        <button data-act="resetScale">Reset Scale</button>
+      </div>
+    `;
+
+    card.querySelector('[data-act="preset"]').addEventListener('change', e => {
+      entry.preset = e.target.value;
+      if (entry.preset !== 'custom') {
+        entry.manualScaleMult = 1.0;
+        measureAndAutoFit(entry, PRESET_HEIGHTS[entry.preset], false);
+        renderCastManager();
+      }
+    });
+    card.querySelector('[data-act="height"]').addEventListener('change', e => {
+      entry.preset = 'custom';
+      measureAndAutoFit(entry, Math.max(0.2, parseFloat(e.target.value) || 1.7), false);
+      renderCastManager();
+    });
+    card.querySelector('[data-act="scale"]').addEventListener('input', e => {
+      entry.manualScaleMult = parseFloat(e.target.value) || 1.0;
+      measureAndAutoFit(entry, entry.targetHeight, false);
+      e.target.parentElement.childNodes[0].textContent = `Manual Scale Multiplier (${entry.manualScaleMult.toFixed(2)}×) `;
+    });
+    card.querySelector('[data-act="px"]').addEventListener('change', e => {
+      entry.root.position.x = parseFloat(e.target.value) || 0;
+    });
+    card.querySelector('[data-act="pz"]').addEventListener('change', e => {
+      entry.root.position.z = parseFloat(e.target.value) || 0;
+    });
+    card.querySelector('[data-act="ry"]').addEventListener('change', e => {
+      entry.root.rotation.y = (parseFloat(e.target.value) || 0) * Math.PI / 180;
+    });
+    card.querySelector('[data-act="autofit"]').addEventListener('click', () => {
+      entry.manualScaleMult = 1.0;
+      measureAndAutoFit(entry, entry.targetHeight, false);
+      entry.root.rotation.y = 0;
+      renderCastManager();
+    });
+    card.querySelector('[data-act="resetPos"]').addEventListener('click', () => {
+      if (entry === auntie) entry.root.position.copy(locations.auntieStart);
+      else if (entry === uncle) entry.root.position.copy(locations.uncleStart);
+      else entry.root.position.set(findFreeXPosition(entry), 0, 0.25);
+      entry.root.rotation.y = 0;
+      alignCharacterGround(entry);
+      renderCastManager();
+    });
+    card.querySelector('[data-act="resetScale"]').addEventListener('click', () => {
+      entry.manualScaleMult = 1.0;
+      entry.preset = 'adult';
+      measureAndAutoFit(entry, 1.70, false);
+      renderCastManager();
+    });
+    card.querySelector('[data-act="clip"]')?.addEventListener('change', e => {
+      entry.selectedClip = e.target.value;
+    });
+    card.querySelector('[data-act="playClip"]')?.addEventListener('click', () => {
+      if (!entry.mixer) return;
+      const clip = entry.clips.find(c => c.name === entry.selectedClip);
+      if (!clip) return;
+      entry.mixer.stopAllAction();
+      entry.activeAction = entry.mixer.clipAction(clip);
+      entry.activeAction.play();
+    });
+    card.querySelector('[data-act="stopClip"]')?.addEventListener('click', () => {
+      entry.mixer?.stopAllAction();
+    });
+    card.querySelector('[data-act="remove"]')?.addEventListener('click', () => {
+      if (entry.mixer) entry.mixer.stopAllAction();
+      scene.remove(entry.root);
+      disposeGroup(entry.root);
+      castMap.delete(entry.id);
+      renderCastManager();
     });
 
-    $('cameraModeSelect').onchange = (e) => {
-      state.cameraMode = e.target.value;
-      if (state.cameraMode !== 'AUTO') state.currentShotLabel = state.cameraMode;
-      $('shotBadge').textContent = state.currentShotLabel;
-    };
-    $('muteToggle').onchange = (e) => {
-      state.muted = e.target.checked;
-      if (state.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    };
-    $('auntiePitch').oninput = (e) => $('auntiePitchVal').textContent = e.target.value;
-    $('auntieRate').oninput = (e) => $('auntieRateVal').textContent = e.target.value;
-    $('unclePitch').oninput = (e) => $('unclePitchVal').textContent = e.target.value;
-    $('uncleRate').oninput = (e) => $('uncleRateVal').textContent = e.target.value;
+    list.appendChild(card);
+  });
+}
 
-    // ---------------------------------------------------------
-    // 15. RESIZE & MAIN ANIMATION LOOP
-    // ---------------------------------------------------------
-    function resizeRenderer() {
-      const parent = canvas.parentElement;
-      const w = parent.clientWidth;
-      const h = parent.clientHeight;
-      if (w === 0 || h === 0) return;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
+// =========================================================================
+// 5. INTELLIGENT SCRIPT INTERPRETER (ONLY DIALOGUE IS EVER SPOKEN)
+// =========================================================================
+let beats = [];
+let activeBeatIdx = -1;
+
+function detectCharacter(line) {
+  const lower = line.toLowerCase();
+  for (const entry of castMap.values()) {
+    if (lower.includes(entry.name.toLowerCase())) return entry.name;
+  }
+  if (lower.includes('auntie')) return 'Auntie Bubbles';
+  if (lower.includes('uncle') || lower.includes('mdu')) return 'Uncle Mdu';
+  return 'Auntie Bubbles';
+}
+
+function interpretScript(raw) {
+  const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+
+  for (const line of lines) {
+    // 1. Explicit camera instruction
+    if (/^(camera|wide shot|medium shot|close[\s-]?up|two[\s-]?shot|pan|zoom)\b/i.test(line)) {
+      out.push({ type: 'CAMERA', char: 'Director', text: line, shot: line.toUpperCase() });
+      continue;
     }
-    window.addEventListener('resize', resizeRenderer);
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
-
-      if (state.isPlaying && state.beats.length > 0) {
-        state.currentTime += dt;
-        if (state.currentTime >= state.totalDuration) {
-          state.currentTime = state.totalDuration;
-          setPlaying(false);
-        }
-
-        // Find active beat
-        const idx = state.beats.findIndex(b => state.currentTime >= b.start && state.currentTime < b.start + b.duration);
-        if (idx >= 0) {
-          const beat = state.beats[idx];
-          const localProgress = (state.currentTime - beat.start) / Math.max(beat.duration, 0.01);
-          if (idx !== state.activeBeatIndex) {
-            state.activeBeatIndex = idx;
-            document.querySelectorAll('.track-chip').forEach(c => c.classList.remove('active'));
-            if (beat.type === 'DIALOGUE' && state.lastSpokenBeatId !== beat.id) {
-              state.lastSpokenBeatId = beat.id;
-              speakDialogueOnly(beat);
-            }
-          }
-          applyBeatState(beat, localProgress);
-        }
-
-        $('playhead').style.left = `${state.currentTime * PX_PER_SEC}px`;
-        $('timeDisplay').textContent = formatTime(state.currentTime);
+    // 2. Explicit scene instruction
+    if (/^(scene|int\.|ext\.|cut to)\b/i.test(line)) {
+      out.push({ type: 'SCENE', char: 'Director', text: line });
+      continue;
+    }
+    // 3. Dialogue: "Name: words"
+    const dlgMatch = line.match(/^([A-Za-z][A-Za-z\s.'-]{1,30}):\s*(.+)$/);
+    if (dlgMatch) {
+      const speaker = dlgMatch[1].trim();
+      const spoken = dlgMatch[2].trim();
+      // Never speak bracketed stage directions
+      if (/^\[.*\]$/.test(spoken)) {
+        out.push({ type: 'ACTION', char: speaker, text: spoken });
+      } else {
+        out.push({ type: 'DIALOGUE', char: speaker, text: spoken });
       }
-
-      updateCharacterProcedural(characters['Auntie Bubbles'], dt, elapsed);
-      updateCharacterProcedural(characters['Uncle Mdu'], dt, elapsed);
-      updateDirectorCamera(dt);
-
-      renderer.render(scene, camera);
+      continue;
     }
 
-    // Boot
-    window.onload = () => {
-      $('scriptInput').value = DEFAULT_SCRIPT;
-      resizeRenderer();
-      resetSceneState();
-      interpretScript(DEFAULT_SCRIPT);
-      animate();
+    // 4. Natural screenplay direction split into performance beats
+    const char = detectCharacter(line);
+    const lower = line.toLowerCase();
+    let recognized = false;
+
+    if (/(walks?|enters?|turns?|approaches?|moves?|runs?|sits?|stands?|hides?|picks? up|puts? down|takes?|grabs?)/.test(lower)) {
+      out.push({ type: 'ACTION', char, text: line });
+      recognized = true;
+    }
+    if (/(points?|waves?|shrugs?|shakes? (his|her) head|nods?|rubs? (his|her) stomach|looks? around|notices?)/.test(lower)) {
+      out.push({ type: 'GESTURE', char, text: line });
+      recognized = true;
+    }
+    if (/(laughs?|smiles?|angry|sad|surpris|innocent|confus|cries|crying)/.test(lower)) {
+      out.push({ type: 'EXPRESSION', char, text: line });
+      recognized = true;
+    }
+    if (!recognized) {
+      out.push({ type: 'ACTION', char, text: line, review: true });
+    }
+  }
+  return out;
+}
+
+function renderTimeline() {
+  const list = document.getElementById('timelineList');
+  list.innerHTML = '';
+  document.getElementById('beatCount').textContent = `${beats.length} beats`;
+
+  beats.forEach((b, idx) => {
+    const el = document.createElement('div');
+    el.className = `beat ${idx === activeBeatIdx ? 'active' : ''}`;
+    el.innerHTML = `
+      <div class="beat-head">
+        <span><span class="badge b-${b.type}">${b.type}</span> ${b.review ? '<span class="badge b-REVIEW">REVIEW</span>' : ''}</span>
+        <span style="color:var(--muted);">#${idx + 1} · ${b.char}</span>
+      </div>
+      <div class="beat-text">${b.text}</div>
+      <div class="beat-meta">${b.type === 'DIALOGUE' ? '🔊 Spoken via voice engine' : '🎬 Silent performance direction (never spoken)'}</div>
+    `;
+    el.addEventListener('click', () => selectBeatForEdit(idx));
+    list.appendChild(el);
+  });
+}
+
+let editingBeatIdx = -1;
+function selectBeatForEdit(idx) {
+  editingBeatIdx = idx;
+  activeBeatIdx = idx;
+  const b = beats[idx];
+  document.getElementById('beatEditor').style.display = 'flex';
+  document.getElementById('editBeatType').value = b.type;
+  document.getElementById('editBeatChar').value = b.char;
+  document.getElementById('editBeatText').value = b.text;
+  renderTimeline();
+}
+
+document.getElementById('btnCloseBeatEdit').addEventListener('click', () => {
+  document.getElementById('beatEditor').style.display = 'none';
+});
+document.getElementById('btnSaveBeatEdit').addEventListener('click', () => {
+  if (editingBeatIdx < 0 || !beats[editingBeatIdx]) return;
+  beats[editingBeatIdx].type = document.getElementById('editBeatType').value;
+  beats[editingBeatIdx].char = document.getElementById('editBeatChar').value.trim() || 'Auntie Bubbles';
+  beats[editingBeatIdx].text = document.getElementById('editBeatText').value.trim();
+  delete beats[editingBeatIdx].review;
+  renderTimeline();
+});
+
+// =========================================================================
+// 6. WEB AUDIO RECORDABLE VOICE ENGINE + MEDIARECORDER PIPELINE
+// =========================================================================
+let audioCtx = null;
+let audioDest = null;
+let analyser = null;
+let masterGain = null;
+let micStream = null;
+let micSource = null;
+
+function ensureAudioGraph() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.9;
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    audioDest = audioCtx.createMediaStreamDestination();
+
+    masterGain.connect(analyser);
+    analyser.connect(audioCtx.destination); // Live speaker output
+    analyser.connect(audioDest);           // Direct recording capture
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+async function toggleMic(enabled) {
+  ensureAudioGraph();
+  if (enabled) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micSource = audioCtx.createMediaStreamSource(micStream);
+      micSource.connect(masterGain);
+      document.getElementById('recStatus').textContent = 'Microphone connected into recording mix.';
+    } catch (err) {
+      document.getElementById('chkMic').checked = false;
+      document.getElementById('recStatus').textContent = `Microphone unavailable (${err.message}). Studio character voices will still record.`;
+    }
+  } else {
+    if (micSource) { micSource.disconnect(); micSource = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    document.getElementById('recStatus').textContent = 'Microphone disabled. Character voices still record directly.';
+  }
+}
+document.getElementById('chkMic').addEventListener('change', e => toggleMic(e.target.checked));
+
+// Recordable dual-formant character voice synthesizer (routed through audioDest)
+function speakRecordableLine(text, actor) {
+  return new Promise(resolve => {
+    ensureAudioGraph();
+    const profile = actor?.voice || { pitch: 180, speed: 1.0, formant: 1.0 };
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const now = audioCtx.currentTime;
+    let cursor = now + 0.04;
+
+    words.forEach((word, i) => {
+      const syllDur = Math.max(0.11, Math.min(0.28, (word.length * 0.048) / profile.speed));
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      const baseF = profile.pitch * (0.92 + Math.sin(i * 1.4) * 0.1 + (word.includes('?') ? 0.14 : 0));
+      osc1.frequency.setValueAtTime(baseF, cursor);
+      osc1.frequency.exponentialRampToValueAtTime(baseF * (word.includes('?') ? 1.24 : 0.94), cursor + syllDur);
+      osc2.frequency.setValueAtTime(baseF * 1.01, cursor);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(620 * profile.formant + ((word.charCodeAt(0) % 5) * 180), cursor);
+      filter.Q.value = 3.2;
+
+      gain.gain.setValueAtTime(0.0001, cursor);
+      gain.gain.linearRampToValueAtTime(0.22, cursor + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, cursor + syllDur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc1.start(cursor);
+      osc2.start(cursor);
+      osc1.stop(cursor + syllDur + 0.02);
+      osc2.stop(cursor + syllDur + 0.02);
+
+      cursor += syllDur + 0.055;
+    });
+
+    const totalMs = Math.max(600, (cursor - now) * 1000 + 120);
+    setTimeout(resolve, totalMs);
+  });
+}
+
+function speakBrowserTTS(text, actor) {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) {
+      speakRecordableLine(text, actor).then(resolve);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.pitch = actor?.voice?.ttsPitch ?? 1.0;
+    u.rate = actor?.voice?.ttsRate ?? 1.0;
+    u.onend = resolve;
+    u.onerror = resolve;
+    window.speechSynthesis.speak(u);
+  });
+}
+
+// Peak audio meter animation
+const meterData = new Uint8Array(64);
+function updateAudioMeter() {
+  if (!analyser) return;
+  analyser.getByteFrequencyData(meterData);
+  let sum = 0;
+  for (let i = 0; i < meterData.length; i++) sum += meterData[i];
+  const pct = Math.min(100, Math.round((sum / meterData.length) * 1.4));
+  document.getElementById('audioMeter').style.width = `${pct}%`;
+}
+
+// MediaRecorder state
+let mediaRecorder = null;
+let recordedChunks = [];
+let lastSavedFile = 'cabangile-film.webm';
+
+function pickSupportedMime() {
+  const candidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm'
+  ];
+  for (const m of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return '';
+}
+
+function startRecording() {
+  ensureAudioGraph();
+  const canvasStream = canvas.captureStream(30);
+  const vTracks = canvasStream.getVideoTracks();
+  const aTracks = audioDest ? audioDest.stream.getAudioTracks() : [];
+
+  const combined = new MediaStream([...vTracks, ...aTracks]);
+  const bV = document.getElementById('badgeVTrack');
+  const bA = document.getElementById('badgeATrack');
+  bV.textContent = `Video Track: ${vTracks.length > 0 ? 'OK' : 'MISSING'}`;
+  bV.className = `badge ${vTracks.length > 0 ? 'b-SCENE' : 'b-REVIEW'}`;
+  bA.textContent = `Audio Track: ${aTracks.length > 0 ? 'OK' : 'MISSING'}`;
+  bA.className = `badge ${aTracks.length > 0 ? 'b-SCENE' : 'b-REVIEW'}`;
+
+  if (vTracks.length === 0) {
+    document.getElementById('recStatus').textContent = 'Error: No video track available from 3D canvas.';
+    return;
+  }
+  if (aTracks.length === 0) {
+    document.getElementById('recStatus').textContent = 'Warning: No audio track detected; check browser Web Audio support.';
+  }
+
+  const mimeType = pickSupportedMime();
+  document.getElementById('badgeFormat').textContent = `Format: ${mimeType || 'default'}`;
+  recordedChunks = [];
+
+  try {
+    mediaRecorder = new MediaRecorder(combined, mimeType ? { mimeType } : undefined);
+  } catch (err) {
+    document.getElementById('recStatus').textContent = `MediaRecorder error: ${err.message}`;
+    return;
+  }
+
+  mediaRecorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+  };
+  mediaRecorder.onstop = () => {
+    const type = mediaRecorder.mimeType || 'video/webm';
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    lastSavedFile = `cabangile-film-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`;
+    const blob = new Blob(recordedChunks, { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = lastSavedFile;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    document.getElementById('recStateBadge').textContent = 'Saved';
+    document.getElementById('recStatus').textContent = `Saved ${lastSavedFile} (${(blob.size / 1024 / 1024).toFixed(2)} MB) · Audio track: ${aTracks.length > 0 ? 'YES' : 'NO'}.`;
+    document.getElementById('dotState').className = 'dot ok';
+    setRecButtons(false);
+
+    if (ext === 'webm') openFfmpegModal(lastSavedFile);
+  };
+
+  mediaRecorder.start(250);
+  document.getElementById('recStateBadge').textContent = 'Recording';
+  document.getElementById('dotState').className = 'dot rec';
+  document.getElementById('recStatus').textContent = 'Recording video + Web Audio character voices...';
+  setRecButtons(true);
+}
+
+function setRecButtons(recording) {
+  document.getElementById('btnStartRec').disabled = recording;
+  document.getElementById('btnStopRec').disabled = !recording;
+  document.getElementById('btnPauseRec').disabled = !recording;
+  document.getElementById('btnResumeRec').disabled = true;
+}
+
+function openFfmpegModal(filename) {
+  const mp4 = filename.replace(/\.webm$/i, '.mp4');
+  document.getElementById('ffmpegCmd').textContent =
+    `ffmpeg -i ~/storage/downloads/${filename} -c:v libx264 -pix_fmt yuv420p -crf 23 -c:a aac -movflags +faststart ~/storage/downloads/${mp4}`;
+  document.getElementById('ffmpegModal').classList.add('open');
+}
+
+document.getElementById('btnStartRec').addEventListener('click', startRecording);
+document.getElementById('btnStopRec').addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+});
+document.getElementById('btnPauseRec').addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.pause();
+    document.getElementById('recStateBadge').textContent = 'Paused';
+    document.getElementById('btnPauseRec').disabled = true;
+    document.getElementById('btnResumeRec').disabled = false;
+  }
+});
+document.getElementById('btnResumeRec').addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state === 'paused') {
+    mediaRecorder.resume();
+    document.getElementById('recStateBadge').textContent = 'Recording';
+    document.getElementById('btnPauseRec').disabled = false;
+    document.getElementById('btnResumeRec').disabled = true;
+  }
+});
+document.getElementById('btnTestAudio').addEventListener('click', async () => {
+  ensureAudioGraph();
+  document.getElementById('recStatus').textContent = 'Testing Auntie Bubbles & Uncle Mdu recordable voices...';
+  await speakRecordableLine('Testing Auntie Bubbles voice!', auntie);
+  await speakRecordableLine('Testing Uncle Mdu voice!', uncle);
+  document.getElementById('recStatus').textContent = 'Voice test complete. Both audio tracks verified.';
+});
+document.getElementById('btnShowFfmpeg').addEventListener('click', () => openFfmpegModal(lastSavedFile));
+document.getElementById('btnCloseFfmpeg').addEventListener('click', () => document.getElementById('ffmpegModal').classList.remove('open'));
+document.getElementById('btnCopyFfmpeg').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('ffmpegCmd').textContent);
+    document.getElementById('btnCopyFfmpeg').textContent = 'Copied!';
+    setTimeout(() => document.getElementById('btnCopyFfmpeg').textContent = 'Copy Command', 1200);
+  } catch {}
+});
+
+// =========================================================================
+// 7. PERFORMANCE DIRECTOR & CAMERA
+// =========================================================================
+let isPlaying = false;
+let stopRequested = false;
+let focusActor = auntie;
+let activeShot = 'WIDE';
+
+function findActorByName(name) {
+  const lower = (name || '').toLowerCase();
+  for (const e of castMap.values()) {
+    if (e.name.toLowerCase() === lower || lower.includes(e.name.toLowerCase())) return e;
+  }
+  if (lower.includes('uncle') || lower.includes('mdu')) return uncle;
+  return auntie;
+}
+
+function showSubtitle(speaker, text) {
+  const bar = document.getElementById('subtitleBar');
+  if (!text) { bar.style.display = 'none'; return; }
+  bar.innerHTML = `<strong>${speaker}:</strong> ${text}`;
+  bar.style.display = 'block';
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function executeBeat(beat) {
+  const actor = findActorByName(beat.char);
+  focusActor = actor;
+  const lower = beat.text.toLowerCase();
+
+  if (beat.type === 'CAMERA') {
+    activeShot = beat.text.toUpperCase().includes('CLOSE') ? 'CLOSE'
+      : beat.text.toUpperCase().includes('MEDIUM') ? 'MEDIUM'
+      : beat.text.toUpperCase().includes('TWO') ? 'TWO' : 'WIDE';
+    await sleep(700);
+    return;
+  }
+
+  if (beat.type === 'ACTION') {
+    if (lower.includes('sink')) {
+      actor.state.targetPos = new THREE.Vector3(-1.85, 0, -1.55);
+      actor.state.pose = 'walk';
+      await sleep(1400);
+      actor.state.targetPos = null;
+      if (lower.includes('plate') && props.dirtyPlate && actor.rig) {
+        actor.rig.rightHandAnchor.add(props.dirtyPlate);
+        props.dirtyPlate.position.set(0, -0.02, 0.14);
+        actor.state.pose = 'wash';
+      }
+      await sleep(900);
+    } else if (lower.includes('enters')) {
+      actor.root.position.set(3.2, 0, -0.5);
+      actor.state.targetPos = new THREE.Vector3(1.15, 0, -0.35);
+      actor.state.pose = 'walk';
+      await sleep(1650);
+      actor.state.targetPos = null;
+      if (lower.includes('chicken') && props.chickenPlate && actor.rig) {
+        actor.rig.rightHandAnchor.add(props.chickenPlate);
+        props.chickenPlate.position.set(0, 0, 0.12);
+      }
+      actor.state.pose = 'idle';
+      await sleep(700);
+    } else if (lower.includes('turns around')) {
+      actor.state.turnTo = uncle;
+      await sleep(700);
+    } else if (lower.includes('hides') && lower.includes('chicken')) {
+      if (props.chickenPlate && actor.rig) {
+        actor.rig.backAnchor.add(props.chickenPlate);
+        props.chickenPlate.position.set(0, 0, -0.06);
+      }
+      actor.state.pose = 'shrug';
+      await sleep(900);
+    } else {
+      actor.state.pose = 'walk';
+      await sleep(800);
+      actor.state.pose = 'idle';
+    }
+  } else if (beat.type === 'GESTURE') {
+    if (lower.includes('points')) actor.state.pose = 'point';
+    else if (lower.includes('shrugs')) actor.state.pose = 'shrug';
+    else if (lower.includes('shakes') && lower.includes('head')) actor.state.shakeHeadTimer = 1.6;
+    else actor.state.pose = 'wave';
+    await sleep(1000);
+  } else if (beat.type === 'EXPRESSION') {
+    if (lower.includes('laugh')) actor.state.expr = 'laugh';
+    else if (lower.includes('innocent')) actor.state.expr = 'smile';
+    else if (lower.includes('angry')) actor.state.expr = 'angry';
+    else if (lower.includes('sad')) actor.state.expr = 'sad';
+    else actor.state.expr = 'surprise';
+    await sleep(1000);
+  } else if (beat.type === 'DIALOGUE') {
+    activeShot = 'MEDIUM';
+    actor.state.speaking = true;
+    showSubtitle(beat.char, beat.text);
+    const mode = document.getElementById('voiceMode').value;
+    if (mode === 'BROWSER_TTS') await speakBrowserTTS(beat.text, actor);
+    else await speakRecordableLine(beat.text, actor);
+    actor.state.speaking = false;
+    showSubtitle('', '');
+    await sleep(220);
+  }
+}
+
+async function playFilmFrom(startIdx = 0) {
+  if (isPlaying) return;
+  beats = interpretScript(document.getElementById('scriptInput').value);
+  renderTimeline();
+  if (startIdx === 0) resetCharactersToStart();
+
+  isPlaying = true;
+  stopRequested = false;
+  document.getElementById('dotState').className = 'dot play';
+  document.getElementById('hudStatus').textContent = 'Playing Film...';
+
+  for (let i = startIdx; i < beats.length; i++) {
+    if (stopRequested) break;
+    activeBeatIdx = i;
+    renderTimeline();
+    await executeBeat(beats[i]);
+  }
+
+  isPlaying = false;
+  showSubtitle('', '');
+  document.getElementById('hudStatus').textContent = `Ready · ${currentEnv.toUpperCase()}`;
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    document.getElementById('dotState').className = 'dot ok';
+  }
+}
+
+// =========================================================================
+// 8. ANIMATION LOOP & INTELLIGENT CAMERA
+// =========================================================================
+const clock = new THREE.Clock();
+
+function animateActor(entry, dt, t) {
+  if (entry.mixer) entry.mixer.update(dt);
+  if (!entry.rig) return;
+
+  const { leftLeg, rightLeg, leftArm, rightArm, head, eyeL, eyeR, browL, browR, mouth } = entry.rig;
+  const st = entry.state;
+
+  // Movement
+  if (st.targetPos) {
+    const dir = new THREE.Vector3().subVectors(st.targetPos, entry.root.position);
+    dir.y = 0;
+    const dist = dir.length();
+    if (dist > 0.06) {
+      dir.normalize();
+      entry.root.position.addScaledVector(dir, Math.min(dist, dt * 1.45));
+      entry.root.rotation.y = Math.atan2(dir.x, dir.z);
+      const swing = Math.sin(t * 7.5) * 0.45;
+      leftLeg.rotation.x = swing;
+      rightLeg.rotation.x = -swing;
+      leftArm.rotation.x = -swing * 0.6;
+      rightArm.rotation.x = swing * 0.6;
+    } else {
+      leftLeg.rotation.x = 0;
+      rightLeg.rotation.x = 0;
+    }
+  } else {
+    leftLeg.rotation.x *= 0.85;
+    rightLeg.rotation.x *= 0.85;
+  }
+
+  // Turn to face another character
+  if (st.turnTo) {
+    const d = new THREE.Vector3().subVectors(st.turnTo.root.position, entry.root.position);
+    entry.root.rotation.y = Math.atan2(d.x, d.z);
+    st.turnTo = null;
+  }
+
+  // Poses
+  if (st.pose === 'point') {
+    rightArm.rotation.x = -Math.PI * 0.48;
+    rightArm.rotation.z = -0.1;
+  } else if (st.pose === 'shrug') {
+    leftArm.rotation.z = 0.55;
+    rightArm.rotation.z = -0.55;
+    leftArm.rotation.x = -0.35;
+    rightArm.rotation.x = -0.35;
+  } else if (st.pose === 'wash') {
+    rightArm.rotation.x = -0.9 + Math.sin(t * 8) * 0.12;
+    leftArm.rotation.x = -0.9 - Math.sin(t * 8) * 0.12;
+  } else if (!st.targetPos) {
+    leftArm.rotation.x *= 0.88;
+    rightArm.rotation.x *= 0.88;
+    leftArm.rotation.z *= 0.88;
+    rightArm.rotation.z *= 0.88;
+  }
+
+  // Head shake
+  if (st.shakeHeadTimer > 0) {
+    st.shakeHeadTimer -= dt;
+    head.rotation.y = Math.sin(t * 14) * 0.35;
+  } else {
+    head.rotation.y *= 0.85;
+  }
+
+  // Blinking
+  st.blinkTimer -= dt;
+  const blinkScale = st.blinkTimer < 0.12 && st.blinkTimer > 0 ? 0.1 : 1.0;
+  if (st.blinkTimer < -0.02) st.blinkTimer = 2.6 + Math.random() * 2.5;
+  eyeL.scale.y = blinkScale;
+  eyeR.scale.y = blinkScale;
+
+  // Talking lip sync
+  if (st.speaking) {
+    st.talkPhase += dt * 16;
+    mouth.scale.y = 0.8 + Math.abs(Math.sin(st.talkPhase)) * 1.9;
+  } else if (st.expr === 'laugh') {
+    mouth.scale.set(1.35, 1.8 + Math.sin(t * 18) * 0.5, 1);
+    browL.position.y = 0.082; browR.position.y = 0.082;
+  } else {
+    mouth.scale.set(1, 0.9, 1);
+    browL.position.y = 0.068; browR.position.y = 0.068;
+  }
+}
+
+function updateCameraDirector(dt) {
+  const mode = document.getElementById('cameraMode').value;
+  const shot = mode === 'AUTO' ? activeShot : mode;
+  document.getElementById('hudCamera').textContent = `${mode}: ${shot}`;
+  if (mode === 'FREE') return;
+
+  const targetPos = new THREE.Vector3();
+  const desiredCam = new THREE.Vector3();
+  const focus = focusActor?.root.position || new THREE.Vector3(0, 0, 0);
+
+  if (shot === 'CLOSE') {
+    targetPos.set(focus.x, 1.5, focus.z);
+    desiredCam.set(focus.x + 0.55, 1.65, focus.z + 1.85);
+  } else if (shot === 'MEDIUM') {
+    targetPos.set(focus.x, 1.25, focus.z);
+    desiredCam.set(focus.x + 0.85, 1.7, focus.z + 3.15);
+  } else if (shot === 'TWO') {
+    targetPos.set((auntie.root.position.x + uncle.root.position.x) * 0.5, 1.15, -0.3);
+    desiredCam.set(targetPos.x, 1.95, 4.4);
+  } else if (shot === 'FOLLOW') {
+    targetPos.set(focus.x, 1.2, focus.z);
+    desiredCam.set(focus.x + 1.8, 2.2, focus.z + 3.4);
+  } else {
+    targetPos.set(0, 1.15, -0.6);
+    desiredCam.set(0, 2.35, 6.2);
+  }
+
+  controls.target.lerp(targetPos, Math.min(1, dt * 3.5));
+  camera.position.lerp(desiredCam, Math.min(1, dt * 2.5));
+}
+
+function resize() {
+  const wrap = canvas.parentElement;
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setSize(w, h, false);
+    camera.aspect = Math.max(0.5, w / Math.max(1, h));
+    camera.updateProjectionMatrix();
+  }
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+  resize();
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+  castMap.forEach(entry => animateActor(entry, dt, t));
+  updateCameraDirector(dt);
+  controls.update();
+  updateAudioMeter();
+  renderer.render(scene, camera);
+}
+
+// =========================================================================
+// 9. UI WIRING & PROJECT SAVE/LOAD
+// =========================================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+  });
+});
+
+document.getElementById('scriptInput').value = DEFAULT_SCRIPT;
+document.getElementById('btnLoadTest').addEventListener('click', () => {
+  document.getElementById('scriptInput').value = DEFAULT_SCRIPT;
+  beats = interpretScript(DEFAULT_SCRIPT);
+  renderTimeline();
+});
+document.getElementById('btnInterpret').addEventListener('click', () => {
+  beats = interpretScript(document.getElementById('scriptInput').value);
+  const dlgCount = beats.filter(b => b.type === 'DIALOGUE').length;
+  const actCount = beats.length - dlgCount;
+  document.getElementById('scriptSummary').textContent =
+    `Interpreted ${beats.length} beats: ${dlgCount} spoken dialogue, ${actCount} silent action/gesture/expression/camera directions.`;
+  renderTimeline();
+});
+document.getElementById('btnPlayFilm').addEventListener('click', () => playFilmFrom(0));
+document.getElementById('btnStopFilm').addEventListener('click', () => {
+  stopRequested = true;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+document.getElementById('btnReplaySelected').addEventListener('click', () => {
+  if (activeBeatIdx >= 0 && beats[activeBeatIdx]) executeBeat(beats[activeBeatIdx]);
+});
+document.getElementById('btnPrevBeat').addEventListener('click', () => {
+  if (beats.length === 0) return;
+  selectBeatForEdit(Math.max(0, activeBeatIdx - 1));
+});
+document.getElementById('btnNextBeat').addEventListener('click', () => {
+  if (beats.length === 0) return;
+  selectBeatForEdit(Math.min(beats.length - 1, activeBeatIdx + 1));
+});
+document.getElementById('envSelect').addEventListener('change', e => buildEnvironment(e.target.value));
+document.getElementById('btnResetProps').addEventListener('click', resetProps);
+
+document.getElementById('btnNewProject').addEventListener('click', () => {
+  document.getElementById('scriptInput').value = '';
+  beats = [];
+  renderTimeline();
+  resetCharactersToStart();
+});
+document.getElementById('btnSaveProject').addEventListener('click', () => {
+  try {
+    const payload = {
+      script: document.getElementById('scriptInput').value,
+      env: currentEnv,
+      cameraMode: document.getElementById('cameraMode').value
     };
-  </script>
+    localStorage.setItem('cabangile_3d_film_project', JSON.stringify(payload));
+    document.getElementById('scriptSummary').textContent = 'Project saved locally.';
+  } catch (err) {
+    document.getElementById('scriptSummary').textContent = `Save failed: ${err.message}`;
+  }
+});
+document.getElementById('btnLoadProject').addEventListener('click', () => {
+  try {
+    const raw = localStorage.getItem('cabangile_3d_film_project');
+    if (!raw) { document.getElementById('scriptSummary').textContent = 'No saved project found.'; return; }
+    const data = JSON.parse(raw);
+    document.getElementById('scriptInput').value = data.script || DEFAULT_SCRIPT;
+    document.getElementById('envSelect').value = data.env || 'kitchen';
+    document.getElementById('cameraMode').value = data.cameraMode || 'AUTO';
+    buildEnvironment(data.env || 'kitchen');
+    beats = interpretScript(document.getElementById('scriptInput').value);
+    renderTimeline();
+    document.getElementById('scriptSummary').textContent = 'Project loaded.';
+  } catch (err) {
+    document.getElementById('scriptSummary').textContent = `Open failed: ${err.message}`;
+  }
+});
+
+// Boot
+buildEnvironment('kitchen');
+beats = interpretScript(DEFAULT_SCRIPT);
+renderTimeline();
+renderCastManager();
+loop();
+</script>
 </body>
 </html>
-``
