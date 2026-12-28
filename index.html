@@ -117,12 +117,8 @@
   }
   .tab-pane.active { display: flex; }
 
-  .subtabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  }
-  .subtabs-3 {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
-  }
+  .subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .subtabs-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .subtab-btn {
     padding: 7px 8px; font-size: 11px; font-weight: 700; background: #12151d;
     border: 1px solid var(--border); color: var(--muted);
@@ -143,9 +139,7 @@
     width: 100%; resize: vertical; padding: 8px;
     font-size: 12px; line-height: 1.45;
   }
-  textarea#scriptInput {
-    min-height: 165px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
+  textarea#scriptInput { min-height: 165px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -388,14 +382,13 @@
         </div>
       </section>
 
-      <!-- CAST TAB: CHARACTER LIBRARY + SCENE CAST -->
+      <!-- CAST TAB -->
       <section class="tab-pane" id="tab-cast">
         <div class="subtabs">
           <button class="subtab-btn active" data-subtab="library" data-group="cast">CHARACTER LIBRARY (<span id="libCountBtn">0</span>)</button>
           <button class="subtab-btn" data-subtab="scenecast" data-group="cast">SCENE CAST (<span id="sceneCountBtn">2</span>)</button>
         </div>
 
-        <!-- SUBPANE 1: PERMANENT CHARACTER LIBRARY (IndexedDB) -->
         <div class="subpane active" id="sub-library">
           <div class="card">
             <h3><span>Import &amp; Save to Permanent Library</span><span class="badge b-ACTION">IndexedDB</span></h3>
@@ -440,7 +433,7 @@
           <div class="card">
             <h3><span>Cloud Sync (Optional Multi-Device)</span><span class="badge b-CAMERA">Supabase</span></h3>
             <div class="status-line">
-              <b>Local Library (IndexedDB)</b> only persists on this browser/device. To sync across devices/users, configure your Supabase project &amp; storage bucket below.
+              <b>Local Library (IndexedDB)</b> only persists on this browser/device. Configure Supabase below for cross-device sync.
             </div>
             <input id="supaUrl" type="url" placeholder="https://your-project.supabase.co" />
             <input id="supaKey" type="password" placeholder="Supabase anon key" />
@@ -452,11 +445,10 @@
           </div>
         </div>
 
-        <!-- SUBPANE 2: SCENE CAST -->
         <div class="subpane" id="sub-scenecast">
           <div class="card">
             <h3><span>Active Scene Cast</span><span id="castCount" class="badge b-SCENE">2 in scene</span></h3>
-            <div class="status-line">Removing a character from the scene frees GPU memory and does <b>NOT</b> delete it from the permanent Character Library.</div>
+            <div class="status-line">Removing a character from the scene frees GPU memory and does <b>NOT</b> delete it from the Character Library.</div>
             <div id="castList" class="timeline-list"></div>
           </div>
         </div>
@@ -478,7 +470,7 @@
               <option value="outdoor">Outdoor Park / Hills</option>
             </select>
           </label>
-          <div class="status-line">Switching locations preserves character scale, floor alignment, 3D TV screen, and permanent library entries.</div>
+          <div class="status-line">Switching locations preserves character scale, floor alignment, 3D TV screen, and library entries.</div>
         </div>
         <div class="card">
           <h3>3D Television &amp; Video Clips</h3>
@@ -570,6 +562,7 @@ let idb = null;
 
 function openDB() {
   return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
     const req = indexedDB.open(DB_NAME, DB_VER);
     req.onupgradeneeded = e => {
       const db = e.target.result;
@@ -593,6 +586,7 @@ function idbPutCharacter(record) {
 
 function idbGetAllCharacters() {
   return new Promise((resolve, reject) => {
+    if (!idb) return resolve([]);
     const tx = idb.transaction(STORE_CHARS, 'readonly');
     const req = tx.objectStore(STORE_CHARS).getAll();
     req.onsuccess = () => resolve(req.result || []);
@@ -602,6 +596,7 @@ function idbGetAllCharacters() {
 
 function idbGetCharacter(id) {
   return new Promise((resolve, reject) => {
+    if (!idb) return resolve(null);
     const tx = idb.transaction(STORE_CHARS, 'readonly');
     const req = tx.objectStore(STORE_CHARS).get(id);
     req.onsuccess = () => resolve(req.result || null);
@@ -611,6 +606,7 @@ function idbGetCharacter(id) {
 
 function idbDeleteCharacter(id) {
   return new Promise((resolve, reject) => {
+    if (!idb) return resolve(false);
     const tx = idb.transaction(STORE_CHARS, 'readwrite');
     tx.objectStore(STORE_CHARS).delete(id);
     tx.oncomplete = () => resolve(true);
@@ -628,7 +624,7 @@ async function updateStorageBadge() {
       return;
     }
   } catch {}
-  el.textContent = 'IndexedDB Active';
+  el.textContent = idb ? 'IndexedDB Active' : 'Memory Only';
 }
 
 // =========================================================================
@@ -718,7 +714,6 @@ function disposeGroup(group) {
   }
 }
 
-// 3D Television Screen (CanvasTexture + VideoTexture)
 const tvCanvas = document.createElement('canvas');
 tvCanvas.width = 1024; tvCanvas.height = 576;
 const tvCtx = tvCanvas.getContext('2d');
@@ -751,7 +746,6 @@ function drawTvCard({ title = 'CABANGILE 3D TV', subtitle = 'Drama · Education 
 }
 drawTvCard({});
 
-// 3D Solar System for Science lessons
 (function buildSolarGroup() {
   const sun = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
   sun.position.set(0, 1.85, -1.4); solarGroup.add(sun);
@@ -1118,40 +1112,31 @@ async function importAndSaveToLibrary(file) {
     const fitGroup = new THREE.Group();
     root.add(fitGroup); fitGroup.add(model);
 
-    const tempEntry = {
-      root, fitGroup, model, rig: null, targetHeight, manualScaleMult: 1.0,
-      origDims: { w: 1, h: 1, d: 1 }
-    };
+    const tempEntry = { root, fitGroup, model, rig: null, targetHeight, manualScaleMult: 1.0, origDims: { w: 1, h: 1, d: 1 } };
     measureAndAutoFit(tempEntry, targetHeight, false);
     const thumbnail = captureModelThumbnail(tempEntry);
 
     const libRecord = {
       id: `lib_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
       name, ext, fileName: file.name, sizeBytes: buffer.byteLength,
-      preset, targetHeight,
-      origDims: tempEntry.origDims,
-      bonesCount,
-      clipNames: clips.map(c => c.name),
-      thumbnail,
-      buffer,
-      savedAt: new Date().toISOString()
+      preset, targetHeight, origDims: tempEntry.origDims, bonesCount,
+      clipNames: clips.map(c => c.name), thumbnail, buffer, savedAt: new Date().toISOString()
     };
 
-    await idbPutCharacter(libRecord);
+    if (idb) await idbPutCharacter(libRecord);
     progBar.style.width = '100%';
     await refreshLibraryUI();
     await updateStorageBadge();
 
     document.getElementById('importName').value = '';
     statusEl.className = 'status-line ok';
-    statusEl.textContent = `Saved "${name}" permanently to Character Library (${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB).`;
+    statusEl.textContent = `Saved "${name}" to Character Library (${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB).`;
 
     if (document.getElementById('chkAutoAddScene').checked) {
       await addLibraryCharacterToScene(libRecord.id, false);
     }
     disposeGroup(root);
   } catch (err) {
-    console.error(err);
     statusEl.className = 'status-line err';
     statusEl.textContent = `Import failed: ${err?.message || 'Corrupted or unsupported 3D model.'}`;
   } finally {
@@ -1168,16 +1153,13 @@ async function addLibraryCharacterToScene(libraryId, allowDuplicate = false, ove
   if (!allowDuplicate) {
     const existing = Array.from(sceneCast.values()).find(e => e.libraryId === libraryId);
     if (existing && !overrides) {
-      document.getElementById('importStatus').textContent = `"${existing.name}" is already in the Scene Cast. Use Duplicate in Scene Cast for another instance.`;
+      document.getElementById('importStatus').textContent = `"${existing.name}" is already in the Scene Cast.`;
       switchSubtab('scenecast');
       return existing;
     }
   }
   const rec = await idbGetCharacter(libraryId);
-  if (!rec || !rec.buffer) {
-    document.getElementById('importStatus').textContent = 'Error: Saved character model data not found in IndexedDB.';
-    return null;
-  }
+  if (!rec || !rec.buffer) return null;
 
   const { model, clips } = await parseModelFromBuffer(rec.buffer, rec.ext);
   model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -1195,8 +1177,7 @@ async function addLibraryCharacterToScene(libraryId, allowDuplicate = false, ove
     builtIn: false, thumbnail: rec.thumbnail || '',
     root, fitGroup, model, rig: null, mixer, clips, activeAction: null,
     selectedClip: overrides?.selectedClip || clips[0]?.name || '',
-    bonesCount: rec.bonesCount || 0,
-    origDims: rec.origDims || { w: 1, h: 1, d: 1 },
+    bonesCount: rec.bonesCount || 0, origDims: rec.origDims || { w: 1, h: 1, d: 1 },
     targetHeight: overrides?.targetHeight || rec.targetHeight || 1.70,
     manualScaleMult: overrides?.manualScaleMult || 1.0,
     state: { targetPos: null, moveSpeed: 1.45, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: 1, talkPhase: 0, turnTo: null, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 },
@@ -1234,7 +1215,7 @@ async function refreshLibraryUI() {
   const list = document.getElementById('libraryList');
   list.innerHTML = '';
   if (libraryCache.length === 0) {
-    list.innerHTML = `<div class="status-line">No custom characters saved yet. Import a GLB, GLTF, or FBX above to save it permanently.</div>`;
+    list.innerHTML = `<div class="status-line">No custom characters saved yet. Import a GLB, GLTF, or FBX above.</div>`;
     return;
   }
 
@@ -1249,10 +1230,7 @@ async function refreshLibraryUI() {
             <strong style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</strong>
             <span class="badge b-ACTION">${item.ext.toUpperCase()}</span>
           </div>
-          <div class="cast-stats">
-            Height: ${item.targetHeight.toFixed(2)} m · Size: ${(item.sizeBytes / 1024 / 1024).toFixed(2)} MB<br/>
-            Animations: ${item.clipNames.length} clip(s)
-          </div>
+          <div class="cast-stats">Height: ${item.targetHeight.toFixed(2)} m · Size: ${(item.sizeBytes / 1024 / 1024).toFixed(2)} MB</div>
         </div>
       </div>
       <div class="row">
@@ -1266,11 +1244,7 @@ async function refreshLibraryUI() {
       const next = prompt('Rename saved character:', item.name);
       if (!next || !next.trim()) return;
       const full = await idbGetCharacter(item.id);
-      if (full) {
-        full.name = next.trim();
-        await idbPutCharacter(full);
-        await refreshLibraryUI();
-      }
+      if (full) { full.name = next.trim(); await idbPutCharacter(full); await refreshLibraryUI(); }
     });
     card.querySelector('[data-act="delete"]').addEventListener('click', () => promptPermanentDelete(item));
     list.appendChild(card);
@@ -1280,13 +1254,7 @@ async function refreshLibraryUI() {
 let pendingDeleteId = null;
 function promptPermanentDelete(item) {
   pendingDeleteId = item.id;
-  const inScene = Array.from(sceneCast.values()).some(e => e.libraryId === item.id);
-  const savedRaw = localStorage.getItem('cabangile_3d_film_project') || '';
-  const inSaved = savedRaw.includes(item.id);
-  document.getElementById('deleteWarning').innerHTML =
-    `You are about to permanently delete <b>${item.name}</b> from IndexedDB. This cannot be undone.<br/><br/>` +
-    (inScene ? `⚠️ <b>Warning:</b> This character is currently in your active Scene Cast.<br/>` : '') +
-    (inSaved ? `⚠️ <b>Warning:</b> This character is referenced in your saved scene project.` : '');
+  document.getElementById('deleteWarning').innerHTML = `Permanently delete <b>${item.name}</b> from IndexedDB?`;
   document.getElementById('deleteModal').classList.add('open');
 }
 document.getElementById('btnCancelDelete').addEventListener('click', () => {
@@ -1315,11 +1283,7 @@ function renderSceneCast() {
         <strong style="font-size:12px;">${entry.name} ${entry.root.visible ? '' : '<span class="badge b-REVIEW">HIDDEN</span>'}</strong>
         <span class="badge b-SCENE">${entry.source}</span>
       </div>
-      <div class="cast-stats">
-        H: <b>${(entry.currentHeight || entry.targetHeight).toFixed(2)} m</b> ·
-        Scale: <b>${(entry.currentScale || 1).toFixed(3)}×</b> ·
-        Clips: ${entry.clips.length}
-      </div>
+      <div class="cast-stats">H: <b>${(entry.currentHeight || entry.targetHeight).toFixed(2)} m</b> · Scale: <b>${(entry.currentScale || 1).toFixed(3)}×</b></div>
       <div class="grid-3">
         <label>Pos X <input data-act="px" type="number" step="0.1" value="${entry.root.position.x.toFixed(2)}" /></label>
         <label>Pos Z <input data-act="pz" type="number" step="0.1" value="${entry.root.position.z.toFixed(2)}" /></label>
@@ -1328,14 +1292,6 @@ function renderSceneCast() {
       <label>Scale (${entry.manualScaleMult.toFixed(2)}×)
         <input data-act="scale" type="range" min="0.4" max="2.2" step="0.02" value="${entry.manualScaleMult}" />
       </label>
-      ${entry.clips.length > 0 ? `
-        <div class="row">
-          <select data-act="clip" style="flex:1;">
-            ${entry.clips.map(c => `<option value="${c.name}" ${c.name === entry.selectedClip ? 'selected' : ''}>${c.name}</option>`).join('')}
-          </select>
-          <button data-act="playClip">Play</button>
-          <button data-act="stopClip">Stop</button>
-        </div>` : ''}
       <div class="row">
         <button data-act="toggleVis">${entry.root.visible ? 'Hide' : 'Show'}</button>
         <button data-act="rename">Rename</button>
@@ -1352,10 +1308,7 @@ function renderSceneCast() {
       entry.manualScaleMult = parseFloat(e.target.value) || 1.0;
       measureAndAutoFit(entry, entry.targetHeight, false);
     });
-    card.querySelector('[data-act="toggleVis"]').addEventListener('click', () => {
-      entry.root.visible = !entry.root.visible;
-      renderSceneCast();
-    });
+    card.querySelector('[data-act="toggleVis"]').addEventListener('click', () => { entry.root.visible = !entry.root.visible; renderSceneCast(); });
     card.querySelector('[data-act="rename"]').addEventListener('click', () => {
       const n = prompt('Rename scene character:', entry.name);
       if (n && n.trim()) { entry.name = n.trim(); renderSceneCast(); updateCountsHUD(); }
@@ -1368,22 +1321,10 @@ function renderSceneCast() {
     card.querySelector('[data-act="dup"]')?.addEventListener('click', () => addLibraryCharacterToScene(entry.libraryId, true));
     card.querySelector('[data-act="remove"]')?.addEventListener('click', () => {
       if (entry.mixer) entry.mixer.stopAllAction();
-      scene.remove(entry.root);
-      disposeGroup(entry.root);
-      sceneCast.delete(entry.id);
+      scene.remove(entry.root); disposeGroup(entry.root); sceneCast.delete(entry.id);
       if (activePresenter === entry) activePresenter = Array.from(sceneCast.values())[0] || null;
       renderSceneCast();
     });
-    card.querySelector('[data-act="clip"]')?.addEventListener('change', e => entry.selectedClip = e.target.value);
-    card.querySelector('[data-act="playClip"]')?.addEventListener('click', () => {
-      if (!entry.mixer) return;
-      const clip = entry.clips.find(c => c.name === entry.selectedClip);
-      if (!clip) return;
-      entry.mixer.stopAllAction();
-      entry.activeAction = entry.mixer.clipAction(clip);
-      entry.activeAction.play();
-    });
-    card.querySelector('[data-act="stopClip"]')?.addEventListener('click', () => entry.mixer?.stopAllAction());
 
     list.appendChild(card);
   });
@@ -1392,52 +1333,33 @@ function renderSceneCast() {
 // Library Backup Export / Import
 document.getElementById('btnExportBackup').addEventListener('click', async () => {
   const all = await idbGetAllCharacters();
-  const payload = all.map(r => ({
-    ...r,
-    bufferBase64: btoa(new Uint8Array(r.buffer).reduce((d, b) => d + String.fromCharCode(b), '')),
-    buffer: undefined
-  }));
+  const payload = all.map(r => ({ ...r, bufferBase64: btoa(new Uint8Array(r.buffer).reduce((d, b) => d + String.fromCharCode(b), '')), buffer: undefined }));
   const blob = new Blob([JSON.stringify({ version: 1, characters: payload })], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `cabangile-character-library-backup.json`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cabangile-character-library-backup.json'; a.click();
 });
 document.getElementById('btnImportBackup').addEventListener('click', () => document.getElementById('backupFile').click());
 document.getElementById('backupFile').addEventListener('change', async e => {
   const f = e.target.files?.[0]; if (!f) return;
-  try {
-    const parsed = JSON.parse(await f.text());
-    for (const c of (parsed.characters || [])) {
-      const bin = atob(c.bufferBase64 || '');
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      delete c.bufferBase64;
-      c.buffer = buf.buffer;
-      await idbPutCharacter(c);
-    }
-    await refreshLibraryUI();
-    await updateStorageBadge();
-    document.getElementById('importStatus').textContent = `Backup restored (${(parsed.characters || []).length} characters).`;
-  } catch (err) {
-    document.getElementById('importStatus').textContent = `Backup restore failed: ${err.message}`;
+  const parsed = JSON.parse(await f.text());
+  for (const c of (parsed.characters || [])) {
+    const bin = atob(c.bufferBase64 || '');
+    const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    delete c.bufferBase64; c.buffer = buf.buffer;
+    if (idb) await idbPutCharacter(c);
   }
+  await refreshLibraryUI(); await updateStorageBadge();
   e.target.value = '';
 });
 
 // Optional Supabase Cloud Config UI
 document.getElementById('btnSaveCloudCfg').addEventListener('click', () => {
-  localStorage.setItem('cabangile_cloud_cfg', JSON.stringify({
-    url: document.getElementById('supaUrl').value.trim(),
-    key: document.getElementById('supaKey').value.trim()
-  }));
-  document.getElementById('cloudStatus').textContent = 'Cloud config saved locally. Local IndexedDB continues working offline.';
+  localStorage.setItem('cabangile_cloud_cfg', JSON.stringify({ url: document.getElementById('supaUrl').value.trim(), key: document.getElementById('supaKey').value.trim() }));
+  document.getElementById('cloudStatus').textContent = 'Cloud config saved locally.';
 });
 document.getElementById('btnCloudStatus').addEventListener('click', () => {
   const cfg = JSON.parse(localStorage.getItem('cabangile_cloud_cfg') || '{}');
-  document.getElementById('cloudStatus').textContent = cfg.url
-    ? `Configured endpoint: ${cfg.url} (ready for auth & bucket upload).`
-    : 'No Supabase endpoint configured yet. Using Local IndexedDB only.';
+  document.getElementById('cloudStatus').textContent = cfg.url ? `Configured: ${cfg.url}` : 'No Supabase endpoint configured.';
 });
 
 // =========================================================================
@@ -1448,9 +1370,7 @@ let activeBeatIdx = -1;
 
 function detectCharacter(line) {
   const lower = line.toLowerCase();
-  for (const e of sceneCast.values()) {
-    if (lower.includes(e.name.toLowerCase())) return e.name;
-  }
+  for (const e of sceneCast.values()) { if (lower.includes(e.name.toLowerCase())) return e.name; }
   if (lower.includes('uncle') || lower.includes('mdu')) return 'Uncle Mdu';
   return activePresenter?.name || 'Auntie Bubbles';
 }
@@ -1458,20 +1378,11 @@ function detectCharacter(line) {
 function interpretScript(raw) {
   const out = [];
   for (const line of raw.split(/\n+/).map(l => l.trim()).filter(Boolean)) {
-    if (/^VISUAL:/i.test(line)) {
-      out.push({ type: 'SCENE', char: '3D TV', text: line.replace(/^VISUAL:\s*/i, '') }); continue;
-    }
-    if (/^(camera|wide shot|medium shot|close[\s-]?up|two[\s-]?shot|pan|zoom)\b/i.test(line)) {
-      out.push({ type: 'CAMERA', char: 'Director', text: line }); continue;
-    }
-    if (/^(scene|int\.|ext\.|cut to)\b/i.test(line)) {
-      out.push({ type: 'SCENE', char: 'Director', text: line }); continue;
-    }
+    if (/^VISUAL:/i.test(line)) { out.push({ type: 'SCENE', char: '3D TV', text: line.replace(/^VISUAL:\s*/i, '') }); continue; }
+    if (/^(camera|wide shot|medium shot|close[\s-]?up|two[\s-]?shot|pan|zoom)\b/i.test(line)) { out.push({ type: 'CAMERA', char: 'Director', text: line }); continue; }
+    if (/^(scene|int\.|ext\.|cut to)\b/i.test(line)) { out.push({ type: 'SCENE', char: 'Director', text: line }); continue; }
     const dlg = line.match(/^([A-Za-z][A-Za-z\s.'-]{1,30}):\s*(.+)$/);
-    if (dlg) {
-      out.push({ type: /^\[.*\]$/.test(dlg[2].trim()) ? 'ACTION' : 'DIALOGUE', char: dlg[1].trim(), text: dlg[2].trim() });
-      continue;
-    }
+    if (dlg) { out.push({ type: /^\[.*\]$/.test(dlg[2].trim()) ? 'ACTION' : 'DIALOGUE', char: dlg[1].trim(), text: dlg[2].trim() }); continue; }
     const char = detectCharacter(line), lower = line.toLowerCase();
     let ok = false;
     if (/(walks?|enters?|turns?|approaches?|moves?|runs?|chases?|sits?|stands?|hides?|picks? up|puts? down|washes?|cooks?|takes?|grabs?)/.test(lower)) { out.push({ type: 'ACTION', char, text: line }); ok = true; }
@@ -1511,7 +1422,6 @@ document.getElementById('btnSaveBeatEdit').addEventListener('click', () => {
   renderTimeline();
 });
 
-// Web Audio recordable voice engine + Browser TTS
 let audioCtx = null, audioDest = null, analyser = null, masterGain = null, micStream = null, micSource = null;
 function ensureAudioGraph() {
   if (!audioCtx) {
@@ -1537,8 +1447,7 @@ function speakRecordableLine(text, actor) {
       const f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
       o1.type = 'sawtooth'; o2.type = 'triangle';
       const base = p.pitch * (0.92 + Math.sin(i * 1.4) * 0.1 + (w.includes('?') ? 0.14 : 0));
-      o1.frequency.setValueAtTime(base, cursor);
-      o2.frequency.setValueAtTime(base * 1.01, cursor);
+      o1.frequency.setValueAtTime(base, cursor); o2.frequency.setValueAtTime(base * 1.01, cursor);
       f.type = 'bandpass'; f.frequency.setValueAtTime(620 * p.formant + ((w.charCodeAt(0) % 5) * 180), cursor); f.Q.value = 3.2;
       g.gain.setValueAtTime(0.0001, cursor); g.gain.linearRampToValueAtTime(0.22, cursor + 0.025); g.gain.exponentialRampToValueAtTime(0.001, cursor + dur);
       o1.connect(f); o2.connect(f); f.connect(g); g.connect(masterGain);
@@ -1554,8 +1463,7 @@ function speakBrowserTTS(text, actor) {
     if (!('speechSynthesis' in window)) { speakRecordableLine(text, actor).then(resolve); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.pitch = actor?.voice?.ttsPitch || 1.0;
-    u.rate = actor?.voice?.ttsRate || 1.0;
+    u.pitch = actor?.voice?.ttsPitch || 1.0; u.rate = actor?.voice?.ttsRate || 1.0;
     let done = false;
     const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
     u.onend = finish; u.onerror = finish;
@@ -1565,8 +1473,7 @@ function speakBrowserTTS(text, actor) {
 }
 
 function speakDialogueLine(text, actor) {
-  const mode = document.getElementById('voiceMode').value;
-  return mode === 'BROWSER_TTS' ? speakBrowserTTS(text, actor) : speakRecordableLine(text, actor);
+  return document.getElementById('voiceMode').value === 'BROWSER_TTS' ? speakBrowserTTS(text, actor) : speakRecordableLine(text, actor);
 }
 
 let mediaRecorder = null, recordedChunks = [], lastSavedFile = 'cabangile-film.webm';
@@ -1586,9 +1493,7 @@ function startRecording() {
     const type = mediaRecorder.mimeType || 'video/webm';
     const ext = type.includes('mp4') ? 'mp4' : 'webm';
     lastSavedFile = `cabangile-film-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(recordedChunks, { type }));
-    a.download = lastSavedFile; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(recordedChunks, { type })); a.download = lastSavedFile; a.click();
     document.getElementById('recStateBadge').textContent = 'Saved';
     document.getElementById('btnStartRec').disabled = false;
     document.getElementById('btnStopRec').disabled = true;
@@ -1640,22 +1545,18 @@ function updateClipButtons() {
 document.getElementById('clipFileInput').addEventListener('change', async e => {
   const f = e.target.files?.[0]; if (!f) return;
   if (clipUrl) URL.revokeObjectURL(clipUrl);
-  clipUrl = URL.createObjectURL(f);
-  clipVideoEl.src = clipUrl;
-  await clipVideoEl.load();
-  updateClipButtons();
+  clipUrl = URL.createObjectURL(f); clipVideoEl.src = clipUrl;
+  await clipVideoEl.load(); updateClipButtons();
   document.getElementById('clipStatus').textContent = `Loaded: ${f.name}`;
 });
 
 document.getElementById('btnClipPlay').addEventListener('click', async () => {
   if (!clipVideoEl.src) return;
   if (clipVideoTex) clipVideoTex.dispose();
-  clipVideoTex = new THREE.VideoTexture(clipVideoEl);
-  clipVideoTex.colorSpace = THREE.SRGBColorSpace;
+  clipVideoTex = new THREE.VideoTexture(clipVideoEl); clipVideoTex.colorSpace = THREE.SRGBColorSpace;
   tvMesh.material = new THREE.MeshBasicMaterial({ map: clipVideoTex });
   clipFocusActive = true;
-  await clipVideoEl.play().catch(() => {});
-  updateClipButtons();
+  await clipVideoEl.play().catch(() => {}); updateClipButtons();
   document.getElementById('clipStatus').textContent = 'Playing on 3D TV · Camera zoomed in.';
 });
 
@@ -1666,23 +1567,14 @@ document.getElementById('btnClipPause').addEventListener('click', () => {
 });
 
 document.getElementById('btnClipRemove').addEventListener('click', () => {
-  clipVideoEl.pause();
-  clipVideoEl.removeAttribute('src');
-  clipVideoEl.load();
+  clipVideoEl.pause(); clipVideoEl.removeAttribute('src'); clipVideoEl.load();
   if (clipVideoTex) { clipVideoTex.dispose(); clipVideoTex = null; }
-  tvMesh.material = tvMeshMatDefault;
-  clipFocusActive = false;
-  updateClipButtons();
+  tvMesh.material = tvMeshMatDefault; clipFocusActive = false; updateClipButtons();
   drawTvCard({ title: 'CABANGILE 3D TV', subtitle: 'Clip Removed', body: 'Returned to presenter and normal character animations.' });
   document.getElementById('clipStatus').textContent = 'Clip removed · Camera returning to presenter.';
 });
 
-clipVideoEl.addEventListener('ended', () => {
-  clipFocusActive = false;
-  updateClipButtons();
-  document.getElementById('clipStatus').textContent = 'Clip finished · Camera returning to presenter.';
-});
-
+clipVideoEl.addEventListener('ended', () => { clipFocusActive = false; updateClipButtons(); });
 document.getElementById('btnFocusTv').addEventListener('click', () => { clipFocusActive = !clipFocusActive; });
 
 // Playback Director
@@ -1808,38 +1700,23 @@ function loop() {
     mouth.scale.y = st.speaking ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : (st.expr === 'laugh' ? 1.8 : 0.9);
   });
 
-  // Director Camera Framing
   const mode = document.getElementById('cameraMode').value;
   let desiredPos = null, desiredTarget = null, label = mode;
   if (clipFocusActive && mode !== 'FREE') {
-    desiredTarget = new THREE.Vector3(0, 2.05, -2.56);
-    desiredPos = new THREE.Vector3(0, 1.95, 0.35);
-    label = 'TV CLIP';
+    desiredTarget = new THREE.Vector3(0, 2.05, -2.56); desiredPos = new THREE.Vector3(0, 1.95, 0.35); label = 'TV CLIP';
   } else if (mode !== 'FREE' && !(mode === 'AUTO' && userOrbitOverride)) {
     const shot = mode === 'AUTO' ? (isPlaying ? activeShot : 'WIDE') : mode;
     label = mode === 'AUTO' ? `AUTO:${shot}` : mode;
     const anchor = focusActor?.root.position || INITIAL_CAM_TARGET;
-    if (shot === 'CLOSE') {
-      desiredTarget = new THREE.Vector3(anchor.x, 1.52, anchor.z);
-      desiredPos = new THREE.Vector3(anchor.x, 1.58, anchor.z + 1.55);
-    } else if (shot === 'MEDIUM') {
-      desiredTarget = new THREE.Vector3(anchor.x, 1.28, anchor.z);
-      desiredPos = new THREE.Vector3(anchor.x, 1.48, anchor.z + 3.05);
-    } else if (shot === 'TWO') {
-      desiredTarget = new THREE.Vector3(0.35, 1.15, -0.1);
-      desiredPos = new THREE.Vector3(0.35, 1.65, 4.6);
-    } else if (shot === 'FOLLOW') {
-      desiredTarget = new THREE.Vector3(anchor.x, 1.15, anchor.z);
-      desiredPos = new THREE.Vector3(anchor.x, 1.95, anchor.z + 4.1);
-    } else {
-      desiredTarget = INITIAL_CAM_TARGET.clone();
-      desiredPos = INITIAL_CAM_POS.clone();
-    }
+    if (shot === 'CLOSE') { desiredTarget = new THREE.Vector3(anchor.x, 1.52, anchor.z); desiredPos = new THREE.Vector3(anchor.x, 1.58, anchor.z + 1.55); }
+    else if (shot === 'MEDIUM') { desiredTarget = new THREE.Vector3(anchor.x, 1.28, anchor.z); desiredPos = new THREE.Vector3(anchor.x, 1.48, anchor.z + 3.05); }
+    else if (shot === 'TWO') { desiredTarget = new THREE.Vector3(0.35, 1.15, -0.1); desiredPos = new THREE.Vector3(0.35, 1.65, 4.6); }
+    else if (shot === 'FOLLOW') { desiredTarget = new THREE.Vector3(anchor.x, 1.15, anchor.z); desiredPos = new THREE.Vector3(anchor.x, 1.95, anchor.z + 4.1); }
+    else { desiredTarget = INITIAL_CAM_TARGET.clone(); desiredPos = INITIAL_CAM_POS.clone(); }
   }
   if (desiredPos && desiredTarget) {
     const k = 1 - Math.exp(-4.2 * dt);
-    camera.position.lerp(desiredPos, k);
-    controls.target.lerp(desiredTarget, k);
+    camera.position.lerp(desiredPos, k); controls.target.lerp(desiredTarget, k);
   }
   document.getElementById('hudCamera').textContent = label;
 
@@ -1864,13 +1741,12 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 function switchSubtab(name) {
-  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === name));
-  document.querySelectorAll('.subpane').forEach(p => p.classList.toggle('active', p.id === `sub-${name}`));
+  document.querySelectorAll('.subtab-btn[data-group="cast"]').forEach(b => b.classList.toggle('active', b.dataset.subtab === name));
+  ['library', 'scenecast'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === name));
 }
 document.querySelectorAll('.subtab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    const g = btn.dataset.group;
-    if (g === 'studio') {
+    if (btn.dataset.group === 'studio') {
       document.querySelectorAll('.subtab-btn[data-group="studio"]').forEach(b => b.classList.toggle('active', b === btn));
       ['educate', 'book', 'news'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === btn.dataset.subtab));
     } else switchSubtab(btn.dataset.subtab);
@@ -1893,10 +1769,8 @@ document.getElementById('btnNewProject').addEventListener('click', () => {
 document.getElementById('btnAssignPresenter').addEventListener('click', () => {
   const actor = sceneCast.get(document.getElementById('presenterCharSelect').value) || auntie;
   activePresenter = actor; focusActor = actor;
-  actor.root.position.set(-0.55, 0, -0.35);
-  actor.root.rotation.y = 0;
-  userOrbitOverride = false;
-  activeShot = 'MEDIUM';
+  actor.root.position.set(-0.55, 0, -0.35); actor.root.rotation.y = 0;
+  userOrbitOverride = false; activeShot = 'MEDIUM';
   document.getElementById('scriptSummary').textContent = `${actor.name} assigned as ${document.getElementById('presenterRoleSelect').value} facing the 3D TV.`;
 });
 
@@ -1936,8 +1810,7 @@ document.getElementById('btnGenNews').addEventListener('click', () => {
   buildEnvironment('office'); document.getElementById('envSelect').value = 'office';
   const tk = document.getElementById('tickerBar');
   tk.textContent = `${br ? 'BREAKING · ' : ''}${src} (${d}) · ${body}`;
-  tk.className = `ticker-bar ${br ? 'breaking' : ''}`;
-  tk.style.display = 'block';
+  tk.className = `ticker-bar ${br ? 'breaking' : ''}`; tk.style.display = 'block';
   const s = `VISUAL: ${br ? 'BREAKING NEWS' : 'NEWS DESK'} | ${src} · ${d} | ${body}\n${activePresenter?.name || 'Auntie Bubbles'}: ${body}`;
   document.getElementById('scriptInput').value = s; beats = interpretScript(s); renderTimeline();
 });
@@ -1950,12 +1823,10 @@ document.getElementById('btnSaveProject').addEventListener('click', () => {
     visible: e.root.visible, selectedClip: e.selectedClip, preset: e.preset
   }));
   localStorage.setItem('cabangile_3d_film_project', JSON.stringify({
-    script: document.getElementById('scriptInput').value,
-    env: currentEnv,
-    cameraMode: document.getElementById('cameraMode').value,
-    castState
+    script: document.getElementById('scriptInput').value, env: currentEnv,
+    cameraMode: document.getElementById('cameraMode').value, castState
   }));
-  document.getElementById('scriptSummary').textContent = `Scene saved (${castState.length} characters + environment + script).`;
+  document.getElementById('scriptSummary').textContent = `Scene saved (${castState.length} characters).`;
 });
 
 document.getElementById('btnLoadProject').addEventListener('click', async () => {
@@ -1976,10 +1847,8 @@ document.getElementById('btnLoadProject').addEventListener('click', async () => 
     if (cs.builtIn) {
       const target = cs.libraryId === auntie.libraryId ? auntie : (cs.libraryId === uncle.libraryId ? uncle : null);
       if (target) {
-        target.root.position.set(cs.px ?? 0, 0, cs.pz ?? 0);
-        target.root.rotation.y = cs.ry ?? 0;
-        target.root.visible = cs.visible !== false;
-        target.manualScaleMult = cs.manualScaleMult || 1.0;
+        target.root.position.set(cs.px ?? 0, 0, cs.pz ?? 0); target.root.rotation.y = cs.ry ?? 0;
+        target.root.visible = cs.visible !== false; target.manualScaleMult = cs.manualScaleMult || 1.0;
         measureAndAutoFit(target, cs.targetHeight || target.targetHeight, false);
       }
     } else if (cs.libraryId) {
@@ -1988,19 +1857,38 @@ document.getElementById('btnLoadProject').addEventListener('click', async () => 
   }
   beats = interpretScript(document.getElementById('scriptInput').value);
   renderTimeline(); renderSceneCast();
-  document.getElementById('scriptSummary').textContent = 'Scene restored with all saved characters and placements.';
+  document.getElementById('scriptSummary').textContent = 'Scene restored.';
 });
 
-// Boot
+// Boot (resilient: starts render loop immediately even if IndexedDB is blocked)
 (async () => {
-  buildEnvironment('kitchen');
-  beats = interpretScript(DEFAULT_SCRIPT);
-  renderTimeline();
-  renderSceneCast();
-  await openDB();
-  await refreshLibraryUI();
-  await updateStorageBadge();
+  const hudStatus = document.getElementById('hudStatus');
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (hudStatus) hudStatus.textContent = 'WebGL context lost — reload';
+  });
+
+  try {
+    buildEnvironment('kitchen');
+    beats = interpretScript(DEFAULT_SCRIPT);
+    renderTimeline();
+    renderSceneCast();
+    updateClipButtons();
+  } catch (err) {
+    console.error('Scene init error:', err);
+    if (hudStatus) hudStatus.textContent = `Scene error: ${err.message}`;
+  }
+
   loop();
+
+  try {
+    await openDB();
+    await refreshLibraryUI();
+    await updateStorageBadge();
+  } catch (err) {
+    console.warn('IndexedDB unavailable:', err);
+    await updateStorageBadge();
+  }
 })();
 </script>
 </body>
