@@ -15,11 +15,7 @@
     --accent: #f59e0b;
     --accent-2: #fbbf24;
     --ok: #22c55e;
-    --warn: #f97316;
     --err: #ef4444;
-    --blue: #3b82f6;
-    --purple: #a855f7;
-    --teal: #14b8a6;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -47,26 +43,20 @@
     font: inherit; color: var(--text); background: var(--panel-2);
     border: 1px solid var(--border); border-radius: 7px;
   }
-  button {
-    padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 600;
-    transition: background .15s, border-color .15s, transform .05s;
-  }
+  button { padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
   button:hover { border-color: var(--accent); }
-  button:active { transform: translateY(1px); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
-  button.primary:hover { background: var(--accent-2); }
   button.danger { background: #7f1d1d; border-color: #ef4444; color: #fff; }
   button.ok { background: #14532d; border-color: #22c55e; color: #dcfce7; }
   button.ghost { background: transparent; }
-  button.active-tool { background: rgba(245,158,11,0.22); border-color: var(--accent); color: var(--accent-2); }
 
   .workspace {
-    flex: 1; display: grid; grid-template-columns: 1fr 390px;
+    flex: 1; display: grid; grid-template-columns: 1fr 400px;
     min-height: 0; overflow: hidden;
   }
   @media (max-width: 920px) {
-    .workspace { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+    .workspace { grid-template-columns: 1fr; grid-template-rows: 44% 56%; }
   }
   .stage-wrap { position: relative; background: #090b0f; overflow: hidden; min-height: 220px; }
   #stage { width: 100%; height: 100%; display: block; }
@@ -75,21 +65,27 @@
     display: flex; justify-content: space-between; pointer-events: none; gap: 6px; flex-wrap: wrap;
   }
   .pill {
-    background: rgba(14,16,21,0.8); backdrop-filter: blur(6px);
+    background: rgba(14,16,21,0.82); backdrop-filter: blur(6px);
     border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
     padding: 4px 10px; font-size: 11px; color: var(--text);
     display: inline-flex; align-items: center; gap: 6px;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-  .dot.rec { background: var(--err); animation: pulse 1s infinite; }
+  .dot.rec { background: var(--err); }
   .dot.ok { background: var(--ok); }
   .dot.play { background: var(--accent); }
-  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  .ticker-wrap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.92); border-top: 2px solid var(--accent);
+    padding: 5px 12px; font-size: 12px; display: none; white-space: nowrap; overflow: hidden;
+  }
+  .ticker-wrap.breaking { background: rgba(127, 29, 29, 0.95); border-top-color: #fca5a5; }
   .subtitle-bar {
-    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%);
     max-width: 90%; text-align: center; padding: 7px 14px; border-radius: 10px;
-    background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.14);
-    font-size: 14px; line-height: 1.35; pointer-events: none; display: none;
+    background: rgba(0,0,0,0.78); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 13px; line-height: 1.35; pointer-events: none; display: none;
   }
   .subtitle-bar strong { color: var(--accent-2); }
 
@@ -98,12 +94,12 @@
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   }
   .tabs {
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: grid; grid-template-columns: repeat(6, 1fr);
     border-bottom: 1px solid var(--border); background: #12151d;
   }
   .tab-btn {
     border: none; border-radius: 0; background: transparent; color: var(--muted);
-    padding: 9px 4px; font-size: 11px; font-weight: 700;
+    padding: 9px 2px; font-size: 10.5px; font-weight: 700;
     border-bottom: 2px solid transparent;
   }
   .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); background: var(--panel); }
@@ -118,9 +114,7 @@
     padding: 7px 6px; font-size: 10.5px; font-weight: 700; background: #12151d;
     border: 1px solid var(--border); color: var(--muted);
   }
-  .subtab-btn.active {
-    background: rgba(245,158,11,0.16); color: var(--accent-2); border-color: var(--accent);
-  }
+  .subtab-btn.active { background: rgba(245,158,11,0.16); color: var(--accent-2); border-color: var(--accent); }
   .subpane { display: none; flex-direction: column; gap: 10px; }
   .subpane.active { display: flex; }
 
@@ -128,60 +122,33 @@
     background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
     padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
-  .card h3 { margin: 0; font-size: 12px; color: var(--accent-2); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .card h3 { margin: 0; font-size: 12px; color: var(--accent-2); display: flex; align-items: center; justify-content: space-between; }
   label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-  textarea#scriptInput {
-    width: 100%; min-height: 155px; resize: vertical; padding: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.45;
-  }
+  textarea { width: 100%; resize: vertical; padding: 8px; font-size: 12px; line-height: 1.45; }
+  textarea#scriptInput { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .badge {
-    font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 700;
-    display: inline-block; letter-spacing: 0.2px;
-  }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .b-DIALOGUE { background: rgba(245,158,11,.2); color: #fcd34d; }
   .b-ACTION { background: rgba(59,130,246,.2); color: #93c5fd; }
-  .b-GESTURE { background: rgba(168,85,247,.2); color: #d8b4fe; }
-  .b-EXPRESSION { background: rgba(20,184,166,.2); color: #5eead4; }
+  .b-VISUAL { background: rgba(20,184,166,.2); color: #5eead4; }
   .b-CAMERA { background: rgba(236,72,153,.2); color: #f9a8d4; }
   .b-SCENE { background: rgba(34,197,94,.2); color: #86efac; }
-  .b-REVIEW { background: rgba(239,68,68,.25); color: #fca5a5; }
 
   .timeline-list { display: flex; flex-direction: column; gap: 6px; }
-  .beat {
-    border: 1px solid var(--border); background: #141720; border-radius: 8px;
-    padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
-  }
-  .beat.active { border-color: var(--accent); background: #1f1b10; }
-  .beat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
-  .beat-text { font-size: 12px; color: var(--text); }
-
-  .meter { height: 8px; background: #0c0e13; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); transition: width .06s linear; }
-  .progress { height: 6px; background: #0c0e13; border-radius: 999px; overflow: hidden; display: none; }
-  .progress-bar { height: 100%; width: 0%; background: var(--accent); }
-
-  .cast-item {
+  .item-card {
     border: 1px solid var(--border); background: #141720; border-radius: 8px; padding: 8px;
     display: flex; flex-direction: column; gap: 6px;
   }
-  .cast-item.selected { border-color: var(--accent); background: #1c1910; }
-  .cast-top { display: flex; gap: 8px; align-items: center; }
-  .thumb {
-    width: 52px; height: 52px; border-radius: 7px; object-fit: cover;
-    background: #0b0d12; border: 1px solid var(--border); flex-shrink: 0;
-    display: grid; place-items: center; font-size: 10px; color: var(--muted);
-  }
-  .cast-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1; }
-  .cast-stats { font-size: 10px; color: var(--muted); line-height: 1.45; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; border: none; background: transparent; }
-  input[type="color"] { width: 100%; height: 28px; padding: 2px; cursor: pointer; }
-
+  .item-card.active { border-color: var(--accent); background: #1f1b10; }
   .status-line { font-size: 11px; color: var(--muted); line-height: 1.4; }
   .status-line.ok { color: #86efac; }
   .status-line.err { color: #fca5a5; }
+  .meter { height: 8px; background: #0c0e13; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); }
+  .progress { height: 6px; background: #0c0e13; border-radius: 999px; overflow: hidden; display: none; }
+  .progress-bar { height: 100%; width: 0%; background: var(--accent); }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.72);
@@ -213,14 +180,13 @@
       <div class="logo">C</div>
       <div>
         <h1>CABANGILE AI 3D FILM CREATOR</h1>
-        <small>Cabangile African Studios · 3D Scene Builder + Import Engine + Libraries</small>
+        <small>Cabangile African Studios · Drama · Presenters · Books · Education · News</small>
       </div>
     </div>
     <div class="top-actions">
-      <button id="btnNewProject" class="ghost">New</button>
-      <button id="btnSaveProject">Save Film</button>
-      <button id="btnLoadProject">Open Film</button>
-      <button id="btnPlayFilm" class="primary">▶ Interpret &amp; Play Film</button>
+      <button id="btnSaveFilm">Save Film</button>
+      <button id="btnOpenFilm">Open Film</button>
+      <button id="btnPlayFilm" class="primary">▶ Play Production</button>
       <button id="btnStopFilm">■ Stop</button>
     </div>
   </header>
@@ -231,294 +197,195 @@
       <div class="hud-top">
         <div class="pill"><span id="dotState" class="dot"></span><span id="hudStatus">Ready · Kitchen</span></div>
         <div class="pill"><span class="dot ok"></span><span id="hudCounts">Chars: 0 · Scenes: 0 · Cast: 2</span></div>
-        <div class="pill"><span id="dotCam" class="dot ok"></span><span id="hudCamera">MODE: DIRECT</span></div>
+        <div class="pill"><span id="dotCam" class="dot ok"></span><span id="hudMode">MODE: DRAMA</span></div>
       </div>
       <div id="subtitleBar" class="subtitle-bar"></div>
+      <div id="tickerBar" class="ticker-wrap"></div>
     </div>
 
     <aside class="sidebar">
       <div class="tabs">
         <button class="tab-btn active" data-tab="script">Script</button>
-        <button class="tab-btn" data-tab="timeline">Timeline</button>
+        <button class="tab-btn" data-tab="studio">Studio</button>
         <button class="tab-btn" data-tab="cast">Cast</button>
         <button class="tab-btn" data-tab="scene">Scene</button>
+        <button class="tab-btn" data-tab="timeline">Beats</button>
         <button class="tab-btn" data-tab="record">Record</button>
       </div>
 
       <!-- SCRIPT TAB -->
       <section class="tab-pane active" id="tab-script">
         <div class="card">
-          <h3><span>Film Script Editor</span><span class="badge b-DIALOGUE">Only Dialogue Spoken</span></h3>
+          <h3><span>Production Script</span><span class="badge b-DIALOGUE">Only Dialogue Spoken</span></h3>
           <textarea id="scriptInput"></textarea>
           <div class="row">
             <button id="btnInterpret" class="primary">Interpret Script</button>
-            <button id="btnLoadTest">Load Kitchen Test</button>
+            <button id="btnLoadDramaTest">Drama Test</button>
           </div>
-          <div id="scriptSummary" class="status-line">Ready to interpret natural screenplay directions.</div>
+          <div id="scriptSummary" class="status-line">Ready.</div>
         </div>
         <div class="card">
-          <h3>Director Camera Mode</h3>
+          <h3>Language &amp; Voice</h3>
           <div class="grid-2">
-            <select id="cameraMode">
-              <option value="AUTO">AUTO (Intelligent Director)</option>
-              <option value="WIDE">Wide Establishing</option>
-              <option value="MEDIUM">Medium Shot</option>
-              <option value="CLOSE">Close-Up</option>
-              <option value="TWO">Two-Shot Conversation</option>
-              <option value="FOLLOW">Follow Active Character</option>
-              <option value="FREE">Free Orbit (Manual)</option>
+            <select id="langSelect">
+              <option value="en">English</option>
+              <option value="zu">isiZulu</option>
             </select>
-            <select id="voiceMode">
+            <select id="voiceEngineSelect">
               <option value="SYNTH_RECORDABLE">Recordable Studio Voices</option>
               <option value="BROWSER_TTS">Browser SpeechSynthesis</option>
             </select>
           </div>
+          <label>Speaking Speed (<span id="rateVal">1.00×</span>)
+            <input id="rngRate" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
+          </label>
         </div>
       </section>
 
-      <!-- TIMELINE TAB -->
-      <section class="tab-pane" id="tab-timeline">
+      <!-- STUDIO TAB: AI PRESENTERS, BOOKS, EDUCATION & NEWS -->
+      <section class="tab-pane" id="tab-studio">
+        <div class="subtabs-3">
+          <button class="subtab-btn active" data-subtab="educate" data-group="studio">Educate</button>
+          <button class="subtab-btn" data-subtab="book" data-group="studio">Books</button>
+          <button class="subtab-btn" data-subtab="news" data-group="studio">News</button>
+        </div>
+
         <div class="card">
-          <h3><span>Performance Timeline</span><span id="beatCount" class="badge b-SCENE">0 beats</span></h3>
-          <div class="row">
-            <button id="btnReplaySelected">Replay Selected</button>
-            <button id="btnPrevBeat">◀ Prev</button>
-            <button id="btnNextBeat">Next ▶</button>
+          <h3>Presenter Assignment</h3>
+          <div class="grid-2">
+            <select id="presenterCharSelect"></select>
+            <select id="presenterRoleSelect">
+              <option value="News Anchor">News Anchor</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Book Presenter">Book Presenter</option>
+              <option value="Educational Instructor">Educational Instructor</option>
+              <option value="Documentary Presenter">Documentary Presenter</option>
+              <option value="Interview Host">Interview Host</option>
+              <option value="Talk Show Presenter">Talk Show Presenter</option>
+              <option value="Product Presenter">Product Presenter</option>
+              <option value="Storyteller">Storyteller</option>
+              <option value="Sports Presenter">Sports Presenter</option>
+            </select>
           </div>
-          <div id="beatEditor" class="card" style="display:none; background:#11141c;">
-            <h3><span>Edit Beat</span><button id="btnCloseBeatEdit" class="ghost" style="padding:2px 6px;">✕</button></h3>
+          <button id="btnAssignPresenter">Assign Presenter &amp; Face Screen</button>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="subpane active" id="sub-educate">
+          <div class="card">
+            <h3>Educational Presentation Generator</h3>
+            <select id="eduSubject">
+              <option value="science">Science (3D Solar System)</option>
+              <option value="math">Mathematics (Ratios &amp; Area)</option>
+              <option value="agriculture">Agriculture (Soil &amp; Crops)</option>
+              <option value="history">African History &amp; Culture</option>
+              <option value="finance">Financial Literacy</option>
+              <option value="health">Health Education</option>
+            </select>
+            <button id="btnGenEdu" class="primary">Generate Lesson Script &amp; 3D Visuals</button>
+            <div class="status-line">Generates structured dialogue + VISUAL screen cues + 3D demonstrations.</div>
+          </div>
+        </div>
+
+        <!-- BOOK READING -->
+        <div class="subpane" id="sub-book">
+          <div class="card">
+            <h3>Book Reading &amp; Presentation</h3>
+            <input id="bookFile" type="file" accept=".txt,.md,.pdf,.epub,.docx" />
+            <input id="bookTitle" type="text" placeholder="Book title (owned / permitted)" />
+            <textarea id="bookPassage" rows="4" placeholder="Paste an owned or permitted passage, summary, or chapter excerpt..."></textarea>
+            <button id="btnGenBook" class="primary">Build Book Presentation</button>
+            <div class="status-line">Shows a virtual book in the presenter's hand and displays the passage on the studio screen. Respect copyright.</div>
+          </div>
+        </div>
+
+        <!-- NEWS BROADCASTING -->
+        <div class="subpane" id="sub-news">
+          <div class="card">
+            <h3>News Broadcasting Studio</h3>
             <div class="grid-2">
-              <label>Type
-                <select id="editBeatType">
-                  <option value="ACTION">ACTION</option>
-                  <option value="GESTURE">GESTURE</option>
-                  <option value="EXPRESSION">EXPRESSION</option>
-                  <option value="DIALOGUE">DIALOGUE (Spoken)</option>
-                  <option value="CAMERA">CAMERA</option>
-                  <option value="SCENE">SCENE</option>
-                </select>
-              </label>
-              <label>Character
-                <input id="editBeatChar" type="text" />
-              </label>
+              <input id="newsSource" type="text" placeholder="Source (e.g. SABC News)" />
+              <input id="newsDate" type="text" placeholder="Date (e.g. 2026-12-28)" />
             </div>
-            <label>Text / Instruction
-              <input id="editBeatText" type="text" />
+            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
+              <input id="chkBreaking" type="checkbox" /> Breaking News Banner
             </label>
-            <button id="btnSaveBeatEdit" class="ok">Update Beat</button>
+            <textarea id="newsArticle" rows="4" placeholder="Paste supplied news facts (never invented)..."></textarea>
+            <input id="newsImageFile" type="file" accept="image/*" />
+            <button id="btnGenNews" class="primary">Generate Broadcast + 2-Anchor Desk</button>
           </div>
-          <div id="timelineList" class="timeline-list"></div>
         </div>
       </section>
 
       <!-- CAST TAB -->
       <section class="tab-pane" id="tab-cast">
         <div class="subtabs">
-          <button class="subtab-btn active" data-subtab="library" data-group="cast">CHARACTER LIBRARY (<span id="libCountBtn">0</span>)</button>
+          <button class="subtab-btn active" data-subtab="library" data-group="cast">LIBRARY (<span id="libCountBtn">0</span>)</button>
           <button class="subtab-btn" data-subtab="scenecast" data-group="cast">SCENE CAST (<span id="sceneCountBtn">2</span>)</button>
         </div>
-
         <div class="subpane active" id="sub-library">
           <div class="card">
-            <h3><span>Import 3D Character (IndexedDB)</span><span class="badge b-ACTION">Auto-Fit</span></h3>
+            <h3><span>Import 3D Character</span><span class="badge b-ACTION">IndexedDB</span></h3>
             <div class="grid-2">
-              <label>Character Name
-                <input id="importName" type="text" placeholder="Auto from filename" />
-              </label>
-              <label>Size Preset
-                <select id="importPreset">
-                  <option value="adult">Adult (1.70 m)</option>
-                  <option value="tall">Tall (1.95 m)</option>
-                  <option value="short">Short (1.45 m)</option>
-                  <option value="child">Child (1.15 m)</option>
-                  <option value="baby">Baby (0.72 m)</option>
-                  <option value="custom">Custom Height</option>
-                </select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label>Custom Height (m)
-                <input id="importCustomHeight" type="number" step="0.05" min="0.2" max="4.0" value="1.70" />
-              </label>
-              <label style="flex-direction:row; align-items:center; gap:6px; padding-top:16px; color:var(--text);">
-                <input id="chkAutoAddScene" type="checkbox" checked /> Add to Scene after Save
-              </label>
+              <select id="importPreset">
+                <option value="adult">Adult (1.70 m)</option>
+                <option value="tall">Tall (1.95 m)</option>
+                <option value="short">Short (1.45 m)</option>
+                <option value="child">Child (1.15 m)</option>
+                <option value="baby">Baby (0.72 m)</option>
+              </select>
+              <input id="importName" type="text" placeholder="Character name" />
             </div>
             <input id="importFile" type="file" accept=".glb,.gltf,.fbx" />
             <div id="importProgressWrap" class="progress"><div id="importProgressBar" class="progress-bar"></div></div>
-            <div id="importStatus" class="status-line">Saved permanently in IndexedDB on this browser &amp; device.</div>
+            <div id="importStatus" class="status-line">Saved permanently in IndexedDB.</div>
           </div>
-
           <div class="card">
             <h3><span>Saved Characters</span><span id="storageUsage" class="badge b-SCENE">Storage...</span></h3>
-            <div class="row">
-              <button id="btnExportBackup">Export Backup</button>
-              <button id="btnImportBackup">Import Backup</button>
-              <input id="backupFile" type="file" accept=".json" style="display:none;" />
-            </div>
             <div id="libraryList" class="timeline-list"></div>
           </div>
         </div>
-
         <div class="subpane" id="sub-scenecast">
           <div class="card">
-            <h3><span>Active Scene Cast</span><span id="castCount" class="badge b-SCENE">2 in scene</span></h3>
+            <h3>Active Scene Cast</h3>
             <div id="castList" class="timeline-list"></div>
           </div>
         </div>
       </section>
 
-      <!-- SCENE TAB: SCENE BUILDER, IMPORT ENGINE & SCENE LIBRARY -->
+      <!-- SCENE TAB -->
       <section class="tab-pane" id="tab-scene">
-        <div class="subtabs-3">
-          <button class="subtab-btn active" data-subtab="scenelib" data-group="scene">LIBRARY (<span id="sceneLibCountBtn">0</span>)</button>
-          <button class="subtab-btn" data-subtab="builder" data-group="scene">BUILDER</button>
-          <button class="subtab-btn" data-subtab="render" data-group="scene">LIGHT/GFX</button>
-        </div>
-
-        <!-- SUBPANE: SCENE LIBRARY & IMPORT -->
-        <div class="subpane active" id="sub-scenelib">
-          <div class="card">
-            <h3><span>Built-In Presets</span></h3>
-            <div class="grid-2">
-              <select id="envSelect">
-                <option value="kitchen">African Family Kitchen</option>
-                <option value="living">Living Room</option>
-                <option value="yard">House &amp; Yard</option>
-                <option value="street">Street &amp; Shop</option>
-                <option value="restaurant">Restaurant</option>
-                <option value="school">School Classroom</option>
-                <option value="office">Office</option>
-                <option value="outdoor">Outdoor Park</option>
-              </select>
-              <button id="btnResetProps">Reset Props</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3><span>Import Complete 3D Scene</span><span class="badge b-ACTION">GLB / GLTF / FBX</span></h3>
-            <input id="sceneImportName" type="text" placeholder="Scene name (e.g. Auntie Kitchen)" />
-            <input id="sceneImportFile" type="file" accept=".glb,.gltf,.fbx" />
-            <div id="sceneProgressWrap" class="progress"><div id="sceneProgressBar" class="progress-bar"></div></div>
-            <div id="sceneImportStatus" class="status-line">Auto-fits bounds, detects floor level, centers environment &amp; saves permanently to IndexedDB.</div>
-          </div>
-
-          <div class="card">
-            <h3><span>Save Current Scene to Library</span></h3>
-            <div class="row">
-              <input id="saveSceneName" type="text" placeholder="My Custom Kitchen" style="flex:1;" />
-              <button id="btnSaveSceneLib" class="primary">Save Scene</button>
-            </div>
-            <div class="row">
-              <button id="btnExportSceneLib">Export Scenes JSON</button>
-              <button id="btnImportSceneLib">Import Scenes JSON</button>
-              <input id="sceneBackupFile" type="file" accept=".json" style="display:none;" />
-            </div>
-            <div id="sceneLibraryList" class="timeline-list"></div>
+        <div class="card">
+          <h3>3D Environments &amp; Studios</h3>
+          <select id="envSelect">
+            <option value="kitchen">African Family Kitchen</option>
+            <option value="news_studio">Television News Studio</option>
+            <option value="classroom">Classroom</option>
+            <option value="lecture">University Lecture Room</option>
+            <option value="library">Library / Book Studio</option>
+            <option value="lab">Science Laboratory</option>
+            <option value="museum">African Cultural Museum</option>
+            <option value="conference">Business Conference Room</option>
+            <option value="interview">Interview Studio</option>
+            <option value="documentary">Documentary Set</option>
+          </select>
+          <div class="row">
+            <button id="btnResetProps">Reset Props</button>
+            <button id="btnSaveSceneLib">Save to Scene Library</button>
           </div>
         </div>
-
-        <!-- SUBPANE: BUILD-FROM-SCRATCH SCENE BUILDER -->
-        <div class="subpane" id="sub-builder">
-          <div class="card">
-            <h3><span>Edit Mode &amp; Gizmo</span><span id="builderSelBadge" class="badge b-ACTION">No Selection</span></h3>
-            <div class="grid-3">
-              <button id="btnModeDirect" class="active-tool">Direct Cast</button>
-              <button id="btnModeTranslate">Move</button>
-              <button id="btnModeRotate">Rotate</button>
-            </div>
-            <div class="grid-3">
-              <button id="btnModeScale">Scale</button>
-              <button id="btnUndo">↶ Undo</button>
-              <button id="btnRedo">↷ Redo</button>
-            </div>
-            <div class="row">
-              <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
-                <input id="chkGridSnap" type="checkbox" checked /> Grid Snap (0.25m)
-              </label>
-              <button id="btnClearCustomObjs" class="ghost" style="margin-left:auto;">Clear Built</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3><span>Add 3D Objects (Build From Scratch)</span></h3>
-            <div class="grid-3">
-              <button data-spawn="floor">Floor</button>
-              <button data-spawn="wall">Wall</button>
-              <button data-spawn="ceiling">Ceiling</button>
-              <button data-spawn="door">Door</button>
-              <button data-spawn="window">Window</button>
-              <button data-spawn="stairs">Stairs</button>
-              <button data-spawn="roof">Roof</button>
-              <button data-spawn="cabinet">Cabinet</button>
-              <button data-spawn="table">Table</button>
-              <button data-spawn="chair">Chair</button>
-              <button data-spawn="bed">Bed</button>
-              <button data-spawn="sofa">Sofa</button>
-              <button data-spawn="appliance">Fridge/Stove</button>
-              <button data-spawn="tree">Tree</button>
-              <button data-spawn="decor">Plant/Decor</button>
-            </div>
-          </div>
-
-          <div class="card" id="objInspector" style="display:none;">
-            <h3><span>Selected Object Inspector</span><span id="objLockBadge" class="badge b-SCENE">Unlocked</span></h3>
-            <div class="grid-2">
-              <label>Name <input id="inspName" type="text" /></label>
-              <label>Color <input id="inspColor" type="color" value="#8b5cf6" /></label>
-            </div>
-            <label>Replace Texture (Image)
-              <input id="inspTex" type="file" accept="image/*" />
-            </label>
-            <div class="row">
-              <button id="btnInspFloor">Align to Floor</button>
-              <button id="btnInspDup">Duplicate</button>
-              <button id="btnInspToggleDoor">Open/Close Door</button>
-            </div>
-            <div class="row">
-              <button id="btnInspHide">Hide / Show</button>
-              <button id="btnInspLock">Lock / Unlock</button>
-              <button id="btnInspDel" class="danger">Delete</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3><span>Scene Objects</span><span id="objCountBadge" class="badge b-SCENE">0 custom</span></h3>
-            <div id="builderObjList" class="timeline-list"></div>
-          </div>
+        <div class="card">
+          <h3>Import 3D Environment (GLB / GLTF / FBX)</h3>
+          <input id="sceneImportFile" type="file" accept=".glb,.gltf,.fbx" />
+          <div id="sceneLibraryList" class="timeline-list"></div>
         </div>
+      </section>
 
-        <!-- SUBPANE: LIGHTING & PERFORMANCE -->
-        <div class="subpane" id="sub-render">
-          <div class="card">
-            <h3><span>Lighting Presets</span></h3>
-            <div class="grid-3">
-              <button data-light="day" class="active-tool">Day</button>
-              <button data-light="golden">Golden</button>
-              <button data-light="night">Night</button>
-            </div>
-            <label>Sun / Key Intensity
-              <input id="rngSun" type="range" min="0.1" max="3.0" step="0.05" value="1.6" />
-            </label>
-            <label>Ambient Intensity
-              <input id="rngHemi" type="range" min="0.1" max="2.0" step="0.05" value="0.95" />
-            </label>
-            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
-              <input id="chkShadows" type="checkbox" checked /> Enable Dynamic Shadows
-            </label>
-            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
-              <input id="chkGrid" type="checkbox" checked /> Show Builder Grid
-            </label>
-          </div>
-          <div class="card">
-            <h3><span>Quality &amp; Android Performance</span></h3>
-            <div class="grid-3">
-              <button data-gfx="high">HIGH</button>
-              <button data-gfx="medium" class="active-tool">MEDIUM</button>
-              <button data-gfx="low">LOW</button>
-            </div>
-            <div id="gfxStatus" class="status-line">MEDIUM preset: balanced pixel ratio &amp; shadows for Android/Termux.</div>
-          </div>
+      <!-- TIMELINE / BEATS TAB -->
+      <section class="tab-pane" id="tab-timeline">
+        <div class="card">
+          <h3><span>Performance Beats</span><span id="beatCount" class="badge b-SCENE">0</span></h3>
+          <div id="timelineList" class="timeline-list"></div>
         </div>
       </section>
 
@@ -527,54 +394,37 @@
         <div class="card">
           <h3><span>Voice-to-Video Recording</span><span id="recStateBadge" class="badge b-SCENE">Idle</span></h3>
           <div class="grid-2">
-            <button id="btnStartRec" class="danger">● Start Film Recording</button>
-            <button id="btnStopRec" disabled>■ Stop &amp; Save Film</button>
-            <button id="btnPauseRec" disabled>❚❚ Pause Recording</button>
-            <button id="btnResumeRec" disabled>▶ Resume Recording</button>
+            <button id="btnStartRec" class="danger">● Start Recording</button>
+            <button id="btnStopRec" disabled>■ Stop &amp; Save</button>
+            <button id="btnPauseRec" disabled>❚❚ Pause</button>
+            <button id="btnResumeRec" disabled>▶ Resume</button>
           </div>
           <div class="row">
-            <label style="flex-direction:row; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
-              <input id="chkMic" type="checkbox" /> Include Optional Microphone
+            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
+              <input id="chkMic" type="checkbox" /> Optional Mic
             </label>
-            <button id="btnTestAudio">🔊 Voice/Audio Test</button>
+            <button id="btnTestAudio">🔊 Audio Test</button>
+            <button id="btnShowFfmpeg" class="ghost">FFmpeg MP4</button>
           </div>
-          <label>Live Audio Peak Meter
-            <div class="meter"><div id="audioMeter" class="meter-fill"></div></div>
-          </label>
+          <div class="meter"><div id="audioMeter" class="meter-fill"></div></div>
           <div class="row">
-            <span id="badgeVTrack" class="badge b-REVIEW">Video Track: Waiting</span>
-            <span id="badgeATrack" class="badge b-REVIEW">Audio Track: Waiting</span>
-            <span id="badgeFormat" class="badge b-CAMERA">Format: Auto</span>
+            <span id="badgeVTrack" class="badge b-ACTION">Video: Waiting</span>
+            <span id="badgeATrack" class="badge b-DIALOGUE">Audio: Waiting</span>
           </div>
-          <div id="recStatus" class="status-line">Uses Web Audio API + MediaStreamAudioDestinationNode + MediaRecorder.</div>
-          <button id="btnShowFfmpeg" class="ghost">Show Termux FFmpeg MP4 Command</button>
+          <div id="recStatus" class="status-line">Captures canvas + Web Audio character voices.</div>
         </div>
       </section>
     </aside>
   </div>
 </div>
 
-<!-- FFmpeg Modal -->
 <div id="ffmpegModal" class="modal-backdrop">
   <div class="modal">
-    <h3 style="margin:0; color:var(--accent-2); font-size:14px;">Convert Exported WebM to H.264 MP4 (Termux)</h3>
-    <div class="status-line">Run this in Termux on Android to convert your downloaded WebM into a universally playable MP4:</div>
+    <h3 style="margin:0; color:var(--accent-2);">Convert WebM to H.264 MP4 (Termux)</h3>
     <pre id="ffmpegCmd"></pre>
     <div class="row" style="justify-content:flex-end;">
-      <button id="btnCopyFfmpeg" class="primary">Copy Command</button>
+      <button id="btnCopyFfmpeg" class="primary">Copy</button>
       <button id="btnCloseFfmpeg">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div id="deleteModal" class="modal-backdrop">
-  <div class="modal">
-    <h3 style="margin:0; color:#fca5a5; font-size:14px;">Permanently Delete Item?</h3>
-    <div id="deleteWarning" class="status-line"></div>
-    <div class="row" style="justify-content:flex-end;">
-      <button id="btnCancelDelete">Cancel</button>
-      <button id="btnConfirmDelete" class="danger">Delete Permanently</button>
     </div>
   </div>
 </div>
@@ -582,64 +432,9 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-// =========================================================================
-// 1. INDEXEDDB (CHARACTERS + SCENES PERMANENT STORAGE)
-// =========================================================================
-const DB_NAME = 'CabangileStudioDB';
-const DB_VER = 2;
-const STORE_CHARS = 'characters';
-const STORE_SCENES = 'scenes';
-let idb = null;
-
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
-    req.onupgradeneeded = e => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(STORE_CHARS)) db.createObjectStore(STORE_CHARS, { keyPath: 'id' });
-      if (!db.objectStoreNames.contains(STORE_SCENES)) db.createObjectStore(STORE_SCENES, { keyPath: 'id' });
-    };
-    req.onsuccess = () => { idb = req.result; resolve(idb); };
-    req.onerror = () => reject(req.error);
-  });
-}
-
-const idbPut = (store, rec) => new Promise((res, rej) => {
-  const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).put(rec);
-  tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
-});
-const idbGetAll = (store) => new Promise((res, rej) => {
-  const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).getAll();
-  req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error);
-});
-const idbGet = (store, id) => new Promise((res, rej) => {
-  const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).get(id);
-  req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
-});
-const idbDelete = (store, id) => new Promise((res, rej) => {
-  const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).delete(id);
-  tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
-});
-
-async function updateStorageBadge() {
-  const el = document.getElementById('storageUsage');
-  try {
-    if (navigator.storage?.estimate) {
-      const est = await navigator.storage.estimate();
-      el.textContent = `Used: ${((est.usage || 0) / 1024 / 1024).toFixed(2)} MB`;
-      return;
-    }
-  } catch {}
-  el.textContent = 'IndexedDB Active';
-}
-
-// =========================================================================
-// 2. THREE.JS SCENE, LIGHTS, GRID & TRANSFORM CONTROLS
-// =========================================================================
 const DEFAULT_SCRIPT = `Auntie Bubbles walks to the sink and picks up a dirty plate.
 
 Auntie Bubbles: Yoh! Who keeps bringing dirty plates into my kitchen?
@@ -658,739 +453,225 @@ Uncle Mdu: Which chicken, Auntie?
 
 Auntie Bubbles shakes her head and laughs.`;
 
-const PRESET_HEIGHTS = { adult: 1.70, tall: 1.95, short: 1.45, child: 1.15, baby: 0.72, custom: 1.70 };
+const PRESET_HEIGHTS = { adult: 1.70, tall: 1.95, short: 1.45, child: 1.15, baby: 0.72 };
 
+// IndexedDB
+const DB_NAME = 'CabangileStudioDB';
+const STORE_CHARS = 'characters';
+const STORE_SCENES = 'scenes';
+let idb = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_CHARS)) db.createObjectStore(STORE_CHARS, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(STORE_SCENES)) db.createObjectStore(STORE_SCENES, { keyPath: 'id' });
+    };
+    req.onsuccess = () => { idb = req.result; resolve(idb); };
+    req.onerror = () => reject(req.error);
+  });
+}
+const idbPut = (store, rec) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).put(rec); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
+const idbGetAll = (store) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).getAll(); req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); });
+const idbGet = (store, id) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).get(id); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); });
+const idbDelete = (store, id) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
+
+// Three.js Setup
 const canvas = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#181c26');
-
 const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.05, 100);
-camera.position.set(0, 2.5, 6.6);
+camera.position.set(0, 2.35, 6.4);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.target.set(0, 1.05, 0);
+controls.target.set(0, 1.15, -0.4);
 controls.maxPolarAngle = Math.PI * 0.49;
 
-const transformControls = new TransformControls(camera, canvas);
-transformControls.addEventListener('dragging-changed', e => { controls.enabled = !e.value; });
-scene.add(transformControls);
-
-const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x30364a, 0.95);
-scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.6);
+scene.add(new THREE.HemisphereLight(0xfff5e4, 0x30364a, 0.95));
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.5);
 sunLight.position.set(5, 8, 5);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024, 1024);
 scene.add(sunLight);
-const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0.45);
-fillLight.position.set(-5, 3, -3);
-scene.add(fillLight);
 
-const gridHelper = new THREE.GridHelper(16, 32, 0x4b5563, 0x262d3d);
-gridHelper.position.y = 0.005;
-scene.add(gridHelper);
+const envGroup = new THREE.Group();
+const importedEnvGroup = new THREE.Group();
+const studioScreenGroup = new THREE.Group();
+const solarGroup = new THREE.Group();
+scene.add(envGroup, importedEnvGroup, studioScreenGroup, solarGroup);
+solarGroup.visible = false;
 
-const envGroup = new THREE.Group();          // built-in preset environment
-const importedEnvGroup = new THREE.Group();  // imported GLB/GLTF/FBX environment
-const builderGroup = new THREE.Group();      // user-built scratch objects
-scene.add(envGroup, importedEnvGroup, builderGroup);
-
-const props = { dirtyPlate: null, chickenPlate: null };
-const locations = {
-  auntieStart: new THREE.Vector3(-0.75, 0, -0.15),
-  uncleStart: new THREE.Vector3(2.9, 0, -0.45)
-};
-
-const makeMat = (color, roughness = 0.8, metalness = 0.05) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const makeMat = (color, roughness = 0.75) => new THREE.MeshStandardMaterial({ color, roughness });
 function addBox(parent, w, h, d, color, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), makeMat(color));
-  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-  parent.add(m); return m;
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
 }
 function disposeGroup(group) {
   while (group.children.length > 0) {
-    const child = group.children[0];
-    group.remove(child);
-    child.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(m => {
-          if (m.map) m.map.dispose();
-          m.dispose();
-        });
-      }
-    });
+    const c = group.children[0]; group.remove(c);
+    c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); } });
   }
 }
 
+// Presentation Screen Canvas Texture
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 1024; screenCanvas.height = 576;
+const screenCtx = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawPresentationScreen({ title = 'CABANGILE STUDIO', subtitle = '', body = '', badge = 'LIVE', breaking = false, image = null }) {
+  screenCtx.fillStyle = '#0f172a';
+  screenCtx.fillRect(0, 0, 1024, 576);
+  if (image) {
+    screenCtx.globalAlpha = 0.35;
+    screenCtx.drawImage(image, 0, 0, 1024, 576);
+    screenCtx.globalAlpha = 1;
+  }
+  screenCtx.fillStyle = breaking ? '#dc2626' : '#f59e0b';
+  screenCtx.fillRect(0, 0, 1024, 68);
+  screenCtx.fillStyle = breaking ? '#fff' : '#111';
+  screenCtx.font = 'bold 28px system-ui, sans-serif';
+  screenCtx.fillText(`${badge}: ${title}`, 32, 44);
+
+  screenCtx.fillStyle = '#f8fafc';
+  screenCtx.font = 'bold 34px system-ui, sans-serif';
+  screenCtx.fillText(subtitle, 36, 130);
+
+  screenCtx.fillStyle = '#cbd5e1';
+  screenCtx.font = '26px system-ui, sans-serif';
+  const words = (body || '').split(/\s+/);
+  let line = '', y = 195;
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (screenCtx.measureText(test).width > 940) {
+      screenCtx.fillText(line, 36, y); line = w + ' '; y += 38;
+      if (y > 520) break;
+    } else line = test;
+  }
+  screenCtx.fillText(line, 36, y);
+  screenTex.needsUpdate = true;
+}
+drawPresentationScreen({ title: 'CABANGILE AFRICAN STUDIOS', subtitle: 'Ready for Drama, Books, Education & News', body: 'Select a Studio mode or press Play Production.' });
+
+function buildPresentationScreen3D() {
+  disposeGroup(studioScreenGroup);
+  addBox(studioScreenGroup, 4.4, 2.55, 0.14, 0x1e293b, 0, 2.0, -2.55);
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.15, 2.3), new THREE.MeshBasicMaterial({ map: screenTex }));
+  screenMesh.position.set(0, 2.0, -2.47);
+  studioScreenGroup.add(screenMesh);
+}
+buildPresentationScreen3D();
+
+// 3D Solar System Demonstration
+function buildSolarSystem() {
+  disposeGroup(solarGroup);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+  sun.position.set(0, 1.85, -1.6); solarGroup.add(sun);
+  const planets = [
+    { r: 0.07, d: 0.65, c: 0x94a3b8, s: 1.8 },
+    { r: 0.11, d: 1.05, c: 0xf97316, s: 1.2 },
+    { r: 0.12, d: 1.48, c: 0x3b82f6, s: 0.85 },
+    { r: 0.18, d: 1.98, c: 0xd97706, s: 0.5 }
+  ];
+  solarGroup.userData.planets = planets.map(p => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 12, 10), makeMat(p.c));
+    solarGroup.add(m);
+    return { ...p, mesh: m, angle: Math.random() * 6 };
+  });
+}
+buildSolarSystem();
+
+// Environments & Studio Sets
+const props = { dirtyPlate: null, chickenPlate: null, bookProp: null };
 let currentEnv = 'kitchen';
-let importedSceneMeta = null; // { id, name, ext, fileName, sizeBytes, buffer, origDims }
 
 function buildEnvironment(type = 'kitchen') {
   currentEnv = type;
   disposeGroup(envGroup);
-  props.dirtyPlate = null;
-  props.chickenPlate = null;
-
-  if (type === 'none') {
-    document.getElementById('hudStatus').textContent = 'Ready · Custom Scene';
-    return;
-  }
+  props.dirtyPlate = null; props.chickenPlate = null; props.bookProp = null;
 
   const floorColors = {
-    kitchen: 0x8b6b4a, living: 0x6f4e37, yard: 0x4b7f3e, street: 0x3b3f46,
-    restaurant: 0x5c3a21, school: 0xb6a388, office: 0x475569, outdoor: 0x3f7d3a
+    kitchen: 0x8b6b4a, news_studio: 0x1e293b, classroom: 0xb6a388, lecture: 0x5c3a21,
+    library: 0x4a3222, lab: 0xdbeafe, museum: 0x78350f, conference: 0x334155,
+    interview: 0x27272a, documentary: 0x3f6212
   };
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), makeMat(floorColors[type] || 0x777777, 0.9));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), makeMat(floorColors[type] || 0x555555, 0.9));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; envGroup.add(floor);
 
+  addBox(envGroup, 10, 3.8, 0.2, type === 'news_studio' ? 0x0f172a : 0xe8dcc8, 0, 1.9, -2.85);
+
   if (type === 'kitchen') {
-    scene.background = new THREE.Color('#232028');
-    addBox(envGroup, 10, 3.6, 0.2, 0xf3e5d0, 0, 1.8, -2.8);
-    addBox(envGroup, 0.2, 3.6, 6, 0xe8d5bc, -4.9, 1.8, 0.1);
-    addBox(envGroup, 0.2, 3.6, 6, 0xe8d5bc, 4.9, 1.8, 0.1);
-    addBox(envGroup, 0.12, 2.25, 1.15, 0x5c3317, 4.78, 1.125, -0.5);
-    addBox(envGroup, 1.8, 1.2, 0.08, 0x8ecae6, 1.4, 2.0, -2.68);
-    addBox(envGroup, 3.4, 0.88, 0.85, 0x6b4423, -2.1, 0.44, -2.28);
-    addBox(envGroup, 3.45, 0.06, 0.9, 0xd8d2c5, -2.1, 0.91, -2.28);
-    addBox(envGroup, 0.78, 0.08, 0.52, 0x7b8794, -2.1, 0.92, -2.25);
-    addBox(envGroup, 0.9, 0.9, 0.8, 0x2c323c, -0.2, 0.45, -2.28);
+    addBox(envGroup, 3.2, 0.88, 0.82, 0x6b4423, -2.1, 0.44, -2.28);
     addBox(envGroup, 1.8, 0.08, 1.0, 0x8d5524, 0.55, 0.78, -0.45);
-    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, -0.2, 0.39, -0.82);
-    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, 1.3, 0.39, -0.82);
-    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, -0.2, 0.39, -0.08);
-    addBox(envGroup, 0.1, 0.78, 0.1, 0x5c3317, 1.3, 0.39, -0.08);
-
-    const dirtyPlate = new THREE.Group();
-    dirtyPlate.add(
-      new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.035, 18), makeMat(0xd6d3c4, 0.6)),
-      new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.038, 12), makeMat(0x8b4513, 0.9))
-    );
-    envGroup.add(dirtyPlate); props.dirtyPlate = dirtyPlate;
-
-    const chickenPlate = new THREE.Group();
-    const chicken = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), makeMat(0xb45309, 0.7));
-    chicken.scale.set(1.25, 0.75, 0.95); chicken.position.y = 0.08;
-    chickenPlate.add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.04, 18), makeMat(0xf8fafc, 0.4)), chicken);
-    envGroup.add(chickenPlate); props.chickenPlate = chickenPlate;
-    resetProps();
-  } else if (type === 'living') {
-    scene.background = new THREE.Color('#201e2b');
-    addBox(envGroup, 10, 3.6, 0.2, 0xe6d7c3, 0, 1.8, -2.8);
-    addBox(envGroup, 2.8, 0.55, 1.0, 0x7c2d12, -1.2, 0.275, -1.8);
-    addBox(envGroup, 1.5, 0.08, 0.9, 0x5c3a21, 0.1, 0.45, -0.35);
-  } else if (type === 'yard') {
-    scene.background = new THREE.Color('#6db3f2');
-    addBox(envGroup, 6.2, 3.2, 3.2, 0xf2dfc4, -0.5, 1.6, -4.1);
-    addBox(envGroup, 6.8, 0.5, 3.8, 0x8b2e2e, -0.5, 3.4, -4.1);
-  } else if (type === 'street') {
-    scene.background = new THREE.Color('#78a9d6');
-    addBox(envGroup, 18, 0.04, 3.8, 0x262930, 0, 0.02, 1.8);
-    addBox(envGroup, 4.2, 3.3, 3.0, 0xeab308, -2.8, 1.65, -3.5);
-  } else if (type === 'restaurant') {
-    scene.background = new THREE.Color('#1f181a');
-    addBox(envGroup, 10, 3.6, 0.2, 0x5c2c2c, 0, 1.8, -2.8);
-    addBox(envGroup, 1.6, 0.08, 1.0, 0xfef3c7, 0, 0.78, -0.4);
-  } else if (type === 'school') {
-    scene.background = new THREE.Color('#cbd5e1');
-    addBox(envGroup, 10, 3.6, 0.2, 0xf1f5f9, 0, 1.8, -2.8);
-    addBox(envGroup, 3.6, 1.4, 0.08, 0x14532d, 0, 1.9, -2.66);
-  } else if (type === 'office') {
-    scene.background = new THREE.Color('#1e293b');
-    addBox(envGroup, 10, 3.6, 0.2, 0x334155, 0, 1.8, -2.8);
-    addBox(envGroup, 2.4, 0.08, 1.0, 0x64748b, 0, 0.78, -1.3);
+    props.dirtyPlate = addBox(envGroup, 0.3, 0.04, 0.3, 0xd6d3c4, -2.1, 0.92, -2.22);
+    props.chickenPlate = addBox(envGroup, 0.36, 0.08, 0.36, 0xb45309, 0.55, 0.86, -0.45);
+  } else if (type === 'news_studio') {
+    addBox(envGroup, 3.8, 0.95, 0.9, 0x111827, 0, 0.475, -0.65);
+    addBox(envGroup, 3.85, 0.08, 0.95, 0xf59e0b, 0, 0.96, -0.65);
   } else {
-    scene.background = new THREE.Color('#87ceeb');
+    addBox(envGroup, 2.6, 0.78, 0.85, 0x475569, 0, 0.39, -0.75);
   }
+
+  // Virtual Book prop (hidden until Book Reading mode)
+  props.bookProp = addBox(envGroup, 0.28, 0.05, 0.2, 0xfef3c7, 0, -5, 0);
+  props.bookProp.visible = false;
   document.getElementById('hudStatus').textContent = `Ready · ${type.toUpperCase()}`;
-  updateAllCastGround();
 }
 
-function resetProps() {
-  if (props.dirtyPlate) {
-    if (props.dirtyPlate.parent !== envGroup) envGroup.add(props.dirtyPlate);
-    props.dirtyPlate.position.set(-2.1, 0.98, -2.22);
-  }
-  if (props.chickenPlate) {
-    if (props.chickenPlate.parent !== envGroup) envGroup.add(props.chickenPlate);
-    props.chickenPlate.position.set(0.55, 0.85, -0.45);
-  }
-}
-
-// =========================================================================
-// 3. BUILD-FROM-SCRATCH SCENE BUILDER, UNDO/REDO & INSPECTOR
-// =========================================================================
-const builderObjects = new Map(); // id -> { id, type, name, obj, color, locked, doorOpen }
-let selectedBuilderId = null;
-const undoStack = [];
-const redoStack = [];
-
-const SPAWN_SPECS = {
-  floor:     { label: 'Floor',    w: 4.0, h: 0.12, d: 4.0, color: '#6b7280', y: 0.06 },
-  wall:      { label: 'Wall',     w: 3.6, h: 2.6,  d: 0.18, color: '#e5d5be', y: 1.3 },
-  ceiling:   { label: 'Ceiling',  w: 4.0, h: 0.15, d: 4.0, color: '#f8fafc', y: 2.7 },
-  door:      { label: 'Door',     w: 1.0, h: 2.1,  d: 0.1, color: '#78350f', y: 1.05 },
-  window:    { label: 'Window',   w: 1.4, h: 1.0,  d: 0.08, color: '#7dd3fc', y: 1.5 },
-  stairs:    { label: 'Stairs',   w: 1.4, h: 1.2,  d: 2.0, color: '#9ca3af', y: 0.6 },
-  roof:      { label: 'Roof',     w: 4.4, h: 0.6,  d: 4.4, color: '#991b1b', y: 3.1 },
-  cabinet:   { label: 'Cabinet',  w: 1.6, h: 0.9,  d: 0.7, color: '#7c2d12', y: 0.45 },
-  table:     { label: 'Table',    w: 1.6, h: 0.78, d: 0.9, color: '#92400e', y: 0.39 },
-  chair:     { label: 'Chair',    w: 0.5, h: 0.9,  d: 0.5, color: '#b45309', y: 0.45 },
-  bed:       { label: 'Bed',      w: 1.8, h: 0.65, d: 2.1, color: '#3b82f6', y: 0.325 },
-  sofa:      { label: 'Sofa',     w: 2.2, h: 0.85, d: 0.9, color: '#be123c', y: 0.425 },
-  appliance: { label: 'Fridge',   w: 0.85, h: 1.85, d: 0.8, color: '#cbd5e1', y: 0.925 },
-  tree:      { label: 'Tree',     w: 1.4, h: 2.8,  d: 1.4, color: '#15803d', y: 1.4 },
-  decor:     { label: 'Plant',    w: 0.5, h: 0.85, d: 0.5, color: '#22c55e', y: 0.425 }
-};
-
-function snapshotBuilder() {
-  return Array.from(builderObjects.values()).map(o => ({
-    id: o.id, type: o.type, name: o.name, color: o.color,
-    locked: o.locked, visible: o.obj.visible, doorOpen: !!o.doorOpen,
-    px: o.obj.position.x, py: o.obj.position.y, pz: o.obj.position.z,
-    rx: o.obj.rotation.x, ry: o.obj.rotation.y, rz: o.obj.rotation.z,
-    sx: o.obj.scale.x, sy: o.obj.scale.y, sz: o.obj.scale.z
-  }));
-}
-
-function pushUndo() {
-  undoStack.push(JSON.stringify(snapshotBuilder()));
-  if (undoStack.length > 25) undoStack.shift();
-  redoStack.length = 0;
-}
-
-function restoreBuilderFromArray(arr) {
-  transformControls.detach();
-  disposeGroup(builderGroup);
-  builderObjects.clear();
-  selectedBuilderId = null;
-  (arr || []).forEach(d => spawnBuilderObject(d.type, d, false));
-  renderBuilderList();
-}
-
-function spawnBuilderObject(type, data = null, recordUndo = true) {
-  if (recordUndo) pushUndo();
-  const sp = SPAWN_SPECS[type] || SPAWN_SPECS.table;
-  const color = data?.color || sp.color;
-  const group = new THREE.Group();
-
-  if (type === 'tree') {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.5, 10), makeMat(0x5c4033));
-    trunk.position.y = -0.65; trunk.castShadow = true; group.add(trunk);
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), makeMat(color));
-    crown.position.y = 0.45; crown.castShadow = true; crown.userData.tintable = true; group.add(crown);
-  } else if (type === 'roof') {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(Math.max(sp.w, sp.d) * 0.72, sp.h + 1.0, 4), makeMat(color));
-    cone.rotation.y = Math.PI / 4; cone.castShadow = true; cone.userData.tintable = true; group.add(cone);
-  } else if (type === 'stairs') {
-    for (let i = 0; i < 5; i++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(sp.w, 0.22, 0.42), makeMat(color));
-      step.position.set(0, -0.45 + i * 0.22, -0.8 + i * 0.4);
-      step.castShadow = true; step.receiveShadow = true; step.userData.tintable = true; group.add(step);
-    }
-  } else {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sp.w, sp.h, sp.d), makeMat(color, type === 'window' ? 0.2 : 0.75));
-    mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.tintable = true;
-    if (type === 'window') { mesh.material.transparent = true; mesh.material.opacity = 0.55; }
-    group.add(mesh);
-  }
-
-  const id = data?.id || `obj_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-  group.userData.builderId = id;
-  group.traverse(c => { c.userData.builderId = id; });
-
-  if (data) {
-    group.position.set(data.px ?? 0, data.py ?? sp.y, data.pz ?? 0);
-    group.rotation.set(data.rx ?? 0, data.ry ?? 0, data.rz ?? 0);
-    group.scale.set(data.sx ?? 1, data.sy ?? 1, data.sz ?? 1);
-    group.visible = data.visible !== false;
-  } else {
-    group.position.set(Math.round((Math.random() * 2 - 1) * 4) / 4, sp.y, Math.round((Math.random() * 2 - 1) * 4) / 4);
-  }
-
-  builderGroup.add(group);
-  const entry = { id, type, name: data?.name || `${sp.label} ${builderObjects.size + 1}`, obj: group, color, locked: !!data?.locked, doorOpen: !!data?.doorOpen };
-  builderObjects.set(id, entry);
-  selectBuilderObject(id);
-  renderBuilderList();
-  return entry;
-}
-
-function selectBuilderObject(id) {
-  selectedBuilderId = id;
-  const entry = builderObjects.get(id);
-  const insp = document.getElementById('objInspector');
-  if (!entry) {
-    transformControls.detach();
-    insp.style.display = 'none';
-    document.getElementById('builderSelBadge').textContent = 'No Selection';
-    renderBuilderList();
-    return;
-  }
-  insp.style.display = 'flex';
-  document.getElementById('builderSelBadge').textContent = entry.name;
-  document.getElementById('inspName').value = entry.name;
-  document.getElementById('inspColor').value = entry.color || '#888888';
-  document.getElementById('objLockBadge').textContent = entry.locked ? 'Locked' : 'Unlocked';
-  document.getElementById('btnInspToggleDoor').style.display = entry.type === 'door' ? 'inline-block' : 'none';
-  if (!entry.locked && currentGizmoMode !== 'direct') {
-    transformControls.attach(entry.obj);
-  } else {
-    transformControls.detach();
-  }
-  renderBuilderList();
-}
-
-function renderBuilderList() {
-  const list = document.getElementById('builderObjList');
-  list.innerHTML = '';
-  document.getElementById('objCountBadge').textContent = `${builderObjects.size} custom`;
-  builderObjects.forEach(entry => {
-    const el = document.createElement('div');
-    el.className = `cast-item ${entry.id === selectedBuilderId ? 'selected' : ''}`;
-    el.innerHTML = `<div class="cast-head"><strong style="font-size:12px;">${entry.name} ${entry.locked?'🔒':''} ${entry.obj.visible?'':'(Hidden)'}</strong><span class="badge b-ACTION">${entry.type.toUpperCase()}</span></div>`;
-    el.addEventListener('click', () => selectBuilderObject(entry.id));
-    list.appendChild(el);
-  });
-}
-
-let currentGizmoMode = 'direct';
-function setGizmoMode(mode) {
-  currentGizmoMode = mode;
-  ['btnModeDirect', 'btnModeTranslate', 'btnModeRotate', 'btnModeScale'].forEach(id => document.getElementById(id).classList.remove('active-tool'));
-  if (mode === 'direct') {
-    document.getElementById('btnModeDirect').classList.add('active-tool');
-    transformControls.detach();
-    document.getElementById('hudCamera').textContent = 'MODE: DIRECT';
-  } else {
-    const map = { translate: 'btnModeTranslate', rotate: 'btnModeRotate', scale: 'btnModeScale' };
-    document.getElementById(map[mode]).classList.add('active-tool');
-    transformControls.setMode(mode);
-    document.getElementById('hudCamera').textContent = `EDIT: ${mode.toUpperCase()}`;
-    const entry = builderObjects.get(selectedBuilderId);
-    if (entry && !entry.locked) transformControls.attach(entry.obj);
-  }
-}
-
-document.getElementById('btnModeDirect').addEventListener('click', () => setGizmoMode('direct'));
-document.getElementById('btnModeTranslate').addEventListener('click', () => setGizmoMode('translate'));
-document.getElementById('btnModeRotate').addEventListener('click', () => setGizmoMode('rotate'));
-document.getElementById('btnModeScale').addEventListener('click', () => setGizmoMode('scale'));
-document.getElementById('chkGridSnap').addEventListener('change', e => {
-  transformControls.setTranslationSnap(e.target.checked ? 0.25 : null);
-  transformControls.setRotationSnap(e.target.checked ? THREE.MathUtils.degToRad(15) : null);
-});
-transformControls.setTranslationSnap(0.25);
-transformControls.setRotationSnap(THREE.MathUtils.degToRad(15));
-
-document.querySelectorAll('[data-spawn]').forEach(btn => btn.addEventListener('click', () => spawnBuilderObject(btn.dataset.spawn)));
-document.getElementById('btnUndo').addEventListener('click', () => {
-  if (!undoStack.length) return;
-  redoStack.push(JSON.stringify(snapshotBuilder()));
-  restoreBuilderFromArray(JSON.parse(undoStack.pop()));
-});
-document.getElementById('btnRedo').addEventListener('click', () => {
-  if (!redoStack.length) return;
-  undoStack.push(JSON.stringify(snapshotBuilder()));
-  restoreBuilderFromArray(JSON.parse(redoStack.pop()));
-});
-document.getElementById('btnClearCustomObjs').addEventListener('click', () => {
-  pushUndo(); restoreBuilderFromArray([]);
-});
-
-document.getElementById('inspName').addEventListener('change', e => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  entry.name = e.target.value.trim() || entry.name; renderBuilderList();
-});
-document.getElementById('inspColor').addEventListener('input', e => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  entry.color = e.target.value;
-  entry.obj.traverse(m => { if (m.isMesh && m.userData.tintable) m.material.color.set(entry.color); });
-});
-document.getElementById('inspTex').addEventListener('change', e => {
-  const entry = builderObjects.get(selectedBuilderId); const f = e.target.files?.[0];
-  if (!entry || !f) return;
-  const url = URL.createObjectURL(f);
-  new THREE.TextureLoader().load(url, tex => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    entry.obj.traverse(m => { if (m.isMesh && m.userData.tintable) { m.material.map = tex; m.material.needsUpdate = true; } });
-  });
-});
-document.getElementById('btnInspFloor').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  pushUndo();
-  const box = new THREE.Box3().setFromObject(entry.obj);
-  entry.obj.position.y -= box.min.y;
-});
-document.getElementById('btnInspDup').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  spawnBuilderObject(entry.type, {
-    ...snapshotBuilder().find(x => x.id === entry.id),
-    id: null, name: `${entry.name} Copy`, px: entry.obj.position.x + 0.6
-  });
-});
-document.getElementById('btnInspToggleDoor').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry || entry.type !== 'door') return;
-  entry.doorOpen = !entry.doorOpen;
-  entry.obj.rotation.y += entry.doorOpen ? Math.PI * 0.45 : -Math.PI * 0.45;
-});
-document.getElementById('btnInspHide').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  entry.obj.visible = !entry.obj.visible; renderBuilderList();
-});
-document.getElementById('btnInspLock').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  entry.locked = !entry.locked; selectBuilderObject(entry.id);
-});
-document.getElementById('btnInspDel').addEventListener('click', () => {
-  const entry = builderObjects.get(selectedBuilderId); if (!entry) return;
-  pushUndo();
-  transformControls.detach();
-  builderGroup.remove(entry.obj);
-  entry.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose?.(); });
-  builderObjects.delete(entry.id);
-  selectBuilderObject(null);
-});
-
-// Raycast selection in viewport
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-canvas.addEventListener('pointerdown', e => {
-  if (currentGizmoMode === 'direct') return;
-  const rect = canvas.getBoundingClientRect();
-  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(builderGroup.children, true);
-  if (hits.length > 0) {
-    const id = hits[0].object.userData.builderId;
-    if (id) selectBuilderObject(id);
-  }
-});
-
-// =========================================================================
-// 4. COMPLETE 3D SCENE IMPORT & SCENE LIBRARY (IndexedDB)
-// =========================================================================
-const gltfLoader = new GLTFLoader();
-const fbxLoader = new FBXLoader();
-let sceneLibCache = [];
-
-async function parseModelFromBuffer(arrayBuffer, ext) {
-  const url = URL.createObjectURL(new Blob([arrayBuffer]));
-  try {
-    if (ext === 'glb' || ext === 'gltf') {
-      const gltf = await new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej));
-      return { model: gltf.scene, clips: gltf.animations || [] };
-    } else {
-      const fbx = await new Promise((res, rej) => fbxLoader.load(url, res, undefined, rej));
-      return { model: fbx, clips: fbx.animations || [] };
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-function captureSceneThumbnail() {
-  try {
-    renderer.render(scene, camera);
-    return canvas.toDataURL('image/jpeg', 0.7);
-  } catch { return ''; }
-}
-
-async function importCompleteScene(file) {
-  const statusEl = document.getElementById('sceneImportStatus');
-  const wrap = document.getElementById('sceneProgressWrap');
-  const bar = document.getElementById('sceneProgressBar');
-  if (!file) return;
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!['glb', 'gltf', 'fbx'].includes(ext)) {
-    statusEl.className = 'status-line err';
-    statusEl.textContent = `Unsupported format ".${ext}". Use .glb, .gltf, or .fbx.`;
-    return;
-  }
-
-  wrap.style.display = 'block'; bar.style.width = '25%';
-  statusEl.className = 'status-line';
-  statusEl.textContent = `Importing environment ${file.name}...`;
-
-  try {
-    const buffer = await file.arrayBuffer();
-    bar.style.width = '55%';
-    const { model } = await parseModelFromBuffer(buffer, ext);
-
-    disposeGroup(importedEnvGroup);
-    buildEnvironment('none');
-    document.getElementById('envSelect').value = 'kitchen';
-
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    importedEnvGroup.add(model);
-
-    // Smart Scene Auto-Fit: center X/Z and align floor to Y=0
-    const box = new THREE.Box3().setFromObject(model);
-    const size = new THREE.Vector3(); const center = new THREE.Vector3();
-    box.getSize(size); box.getCenter(center);
-    model.position.x -= center.x;
-    model.position.z -= center.z;
-    model.position.y -= box.min.y;
-
-    const maxSpan = Math.max(size.x, size.z, 5);
-    camera.position.set(0, Math.min(8, maxSpan * 0.45), Math.min(18, maxSpan * 1.15));
-    controls.target.set(0, Math.min(2.2, size.y * 0.35), 0);
-
-    const name = document.getElementById('sceneImportName').value.trim() || file.name.replace(/\.[^.]+$/, '');
-    importedSceneMeta = {
-      id: `scn_${Date.now()}`, name, ext, fileName: file.name, sizeBytes: buffer.byteLength,
-      origDims: { w: size.x, h: size.y, d: size.z }, buffer
-    };
-
-    const rec = {
-      ...importedSceneMeta,
-      thumbnail: captureSceneThumbnail(),
-      envPreset: 'none',
-      builderObjects: snapshotBuilder(),
-      createdAt: new Date().toISOString()
-    };
-    await idbPut(STORE_SCENES, rec);
-    await refreshSceneLibraryUI();
-    await updateStorageBadge();
-
-    bar.style.width = '100%';
-    statusEl.className = 'status-line ok';
-    statusEl.textContent = `Imported & saved "${name}" (${size.x.toFixed(1)}×${size.y.toFixed(1)}×${size.z.toFixed(1)} m).`;
-  } catch (err) {
-    console.error(err);
-    statusEl.className = 'status-line err';
-    statusEl.textContent = `Scene import failed: ${err?.message || 'Unable to parse file.'}`;
-  } finally {
-    setTimeout(() => { wrap.style.display = 'none'; bar.style.width = '0%'; }, 900);
-  }
-}
-
-document.getElementById('sceneImportFile').addEventListener('change', e => {
-  if (e.target.files?.[0]) importCompleteScene(e.target.files[0]);
-  e.target.value = '';
-});
-
-document.getElementById('btnSaveSceneLib').addEventListener('click', async () => {
-  const name = document.getElementById('saveSceneName').value.trim() || `Scene ${sceneLibCache.length + 1}`;
-  const rec = {
-    id: `scn_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-    name,
-    ext: importedSceneMeta?.ext || 'preset',
-    sizeBytes: importedSceneMeta?.sizeBytes || 0,
-    origDims: importedSceneMeta?.origDims || { w: 10, h: 3.6, d: 10 },
-    buffer: importedSceneMeta?.buffer || null,
-    envPreset: importedSceneMeta ? 'none' : currentEnv,
-    builderObjects: snapshotBuilder(),
-    thumbnail: captureSceneThumbnail(),
-    createdAt: new Date().toISOString()
-  };
-  await idbPut(STORE_SCENES, rec);
-  document.getElementById('saveSceneName').value = '';
-  await refreshSceneLibraryUI();
-  await updateStorageBadge();
-});
-
-async function openSavedSceneFromLib(id) {
-  const rec = await idbGet(STORE_SCENES, id);
-  if (!rec) return;
-  disposeGroup(importedEnvGroup);
-  importedSceneMeta = null;
-
-  if (rec.buffer && rec.ext && rec.ext !== 'preset') {
-    buildEnvironment('none');
-    const { model } = await parseModelFromBuffer(rec.buffer, rec.ext);
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    importedEnvGroup.add(model);
-    const box = new THREE.Box3().setFromObject(model);
-    const center = new THREE.Vector3(); box.getCenter(center);
-    model.position.x -= center.x; model.position.z -= center.z; model.position.y -= box.min.y;
-    importedSceneMeta = { id: rec.id, name: rec.name, ext: rec.ext, sizeBytes: rec.sizeBytes, origDims: rec.origDims, buffer: rec.buffer };
-  } else {
-    buildEnvironment(rec.envPreset || 'kitchen');
-    document.getElementById('envSelect').value = rec.envPreset || 'kitchen';
-  }
-  restoreBuilderFromArray(rec.builderObjects || []);
-  document.getElementById('hudStatus').textContent = `Scene: ${rec.name}`;
-}
-
-async function refreshSceneLibraryUI() {
-  const all = await idbGetAll(STORE_SCENES);
-  sceneLibCache = all;
-  document.getElementById('sceneLibCountBtn').textContent = all.length;
-  updateCountsHUD();
-
-  const list = document.getElementById('sceneLibraryList');
-  list.innerHTML = '';
-  if (!all.length) {
-    list.innerHTML = `<div class="status-line">No saved scenes yet. Import a GLB/GLTF/FBX environment or click Save Scene above.</div>`;
-    return;
-  }
-
-  all.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'cast-item';
-    card.innerHTML = `
-      <div class="cast-top">
-        ${item.thumbnail ? `<img class="thumb" src="${item.thumbnail}" alt="${item.name}" />` : `<div class="thumb">SCENE</div>`}
-        <div style="flex:1; min-width:0;">
-          <div class="cast-head">
-            <strong style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</strong>
-            <span class="badge b-SCENE">${(item.ext || 'preset').toUpperCase()}</span>
-          </div>
-          <div class="cast-stats">
-            ${item.origDims ? `${item.origDims.w.toFixed(1)}×${item.origDims.h.toFixed(1)}×${item.origDims.d.toFixed(1)}m · ` : ''}
-            ${item.sizeBytes ? `${(item.sizeBytes / 1024 / 1024).toFixed(2)} MB` : 'Built'} ·
-            ${(item.builderObjects || []).length} obj
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <button data-act="open" class="primary">Open</button>
-        <button data-act="rename">Rename</button>
-        <button data-act="dup">Duplicate</button>
-        <button data-act="del" class="danger">Delete</button>
-      </div>
-    `;
-    card.querySelector('[data-act="open"]').addEventListener('click', () => openSavedSceneFromLib(item.id));
-    card.querySelector('[data-act="rename"]').addEventListener('click', async () => {
-      const n = prompt('Rename scene:', item.name);
-      if (n && n.trim()) { item.name = n.trim(); await idbPut(STORE_SCENES, item); await refreshSceneLibraryUI(); }
-    });
-    card.querySelector('[data-act="dup"]').addEventListener('click', async () => {
-      await idbPut(STORE_SCENES, { ...item, id: `scn_${Date.now()}`, name: `${item.name} Copy`, createdAt: new Date().toISOString() });
-      await refreshSceneLibraryUI();
-    });
-    card.querySelector('[data-act="del"]').addEventListener('click', () => promptPermanentDelete('scene', item));
-    list.appendChild(card);
-  });
-}
-
-// Lighting & Quality presets
-document.querySelectorAll('[data-light]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-light]').forEach(b => b.classList.remove('active-tool'));
-    btn.classList.add('active-tool');
-    const mode = btn.dataset.light;
-    if (mode === 'day') { sunLight.color.setHex(0xfff1d6); sunLight.intensity = 1.6; hemiLight.intensity = 0.95; scene.background.set('#232028'); }
-    else if (mode === 'golden') { sunLight.color.setHex(0xffb36b); sunLight.intensity = 1.9; hemiLight.intensity = 0.65; scene.background.set('#382424'); }
-    else { sunLight.color.setHex(0x8aa8ff); sunLight.intensity = 0.45; hemiLight.intensity = 0.25; scene.background.set('#0a0d16'); }
-  });
-});
-document.getElementById('rngSun').addEventListener('input', e => sunLight.intensity = parseFloat(e.target.value));
-document.getElementById('rngHemi').addEventListener('input', e => hemiLight.intensity = parseFloat(e.target.value));
-document.getElementById('chkShadows').addEventListener('change', e => renderer.shadowMap.enabled = e.target.checked);
-document.getElementById('chkGrid').addEventListener('change', e => gridHelper.visible = e.target.checked);
-
-document.querySelectorAll('[data-gfx]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-gfx]').forEach(b => b.classList.remove('active-tool'));
-    btn.classList.add('active-tool');
-    const q = btn.dataset.gfx;
-    if (q === 'high') { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; sunLight.shadow.mapSize.set(2048, 2048); }
-    else if (q === 'medium') { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = true; sunLight.shadow.mapSize.set(1024, 1024); }
-    else { renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; }
-    document.getElementById('gfxStatus').textContent = `${q.toUpperCase()} quality active.`;
-  });
-});
-
-// =========================================================================
-// 5. CHARACTERS, AUTO-FIT & PERMANENT CHARACTER LIBRARY
-// =========================================================================
+// Characters & Auto-Fit
 const sceneCast = new Map();
 let libraryCache = [];
+const gltfLoader = new GLTFLoader();
+const fbxLoader = new FBXLoader();
 
-function updateCountsHUD() {
-  document.getElementById('libCountBtn').textContent = libraryCache.length;
-  document.getElementById('sceneCountBtn').textContent = sceneCast.size;
-  document.getElementById('castCount').textContent = `${sceneCast.size} in scene`;
-  document.getElementById('hudCounts').textContent = `Chars: ${libraryCache.length} · Scenes: ${sceneLibCache.length} · Cast: ${sceneCast.size}`;
-}
-
-function measureObjectBounds(obj) {
-  obj.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(obj);
-  if (box.isEmpty()) return { size: new THREE.Vector3(0.6, 1.7, 0.4), center: new THREE.Vector3(0, 0.85, 0), min: new THREE.Vector3(-0.3, 0, -0.2) };
+function measureAndAutoFit(entry, targetHeight = 1.70, reposition = false) {
+  entry.targetHeight = targetHeight;
+  entry.fitGroup.scale.set(1, 1, 1); entry.fitGroup.position.set(0, 0, 0);
+  const box = new THREE.Box3().setFromObject(entry.model);
   const size = new THREE.Vector3(); const center = new THREE.Vector3();
   box.getSize(size); box.getCenter(center);
-  return { size, center, min: box.min.clone() };
-}
-
-function measureAndAutoFit(entry, desiredHeight = null, repositionX = false) {
-  if (desiredHeight !== null) entry.targetHeight = desiredHeight;
-  entry.fitGroup.scale.set(1, 1, 1); entry.fitGroup.position.set(0, 0, 0);
-  const raw = measureObjectBounds(entry.model);
-  entry.origDims = { w: raw.size.x, h: raw.size.y, d: raw.size.z };
-  const finalScale = (entry.targetHeight / Math.max(0.001, raw.size.y)) * entry.manualScaleMult;
-  entry.fitGroup.scale.setScalar(finalScale);
-  const scaled = measureObjectBounds(entry.fitGroup);
-  entry.fitGroup.position.x -= (scaled.center.x - entry.root.position.x);
-  entry.fitGroup.position.z -= (scaled.center.z - entry.root.position.z);
+  const scale = (targetHeight / Math.max(0.001, size.y)) * (entry.manualScaleMult || 1);
+  entry.fitGroup.scale.setScalar(scale);
+  const scaled = new THREE.Box3().setFromObject(entry.fitGroup);
+  entry.fitGroup.position.x -= (scaled.getCenter(new THREE.Vector3()).x - entry.root.position.x);
+  entry.fitGroup.position.z -= (scaled.getCenter(new THREE.Vector3()).z - entry.root.position.z);
   entry.fitGroup.position.y -= scaled.min.y;
-  entry.currentHeight = raw.size.y * finalScale;
-  entry.currentScale = finalScale;
-  if (repositionX) { entry.root.position.set(findFreeXPosition(entry), 0, 0.25); entry.root.rotation.y = 0; }
+  if (reposition) { entry.root.position.set((sceneCast.size - 2) * 0.9, 0, 0.35); entry.root.rotation.y = 0; }
 }
 
-function alignCharacterGround(entry) {
-  entry.root.position.y = 0; entry.fitGroup.position.y = 0;
-  entry.fitGroup.position.y -= measureObjectBounds(entry.fitGroup).min.y;
-}
-function updateAllCastGround() { sceneCast.forEach(entry => alignCharacterGround(entry)); }
-function findFreeXPosition(newEntry) {
-  const existing = Array.from(sceneCast.values()).filter(e => e !== newEntry);
-  for (let step = 0, c = -1.6; step < 20; step++, c += 0.85) {
-    if (existing.every(e => Math.abs(e.root.position.x - c) > 0.78)) return c;
-  }
-  return existing.length * 0.8;
-}
-
-function createProceduralActor(name, { skin, top, bottom, height = 1.70, headwrap = null, widthScale = 1.0, voice = {} }) {
+function createProceduralActor(name, { skin, top, bottom, height, headwrap, voice }) {
   const root = new THREE.Group(); const fitGroup = new THREE.Group(); const model = new THREE.Group();
   root.add(fitGroup); fitGroup.add(model);
-  const skinMat = makeMat(skin, 0.65), topMat = makeMat(top, 0.8), bottomMat = makeMat(bottom, 0.85), darkMat = makeMat(0x111111, 0.5);
-  const hipY = 0.88;
-  const leftLeg = new THREE.Group(); leftLeg.position.set(-0.12 * widthScale, hipY, 0);
-  const ll = new THREE.Mesh(new THREE.BoxGeometry(0.14 * widthScale, 0.82, 0.15), bottomMat); ll.position.y = -0.41; ll.castShadow = true; leftLeg.add(ll); model.add(leftLeg);
-  const rightLeg = new THREE.Group(); rightLeg.position.set(0.12 * widthScale, hipY, 0);
-  const rl = new THREE.Mesh(new THREE.BoxGeometry(0.14 * widthScale, 0.82, 0.15), bottomMat); rl.position.y = -0.41; rl.castShadow = true; rightLeg.add(rl); model.add(rightLeg);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38 * widthScale, 0.56, 0.22 * widthScale), topMat); torso.position.set(0, 1.16, 0); torso.castShadow = true; model.add(torso);
-  const leftArm = new THREE.Group(); leftArm.position.set(-0.24 * widthScale, 1.38, 0);
-  const la = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.56, 0.11), skinMat); la.position.y = -0.25; leftArm.add(la);
-  const leftHandAnchor = new THREE.Object3D(); leftHandAnchor.position.set(0, -0.56, 0.08); leftArm.add(leftHandAnchor); model.add(leftArm);
-  const rightArm = new THREE.Group(); rightArm.position.set(0.24 * widthScale, 1.38, 0);
-  const ra = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.56, 0.11), skinMat); ra.position.y = -0.25; rightArm.add(ra);
-  const rightHandAnchor = new THREE.Object3D(); rightHandAnchor.position.set(0, -0.56, 0.08); rightArm.add(rightHandAnchor); model.add(rightArm);
+  const leftLeg = addBox(model, 0.14, 0.82, 0.15, bottom, -0.12, 0.41, 0);
+  const rightLeg = addBox(model, 0.14, 0.82, 0.15, bottom, 0.12, 0.41, 0);
+  addBox(model, 0.38, 0.56, 0.22, top, 0, 1.16, 0);
+  const leftArm = new THREE.Group(); leftArm.position.set(-0.26, 1.38, 0);
+  addBox(leftArm, 0.11, 0.52, 0.11, skin, 0, -0.24, 0);
+  const rightArm = new THREE.Group(); rightArm.position.set(0.26, 1.38, 0);
+  addBox(rightArm, 0.11, 0.52, 0.11, skin, 0, -0.24, 0);
+  const rightHandAnchor = new THREE.Object3D(); rightHandAnchor.position.set(0, -0.52, 0.08); rightArm.add(rightHandAnchor);
+  model.add(leftArm, rightArm);
+
   const head = new THREE.Group(); head.position.set(0, 1.59, 0);
-  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), skinMat));
-  if (headwrap) {
-    const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.172, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), makeMat(headwrap, 0.75));
-    wrap.position.y = 0.02; head.add(wrap);
-  }
-  const eyeGeo = new THREE.SphereGeometry(0.022, 8, 8);
-  const eyeL = new THREE.Mesh(eyeGeo, darkMat); eyeL.position.set(-0.055, 0.025, 0.145);
-  const eyeR = new THREE.Mesh(eyeGeo, darkMat); eyeR.position.set(0.055, 0.025, 0.145);
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.022, 0.02), makeMat(0x5a1a1a, 0.6)); mouth.position.set(0, -0.055, 0.145);
-  head.add(eyeL, eyeR, mouth); model.add(head);
-  const backAnchor = new THREE.Object3D(); backAnchor.position.set(0, 1.02, -0.24); model.add(backAnchor);
-  scene.add(root);
+  addBox(head, 0.28, 0.3, 0.28, skin, 0, 0, 0);
+  if (headwrap) addBox(head, 0.31, 0.12, 0.31, headwrap, 0, 0.15, 0);
+  const eyeL = addBox(head, 0.04, 0.035, 0.02, 0x111111, -0.06, 0.03, 0.145);
+  const eyeR = addBox(head, 0.04, 0.035, 0.02, 0x111111, 0.06, 0.03, 0.145);
+  const mouth = addBox(head, 0.08, 0.025, 0.02, 0x5a1a1a, 0, -0.06, 0.145);
+  model.add(head); scene.add(root);
 
   const id = `builtin_${name.toLowerCase().replace(/\s+/g, '_')}`;
   const entry = {
-    id, libraryId: id, name, source: 'Procedural', preset: 'adult', builtIn: true,
-    root, fitGroup, model, rig: { leftLeg, rightLeg, leftArm, rightArm, head, eyeL, eyeR, mouth, leftHandAnchor, rightHandAnchor, backAnchor },
-    mixer: null, clips: [], activeAction: null, selectedClip: '', bonesCount: 0,
-    origDims: { w: 0.6, h: 1.75, d: 0.35 }, targetHeight: height, manualScaleMult: 1.0,
-    state: { targetPos: null, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: Math.random() * 3, turnTo: null, shakeHeadTimer: 0 },
+    id, libraryId: id, name, source: 'Procedural', builtIn: true, role: 'Cast',
+    root, fitGroup, model, rig: { leftLeg, rightLeg, leftArm, rightArm, head, eyeL, eyeR, mouth, rightHandAnchor },
+    mixer: null, clips: [], targetHeight: height, manualScaleMult: 1,
+    state: { targetPos: null, pose: 'idle', speaking: false, blinkTimer: Math.random() * 3, turnTo: null },
     voice
   };
   measureAndAutoFit(entry, height, false);
@@ -1398,322 +679,269 @@ function createProceduralActor(name, { skin, top, bottom, height = 1.70, headwra
   return entry;
 }
 
-const auntie = createProceduralActor('Auntie Bubbles', {
-  skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, headwrap: 0xf59e0b, height: 1.66, widthScale: 1.12,
-  voice: { pitch: 235, speed: 1.05, formant: 1.18 }
-});
-auntie.root.position.copy(locations.auntieStart);
+const auntie = createProceduralActor('Auntie Bubbles', { skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, height: 1.66, headwrap: 0xf59e0b, voice: { pitch: 235, formant: 1.18 } });
+auntie.root.position.set(-0.75, 0, -0.15);
+const uncle = createProceduralActor('Uncle Mdu', { skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b, height: 1.78, voice: { pitch: 122, formant: 0.84 } });
+uncle.root.position.set(1.25, 0, -0.15);
 
-const uncle = createProceduralActor('Uncle Mdu', {
-  skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b, height: 1.78, widthScale: 1.05,
-  voice: { pitch: 122, speed: 0.96, formant: 0.84 }
-});
-uncle.root.position.copy(locations.uncleStart);
-uncle.root.rotation.y = -Math.PI * 0.55;
+let activePresenter = auntie;
 
-function resetCharactersToStart() {
-  auntie.root.position.copy(locations.auntieStart); auntie.root.rotation.y = 0;
-  auntie.state = { ...auntie.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0 };
-  uncle.root.position.copy(locations.uncleStart); uncle.root.rotation.y = -Math.PI * 0.55;
-  uncle.state = { ...uncle.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0 };
-  resetProps();
+function refreshPresenterDropdown() {
+  const sel = document.getElementById('presenterCharSelect');
+  sel.innerHTML = '';
+  sceneCast.forEach(e => {
+    const opt = document.createElement('option'); opt.value = e.id; opt.textContent = e.name;
+    sel.appendChild(opt);
+  });
 }
 
-async function importAndSaveToLibrary(file) {
-  const statusEl = document.getElementById('importStatus');
-  const progWrap = document.getElementById('importProgressWrap');
-  const progBar = document.getElementById('importProgressBar');
-  if (!file) return;
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!['glb', 'gltf', 'fbx'].includes(ext)) { statusEl.textContent = 'Unsupported format.'; return; }
+function updateCountsHUD() {
+  document.getElementById('libCountBtn').textContent = libraryCache.length;
+  document.getElementById('sceneCountBtn').textContent = sceneCast.size;
+  document.getElementById('hudCounts').textContent = `Chars: ${libraryCache.length} · Cast: ${sceneCast.size}`;
+  refreshPresenterDropdown();
+}
 
-  const preset = document.getElementById('importPreset').value;
-  const targetHeight = preset === 'custom' ? (parseFloat(document.getElementById('importCustomHeight').value) || 1.70) : (PRESET_HEIGHTS[preset] || 1.70);
-  const name = document.getElementById('importName').value.trim() || file.name.replace(/\.[^.]+$/, '');
-
-  progWrap.style.display = 'block'; progBar.style.width = '30%';
+async function parseModelFromBuffer(buffer, ext) {
+  const url = URL.createObjectURL(new Blob([buffer]));
   try {
-    const buffer = await file.arrayBuffer();
-    const { model, clips } = await parseModelFromBuffer(buffer, ext);
-    let bonesCount = 0;
-    model.traverse(o => { if (o.isBone) bonesCount++; });
-    const root = new THREE.Group(); const fitGroup = new THREE.Group(); root.add(fitGroup); fitGroup.add(model);
-    const temp = { root, fitGroup, model, targetHeight, manualScaleMult: 1.0, origDims: { w: 1, h: 1, d: 1 } };
-    measureAndAutoFit(temp, targetHeight, false);
-
-    const rec = {
-      id: `lib_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
-      name, ext, sizeBytes: buffer.byteLength, preset, targetHeight,
-      origDims: temp.origDims, bonesCount, clipNames: clips.map(c => c.name),
-      buffer, savedAt: new Date().toISOString()
-    };
-    await idbPut(STORE_CHARS, rec);
-    disposeGroup(root);
-    await refreshLibraryUI(); await updateStorageBadge();
-    statusEl.className = 'status-line ok';
-    statusEl.textContent = `Saved "${name}" permanently to Character Library.`;
-    if (document.getElementById('chkAutoAddScene').checked) await addLibraryCharacterToScene(rec.id, false);
-  } catch (err) {
-    statusEl.className = 'status-line err';
-    statusEl.textContent = `Import failed: ${err.message}`;
-  } finally {
-    progBar.style.width = '100%';
-    setTimeout(() => { progWrap.style.display = 'none'; progBar.style.width = '0%'; }, 800);
-  }
+    if (ext === 'fbx') {
+      const fbx = await new Promise((res, rej) => fbxLoader.load(url, res, undefined, rej));
+      return { model: fbx, clips: fbx.animations || [] };
+    }
+    const gltf = await new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej));
+    return { model: gltf.scene, clips: gltf.animations || [] };
+  } finally { URL.revokeObjectURL(url); }
 }
 
-document.getElementById('importFile').addEventListener('change', e => {
-  if (e.target.files?.[0]) importAndSaveToLibrary(e.target.files[0]);
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const ext = f.name.split('.').pop().toLowerCase();
+  const buffer = await f.arrayBuffer();
+  const name = document.getElementById('importName').value.trim() || f.name.replace(/\.[^.]+$/, '');
+  const targetHeight = PRESET_HEIGHTS[document.getElementById('importPreset').value] || 1.70;
+  const rec = { id: `lib_${Date.now()}`, name, ext, sizeBytes: buffer.byteLength, targetHeight, buffer };
+  await idbPut(STORE_CHARS, rec);
+  await refreshLibraryUI();
+  await addLibraryCharacterToScene(rec.id);
   e.target.value = '';
 });
 
-async function addLibraryCharacterToScene(libraryId, allowDuplicate = false, overrides = null) {
-  if (!allowDuplicate && !overrides) {
-    const exists = Array.from(sceneCast.values()).find(e => e.libraryId === libraryId);
-    if (exists) { switchSubtab('cast', 'scenecast'); return exists; }
-  }
-  const rec = await idbGet(STORE_CHARS, libraryId);
-  if (!rec?.buffer) return null;
+async function addLibraryCharacterToScene(id) {
+  const rec = await idbGet(STORE_CHARS, id); if (!rec?.buffer) return;
   const { model, clips } = await parseModelFromBuffer(rec.buffer, rec.ext);
-  model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const root = new THREE.Group(); const fitGroup = new THREE.Group();
   root.add(fitGroup); fitGroup.add(model); scene.add(root);
   const mixer = clips.length ? new THREE.AnimationMixer(model) : null;
-  const instanceId = `inst_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
   const entry = {
-    id: instanceId, libraryId: rec.id, name: overrides?.name || rec.name,
-    source: rec.ext.toUpperCase(), preset: overrides?.preset || rec.preset || 'adult', builtIn: false,
-    root, fitGroup, model, rig: null, mixer, clips, activeAction: null,
-    selectedClip: overrides?.selectedClip || clips[0]?.name || '',
-    origDims: rec.origDims || { w: 1, h: 1, d: 1 },
-    targetHeight: overrides?.targetHeight || rec.targetHeight || 1.70,
-    manualScaleMult: overrides?.manualScaleMult || 1.0,
-    state: { targetPos: null, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: 1, turnTo: null, shakeHeadTimer: 0 },
-    voice: { pitch: 170, speed: 1.0, formant: 1.0 }
+    id: `inst_${Date.now()}`, libraryId: rec.id, name: rec.name, source: rec.ext.toUpperCase(),
+    builtIn: false, role: 'Presenter', root, fitGroup, model, rig: null, mixer, clips,
+    targetHeight: rec.targetHeight, manualScaleMult: 1,
+    state: { targetPos: null, pose: 'idle', speaking: false, blinkTimer: 1, turnTo: null },
+    voice: { pitch: 170, formant: 1.0 }
   };
-  measureAndAutoFit(entry, entry.targetHeight, !overrides);
-  if (overrides) {
-    entry.root.position.set(overrides.px ?? 0, 0, overrides.pz ?? 0.25);
-    entry.root.rotation.y = overrides.ry ?? 0;
-    entry.root.visible = overrides.visible !== false;
-    alignCharacterGround(entry);
-  }
-  if (mixer && entry.selectedClip) {
-    const clip = clips.find(c => c.name === entry.selectedClip) || clips[0];
-    entry.activeAction = mixer.clipAction(clip); entry.activeAction.play();
-  }
-  sceneCast.set(instanceId, entry);
+  measureAndAutoFit(entry, rec.targetHeight, true);
+  if (mixer && clips[0]) mixer.clipAction(clips[0]).play();
+  sceneCast.set(entry.id, entry);
   renderSceneCast(); updateCountsHUD();
-  return entry;
 }
 
 async function refreshLibraryUI() {
-  const all = await idbGetAll(STORE_CHARS);
-  libraryCache = all;
+  libraryCache = await idbGetAll(STORE_CHARS);
   updateCountsHUD();
   const list = document.getElementById('libraryList'); list.innerHTML = '';
-  if (!all.length) { list.innerHTML = `<div class="status-line">No saved characters yet.</div>`; return; }
-  all.forEach(item => {
-    const card = document.createElement('div'); card.className = 'cast-item';
-    card.innerHTML = `
-      <div class="cast-head"><strong style="font-size:12px;">${item.name}</strong><span class="badge b-ACTION">${item.ext.toUpperCase()}</span></div>
-      <div class="cast-stats">H: ${item.targetHeight.toFixed(2)}m · ${(item.sizeBytes / 1024 / 1024).toFixed(2)} MB · ${(item.clipNames || []).length} clip(s)</div>
-      <div class="row">
-        <button data-act="add" class="primary">Add to Scene</button>
-        <button data-act="del" class="danger">Delete</button>
-      </div>`;
-    card.querySelector('[data-act="add"]').addEventListener('click', () => addLibraryCharacterToScene(item.id, false));
-    card.querySelector('[data-act="del"]').addEventListener('click', () => promptPermanentDelete('char', item));
-    list.appendChild(card);
+  libraryCache.forEach(item => {
+    const d = document.createElement('div'); d.className = 'item-card';
+    d.innerHTML = `<div class="row" style="justify-content:space-between;"><strong>${item.name}</strong><span class="badge b-ACTION">${item.ext.toUpperCase()}</span></div>
+      <div class="row"><button class="primary" data-add>Add to Scene</button><button class="danger" data-del>Delete</button></div>`;
+    d.querySelector('[data-add]').onclick = () => addLibraryCharacterToScene(item.id);
+    d.querySelector('[data-del]').onclick = async () => { if (confirm(`Permanently delete ${item.name}?`)) { await idbDelete(STORE_CHARS, item.id); refreshLibraryUI(); } };
+    list.appendChild(d);
   });
 }
 
 function renderSceneCast() {
-  const list = document.getElementById('castList'); list.innerHTML = ''; updateCountsHUD();
-  sceneCast.forEach(entry => {
-    const card = document.createElement('div'); card.className = 'cast-item';
-    card.innerHTML = `
-      <div class="cast-head"><strong style="font-size:12px;">${entry.name} ${entry.root.visible?'':'(Hidden)'}</strong><span class="badge b-SCENE">${entry.source}</span></div>
-      <div class="grid-3">
-        <label>Pos X <input data-act="px" type="number" step="0.1" value="${entry.root.position.x.toFixed(2)}" /></label>
-        <label>Pos Z <input data-act="pz" type="number" step="0.1" value="${entry.root.position.z.toFixed(2)}" /></label>
-        <label>Rot Y° <input data-act="ry" type="number" step="5" value="${Math.round(entry.root.rotation.y * 180 / Math.PI)}" /></label>
-      </div>
-      <label>Scale (${entry.manualScaleMult.toFixed(2)}×) <input data-act="scale" type="range" min="0.4" max="2.2" step="0.02" value="${entry.manualScaleMult}" /></label>
-      <div class="row">
-        <button data-act="vis">${entry.root.visible?'Hide':'Show'}</button>
-        ${!entry.builtIn ? `<button data-act="dup">Duplicate</button><button data-act="rem" class="danger">Remove</button>` : ''}
-      </div>`;
-    card.querySelector('[data-act="px"]').addEventListener('change', e => entry.root.position.x = parseFloat(e.target.value) || 0);
-    card.querySelector('[data-act="pz"]').addEventListener('change', e => entry.root.position.z = parseFloat(e.target.value) || 0);
-    card.querySelector('[data-act="ry"]').addEventListener('change', e => entry.root.rotation.y = (parseFloat(e.target.value) || 0) * Math.PI / 180);
-    card.querySelector('[data-act="scale"]').addEventListener('input', e => { entry.manualScaleMult = parseFloat(e.target.value) || 1; measureAndAutoFit(entry, entry.targetHeight, false); });
-    card.querySelector('[data-act="vis"]').addEventListener('click', () => { entry.root.visible = !entry.root.visible; renderSceneCast(); });
-    card.querySelector('[data-act="dup"]')?.addEventListener('click', () => addLibraryCharacterToScene(entry.libraryId, true));
-    card.querySelector('[data-act="rem"]')?.addEventListener('click', () => {
-      entry.mixer?.stopAllAction(); scene.remove(entry.root); disposeGroup(entry.root); sceneCast.delete(entry.id); renderSceneCast();
-    });
-    list.appendChild(card);
+  const list = document.getElementById('castList'); list.innerHTML = '';
+  sceneCast.forEach(e => {
+    const d = document.createElement('div'); d.className = 'item-card';
+    d.innerHTML = `<div class="row" style="justify-content:space-between;"><strong>${e.name}</strong><span class="badge b-SCENE">${e.role}</span></div>`;
+    list.appendChild(d);
   });
 }
 
-let pendingDelete = null;
-function promptPermanentDelete(kind, item) {
-  pendingDelete = { kind, id: item.id };
-  document.getElementById('deleteWarning').innerHTML = `Permanently delete <b>${item.name}</b> from IndexedDB? This cannot be undone.`;
-  document.getElementById('deleteModal').classList.add('open');
-}
-document.getElementById('btnCancelDelete').addEventListener('click', () => { pendingDelete = null; document.getElementById('deleteModal').classList.remove('open'); });
-document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
-  if (!pendingDelete) return;
-  await idbDelete(pendingDelete.kind === 'char' ? STORE_CHARS : STORE_SCENES, pendingDelete.id);
-  pendingDelete = null; document.getElementById('deleteModal').classList.remove('open');
-  await refreshLibraryUI(); await refreshSceneLibraryUI(); await updateStorageBadge();
-});
-
-// =========================================================================
-// 6. SCRIPT INTERPRETER, VOICE ENGINE & RECORDING
-// =========================================================================
+// Script & Studio Generators
 let beats = []; let activeBeatIdx = -1;
 function interpretScript(raw) {
   const out = [];
   for (const line of raw.split(/\n+/).map(l => l.trim()).filter(Boolean)) {
+    if (/^VISUAL:/i.test(line)) { out.push({ type: 'VISUAL', char: 'Screen', text: line.replace(/^VISUAL:\s*/i, '') }); continue; }
     const dlg = line.match(/^([A-Za-z][A-Za-z\s.'-]{1,30}):\s*(.+)$/);
-    if (dlg) { out.push({ type: 'DIALOGUE', char: dlg[1].trim(), text: dlg[2].trim() }); continue; }
-    const char = line.toLowerCase().includes('uncle') || line.toLowerCase().includes('mdu') ? 'Uncle Mdu' : 'Auntie Bubbles';
-    if (/(points?|waves?|shrugs?|shakes?)/.test(line.toLowerCase())) out.push({ type: 'GESTURE', char, text: line });
-    else if (/(laughs?|smiles?|innocent)/.test(line.toLowerCase())) out.push({ type: 'EXPRESSION', char, text: line });
-    else out.push({ type: 'ACTION', char, text: line });
+    if (dlg) out.push({ type: 'DIALOGUE', char: dlg[1].trim(), text: dlg[2].trim() });
+    else out.push({ type: 'ACTION', char: line.toLowerCase().includes('uncle') ? 'Uncle Mdu' : 'Auntie Bubbles', text: line });
   }
   return out;
 }
+
 function renderTimeline() {
   const list = document.getElementById('timelineList'); list.innerHTML = '';
-  document.getElementById('beatCount').textContent = `${beats.length} beats`;
-  beats.forEach((b, idx) => {
-    const el = document.createElement('div'); el.className = `beat ${idx === activeBeatIdx ? 'active' : ''}`;
-    el.innerHTML = `<div class="beat-head"><span class="badge b-${b.type}">${b.type}</span><span style="color:var(--muted);">#${idx+1} · ${b.char}</span></div><div class="beat-text">${b.text}</div>`;
-    el.addEventListener('click', () => {
-      activeBeatIdx = idx; document.getElementById('beatEditor').style.display = 'flex';
-      document.getElementById('editBeatType').value = b.type; document.getElementById('editBeatChar').value = b.char; document.getElementById('editBeatText').value = b.text; renderTimeline();
-    });
-    list.appendChild(el);
+  document.getElementById('beatCount').textContent = beats.length;
+  beats.forEach((b, i) => {
+    const d = document.createElement('div'); d.className = `item-card ${i === activeBeatIdx ? 'active' : ''}`;
+    d.innerHTML = `<div class="row" style="justify-content:space-between;"><span class="badge b-${b.type}">${b.type}</span><small>${b.char}</small></div><div>${b.text}</div>`;
+    list.appendChild(d);
   });
 }
-document.getElementById('btnCloseBeatEdit').addEventListener('click', () => document.getElementById('beatEditor').style.display = 'none');
-document.getElementById('btnSaveBeatEdit').addEventListener('click', () => {
-  if (activeBeatIdx < 0) return;
-  beats[activeBeatIdx] = { type: document.getElementById('editBeatType').value, char: document.getElementById('editBeatChar').value.trim(), text: document.getElementById('editBeatText').value.trim() };
-  renderTimeline();
-});
 
-let audioCtx = null, audioDest = null, analyser = null, masterGain = null, micStream = null, micSource = null;
-function ensureAudioGraph() {
+document.getElementById('btnAssignPresenter').onclick = () => {
+  const id = document.getElementById('presenterCharSelect').value;
+  const role = document.getElementById('presenterRoleSelect').value;
+  const actor = sceneCast.get(id) || auntie;
+  actor.role = role; activePresenter = actor;
+  actor.root.position.set(-0.5, 0, -0.35); actor.root.rotation.y = 0;
+  document.getElementById('hudMode').textContent = `ROLE: ${role.toUpperCase()}`;
+  renderSceneCast();
+};
+
+document.getElementById('btnGenEdu').onclick = () => {
+  const subj = document.getElementById('eduSubject').value;
+  const zu = document.getElementById('langSelect').value === 'zu';
+  buildEnvironment('lecture'); document.getElementById('envSelect').value = 'lecture';
+  solarGroup.visible = subj === 'science';
+  const script = zu
+    ? `Auntie Bubbles: Namuhla sifunda nge-${subj} e-Cabangile Studio.\nVISUAL: Isifundo se-${subj} | Amaphuzu abalulekile | Qala la\nAuntie Bubbles: Ake sibuke isibonelo esicacile esikrinini.`
+    : `VISUAL: ${subj.toUpperCase()} LESSON | Visual Demonstration | Step-by-Step\nAuntie Bubbles points to the screen and smiles.\nAuntie Bubbles: Welcome to Cabangile Studio. Today we explore ${subj} with clear visual examples.\nUncle Mdu: Great point. Let us break down the core idea and apply it in real life.`;
+  document.getElementById('scriptInput').value = script;
+  beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('btnGenBook').onclick = () => {
+  const title = document.getElementById('bookTitle').value.trim() || 'Featured Book';
+  const passage = document.getElementById('bookPassage').value.trim() || 'Chapter 1: Storytelling preserves wisdom across generations.';
+  buildEnvironment('library'); document.getElementById('envSelect').value = 'library';
+  if (props.bookProp) props.bookProp.visible = true;
+  const script = `VISUAL: BOOK PRESENTATION | ${title} | Owned / Permitted Excerpt\nAuntie Bubbles: Today we introduce ${title}.\nAuntie Bubbles: ${passage}\nUncle Mdu: What practical lesson can learners take from this passage?`;
+  document.getElementById('scriptInput').value = script;
+  beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('btnGenNews').onclick = () => {
+  const src = document.getElementById('newsSource').value.trim() || 'Supplied Source';
+  const date = document.getElementById('newsDate').value.trim() || '2026-12-28';
+  const breaking = document.getElementById('chkBreaking').checked;
+  const body = document.getElementById('newsArticle').value.trim() || 'Verify and paste factual report text here.';
+  buildEnvironment('news_studio'); document.getElementById('envSelect').value = 'news_studio';
+  const ticker = document.getElementById('tickerBar');
+  ticker.textContent = `${breaking ? 'BREAKING NEWS · ' : ''}${src} (${date}) · ${body}`;
+  ticker.className = `ticker-wrap ${breaking ? 'breaking' : ''}`; ticker.style.display = 'block';
+  const script = `VISUAL: ${breaking ? 'BREAKING NEWS' : 'NEWS DESK'} | ${src} · ${date} | ${body}\nAuntie Bubbles: Reporting from ${src} on ${date}. ${body}\nUncle Mdu: Let us separate verified facts from commentary as we follow this story.`;
+  document.getElementById('scriptInput').value = script;
+  beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('bookFile').onchange = async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  document.getElementById('bookTitle').value = f.name;
+  if (f.name.endsWith('.txt') || f.name.endsWith('.md')) document.getElementById('bookPassage').value = (await f.text()).slice(0, 600);
+};
+document.getElementById('newsImageFile').onchange = e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const img = new Image(); img.onload = () => drawPresentationScreen({ title: 'NEWS PHOTO', subtitle: f.name, body: 'Displayed on studio screen.', image: img });
+  img.src = URL.createObjectURL(f);
+};
+
+// Web Audio Voice + MediaRecorder
+let audioCtx = null, audioDest = null, analyser = null, masterGain = null;
+function ensureAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC();
     masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9;
-    analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 128;
     audioDest = audioCtx.createMediaStreamDestination();
     masterGain.connect(analyser); analyser.connect(audioCtx.destination); analyser.connect(audioDest);
   }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 }
-function speakRecordableLine(text, actor) {
+function speakRecordable(text, actor) {
   return new Promise(resolve => {
-    ensureAudioGraph();
-    const p = actor?.voice || { pitch: 180, speed: 1.0, formant: 1.0 };
+    ensureAudio();
+    const rate = parseFloat(document.getElementById('rngRate').value) || 1.0;
+    const p = actor?.voice || { pitch: 180, formant: 1.0 };
     const words = text.trim().split(/\s+/).filter(Boolean);
-    const now = audioCtx.currentTime; let cursor = now + 0.04;
+    const now = audioCtx.currentTime; let cur = now + 0.04;
     words.forEach((w, i) => {
-      const dur = Math.max(0.11, Math.min(0.28, (w.length * 0.048) / p.speed));
-      const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-      o1.type = 'sawtooth'; o2.type = 'triangle';
-      const base = p.pitch * (0.92 + Math.sin(i * 1.4) * 0.1 + (w.includes('?') ? 0.14 : 0));
-      o1.frequency.setValueAtTime(base, cursor); o2.frequency.setValueAtTime(base * 1.01, cursor);
-      f.type = 'bandpass'; f.frequency.setValueAtTime(620 * p.formant, cursor); f.Q.value = 3.2;
-      g.gain.setValueAtTime(0.0001, cursor); g.gain.linearRampToValueAtTime(0.22, cursor + 0.025); g.gain.exponentialRampToValueAtTime(0.001, cursor + dur);
-      o1.connect(f); o2.connect(f); f.connect(g); g.connect(masterGain);
-      o1.start(cursor); o2.start(cursor); o1.stop(cursor + dur + 0.02); o2.stop(cursor + dur + 0.02);
-      cursor += dur + 0.055;
+      const dur = Math.max(0.11, Math.min(0.26, (w.length * 0.045) / rate));
+      const o1 = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      o1.type = 'sawtooth';
+      o1.frequency.setValueAtTime(p.pitch * (0.94 + Math.sin(i * 1.4) * 0.08), cur);
+      f.type = 'bandpass'; f.frequency.setValueAtTime(620 * p.formant, cur); f.Q.value = 3.0;
+      g.gain.setValueAtTime(0.0001, cur); g.gain.linearRampToValueAtTime(0.2, cur + 0.02); g.gain.exponentialRampToValueAtTime(0.001, cur + dur);
+      o1.connect(f); f.connect(g); g.connect(masterGain);
+      o1.start(cur); o1.stop(cur + dur + 0.02); cur += dur + 0.05;
     });
-    setTimeout(resolve, Math.max(600, (cursor - now) * 1000 + 120));
+    setTimeout(resolve, Math.max(500, (cur - now) * 1000 + 120));
   });
 }
 
-let mediaRecorder = null, recordedChunks = [], lastSavedFile = 'cabangile-film.webm';
-document.getElementById('btnStartRec').addEventListener('click', () => {
-  ensureAudioGraph();
-  const vTracks = canvas.captureStream(30).getVideoTracks();
-  const aTracks = audioDest ? audioDest.stream.getAudioTracks() : [];
-  document.getElementById('badgeVTrack').textContent = `Video: ${vTracks.length ? 'OK' : 'MISSING'}`;
-  document.getElementById('badgeATrack').textContent = `Audio: ${aTracks.length ? 'OK' : 'MISSING'}`;
+let mediaRecorder = null, chunks = [], lastSavedFile = 'cabangile-film.webm';
+document.getElementById('btnStartRec').onclick = () => {
+  ensureAudio();
+  const v = canvas.captureStream(30).getVideoTracks();
+  const a = audioDest ? audioDest.stream.getAudioTracks() : [];
+  document.getElementById('badgeVTrack').textContent = `Video: ${v.length ? 'OK' : 'NO'}`;
+  document.getElementById('badgeATrack').textContent = `Audio: ${a.length ? 'OK' : 'NO'}`;
   const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-  recordedChunks = [];
-  mediaRecorder = new MediaRecorder(new MediaStream([...vTracks, ...aTracks]), mime ? { mimeType: mime } : undefined);
-  mediaRecorder.ondataavailable = e => { if (e.data?.size) recordedChunks.push(e.data); };
+  chunks = [];
+  mediaRecorder = new MediaRecorder(new MediaStream([...v, ...a]), mime ? { mimeType: mime } : undefined);
+  mediaRecorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
   mediaRecorder.onstop = () => {
     const ext = (mediaRecorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
-    lastSavedFile = `cabangile-film-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' }));
-    a.download = lastSavedFile; a.click();
+    lastSavedFile = `cabangile-${Date.now()}.${ext}`;
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(chunks, { type: mediaRecorder.mimeType || 'video/webm' }));
+    link.download = lastSavedFile; link.click();
     document.getElementById('recStateBadge').textContent = 'Saved';
     document.getElementById('btnStartRec').disabled = false; document.getElementById('btnStopRec').disabled = true;
-    document.getElementById('btnPauseRec').disabled = true; document.getElementById('btnResumeRec').disabled = true;
-    if (ext === 'webm') {
-      document.getElementById('ffmpegCmd').textContent = `ffmpeg -i ~/storage/downloads/${lastSavedFile} -c:v libx264 -pix_fmt yuv420p -crf 23 -c:a aac -movflags +faststart ~/storage/downloads/${lastSavedFile.replace(/\.webm$/i, '.mp4')}`;
-      document.getElementById('ffmpegModal').classList.add('open');
-    }
   };
   mediaRecorder.start(250);
   document.getElementById('recStateBadge').textContent = 'Recording';
   document.getElementById('btnStartRec').disabled = true; document.getElementById('btnStopRec').disabled = false; document.getElementById('btnPauseRec').disabled = false;
-});
-document.getElementById('btnStopRec').addEventListener('click', () => mediaRecorder?.state !== 'inactive' && mediaRecorder?.stop());
-document.getElementById('btnPauseRec').addEventListener('click', () => { mediaRecorder?.pause(); document.getElementById('btnPauseRec').disabled = true; document.getElementById('btnResumeRec').disabled = false; });
-document.getElementById('btnResumeRec').addEventListener('click', () => { mediaRecorder?.resume(); document.getElementById('btnPauseRec').disabled = false; document.getElementById('btnResumeRec').disabled = true; });
-document.getElementById('btnTestAudio').addEventListener('click', async () => { await speakRecordableLine('Testing Auntie Bubbles!', auntie); await speakRecordableLine('Testing Uncle Mdu!', uncle); });
-document.getElementById('btnShowFfmpeg').addEventListener('click', () => {
+};
+document.getElementById('btnStopRec').onclick = () => mediaRecorder?.state !== 'inactive' && mediaRecorder?.stop();
+document.getElementById('btnPauseRec').onclick = () => { mediaRecorder?.pause(); document.getElementById('btnPauseRec').disabled = true; document.getElementById('btnResumeRec').disabled = false; };
+document.getElementById('btnResumeRec').onclick = () => { mediaRecorder?.resume(); document.getElementById('btnPauseRec').disabled = false; document.getElementById('btnResumeRec').disabled = true; };
+document.getElementById('btnTestAudio').onclick = async () => { await speakRecordable('Cabangile voice check.', auntie); };
+document.getElementById('btnShowFfmpeg').onclick = () => {
   document.getElementById('ffmpegCmd').textContent = `ffmpeg -i ~/storage/downloads/${lastSavedFile} -c:v libx264 -pix_fmt yuv420p -crf 23 -c:a aac -movflags +faststart ~/storage/downloads/cabangile-film.mp4`;
   document.getElementById('ffmpegModal').classList.add('open');
-});
-document.getElementById('btnCloseFfmpeg').addEventListener('click', () => document.getElementById('ffmpegModal').classList.remove('open'));
-document.getElementById('btnCopyFfmpeg').addEventListener('click', () => navigator.clipboard?.writeText(document.getElementById('ffmpegCmd').textContent));
-document.getElementById('chkMic').addEventListener('change', async e => {
-  ensureAudioGraph();
-  if (e.target.checked) {
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); micSource = audioCtx.createMediaStreamSource(micStream); micSource.connect(masterGain); }
-    catch { e.target.checked = false; }
-  } else { micSource?.disconnect(); micStream?.getTracks().forEach(t => t.stop()); }
-});
+};
+document.getElementById('btnCloseFfmpeg').onclick = () => document.getElementById('ffmpegModal').classList.remove('open');
+document.getElementById('btnCopyFfmpeg').onclick = () => navigator.clipboard?.writeText(document.getElementById('ffmpegCmd').textContent);
 
 // Playback
 let isPlaying = false, stopRequested = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function playFilm() {
   if (isPlaying) return;
-  beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline(); resetCharactersToStart();
+  beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline();
   isPlaying = true; stopRequested = false;
   for (let i = 0; i < beats.length; i++) {
     if (stopRequested) break; activeBeatIdx = i; renderTimeline();
-    const b = beats[i]; const actor = b.char.toLowerCase().includes('uncle') ? uncle : auntie;
-    const lower = b.text.toLowerCase();
-    if (b.type === 'ACTION') {
-      if (lower.includes('sink')) { actor.state.targetPos = new THREE.Vector3(-1.85, 0, -1.55); await sleep(1300); actor.state.targetPos = null; if (props.dirtyPlate && actor.rig) actor.rig.rightHandAnchor.add(props.dirtyPlate); }
-      else if (lower.includes('enters')) { actor.root.position.set(3.2, 0, -0.5); actor.state.targetPos = new THREE.Vector3(1.15, 0, -0.35); await sleep(1500); actor.state.targetPos = null; if (props.chickenPlate && actor.rig) actor.rig.rightHandAnchor.add(props.chickenPlate); }
-      else if (lower.includes('turns')) actor.state.turnTo = uncle;
-      else if (lower.includes('hides') && props.chickenPlate && actor.rig) { actor.rig.backAnchor.add(props.chickenPlate); actor.state.pose = 'shrug'; }
+    const b = beats[i];
+    if (b.type === 'VISUAL') {
+      const [title, subtitle, body] = b.text.split('|').map(s => s.trim());
+      drawPresentationScreen({ title: title || 'VISUAL', subtitle: subtitle || '', body: body || '', breaking: document.getElementById('chkBreaking').checked });
       await sleep(700);
-    } else if (b.type === 'GESTURE') {
-      if (lower.includes('points')) actor.state.pose = 'point';
-      else if (lower.includes('shrugs')) actor.state.pose = 'shrug';
-      else if (lower.includes('shakes')) actor.state.shakeHeadTimer = 1.4;
-      await sleep(900);
-    } else if (b.type === 'EXPRESSION') { actor.state.expr = 'laugh'; await sleep(900); }
-    else if (b.type === 'DIALOGUE') {
+    } else if (b.type === 'DIALOGUE') {
+      const actor = Array.from(sceneCast.values()).find(e => e.name.toLowerCase() === b.char.toLowerCase()) || activePresenter;
       actor.state.speaking = true;
       const bar = document.getElementById('subtitleBar'); bar.innerHTML = `<strong>${b.char}:</strong> ${b.text}`; bar.style.display = 'block';
-      await speakRecordableLine(b.text, actor);
+      if (document.getElementById('voiceEngineSelect').value === 'BROWSER_TTS' && 'speechSynthesis' in window) {
+        await new Promise(r => { const u = new SpeechSynthesisUtterance(b.text); u.onend = r; u.onerror = r; speechSynthesis.speak(u); });
+      } else {
+        await speakRecordable(b.text, actor);
+      }
       actor.state.speaking = false; bar.style.display = 'none';
+    } else {
+      await sleep(700);
     }
   }
   isPlaying = false;
@@ -1729,25 +957,17 @@ function loop() {
     camera.aspect = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight)); camera.updateProjectionMatrix();
   }
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
-  sceneCast.forEach(entry => {
-    entry.mixer?.update(dt);
-    if (!entry.rig) return;
-    const { leftLeg, rightLeg, leftArm, rightArm, head, mouth, eyeL, eyeR } = entry.rig;
-    const st = entry.state;
-    if (st.targetPos) {
-      const dir = new THREE.Vector3().subVectors(st.targetPos, entry.root.position); dir.y = 0;
-      if (dir.length() > 0.06) {
-        dir.normalize(); entry.root.position.addScaledVector(dir, dt * 1.45); entry.root.rotation.y = Math.atan2(dir.x, dir.z);
-        const s = Math.sin(t * 7.5) * 0.45; leftLeg.rotation.x = s; rightLeg.rotation.x = -s;
-      }
-    }
-    if (st.turnTo) { const d = new THREE.Vector3().subVectors(st.turnTo.root.position, entry.root.position); entry.root.rotation.y = Math.atan2(d.x, d.z); st.turnTo = null; }
-    if (st.pose === 'point') rightArm.rotation.x = -Math.PI * 0.48;
-    else if (st.pose === 'shrug') { leftArm.rotation.z = 0.55; rightArm.rotation.z = -0.55; }
-    if (st.shakeHeadTimer > 0) { st.shakeHeadTimer -= dt; head.rotation.y = Math.sin(t * 14) * 0.35; } else head.rotation.y *= 0.85;
-    st.blinkTimer -= dt; const bl = st.blinkTimer < 0.12 && st.blinkTimer > 0 ? 0.1 : 1; if (st.blinkTimer < -0.02) st.blinkTimer = 2.6 + Math.random() * 2.5;
-    eyeL.scale.y = bl; eyeR.scale.y = bl;
-    mouth.scale.y = st.speaking ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : (st.expr === 'laugh' ? 1.8 : 0.9);
+  if (solarGroup.visible && solarGroup.userData.planets) {
+    solarGroup.userData.planets.forEach(p => {
+      p.angle += dt * p.s;
+      p.mesh.position.set(Math.cos(p.angle) * p.d, 1.85 + Math.sin(p.angle) * 0.2, -1.6 + Math.sin(p.angle) * p.d * 0.4);
+    });
+  }
+  sceneCast.forEach(e => {
+    e.mixer?.update(dt);
+    if (!e.rig) return;
+    e.rig.mouth.scale.y = e.state.speaking ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : 0.9;
+    e.rig.rightArm.rotation.x = e.state.speaking ? -0.45 + Math.sin(t * 3) * 0.15 : 0;
   });
   if (analyser) {
     analyser.getByteFrequencyData(meterData);
@@ -1756,72 +976,38 @@ function loop() {
   controls.update(); renderer.render(scene, camera);
 }
 
-// Tabs & Save/Open Film
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active'); document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-  });
+// UI wiring
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(`tab-${b.dataset.tab}`).classList.add('active');
 });
-function switchSubtab(group, name) {
-  document.querySelectorAll(`.subtab-btn[data-group="${group}"]`).forEach(b => b.classList.toggle('active', b.dataset.subtab === name));
-  const ids = group === 'cast' ? ['library', 'scenecast'] : ['scenelib', 'builder', 'render'];
-  ids.forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === name));
-}
-document.querySelectorAll('.subtab-btn').forEach(btn => btn.addEventListener('click', () => switchSubtab(btn.dataset.group, btn.dataset.subtab)));
-
+document.querySelectorAll('.subtab-btn').forEach(b => b.onclick = () => {
+  const g = b.dataset.group;
+  document.querySelectorAll(`.subtab-btn[data-group="${g}"]`).forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  if (g === 'studio') ['educate', 'book', 'news'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === b.dataset.subtab));
+  if (g === 'cast') ['library', 'scenecast'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === b.dataset.subtab));
+});
+document.getElementById('rngRate').oninput = e => document.getElementById('rateVal').textContent = `${parseFloat(e.target.value).toFixed(2)}×`;
 document.getElementById('scriptInput').value = DEFAULT_SCRIPT;
-document.getElementById('btnLoadTest').addEventListener('click', () => { document.getElementById('scriptInput').value = DEFAULT_SCRIPT; beats = interpretScript(DEFAULT_SCRIPT); renderTimeline(); });
-document.getElementById('btnInterpret').addEventListener('click', () => { beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline(); });
-document.getElementById('btnPlayFilm').addEventListener('click', playFilm);
-document.getElementById('btnStopFilm').addEventListener('click', () => { stopRequested = true; });
-document.getElementById('envSelect').addEventListener('change', e => { disposeGroup(importedEnvGroup); importedSceneMeta = null; buildEnvironment(e.target.value); });
-document.getElementById('btnResetProps').addEventListener('click', resetProps);
-document.getElementById('btnNewProject').addEventListener('click', () => { document.getElementById('scriptInput').value = ''; beats = []; renderTimeline(); resetCharactersToStart(); restoreBuilderFromArray([]); });
+document.getElementById('btnLoadDramaTest').onclick = () => { document.getElementById('scriptInput').value = DEFAULT_SCRIPT; beats = interpretScript(DEFAULT_SCRIPT); renderTimeline(); };
+document.getElementById('btnInterpret').onclick = () => { beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline(); };
+document.getElementById('btnPlayFilm').onclick = playFilm;
+document.getElementById('btnStopFilm').onclick = () => { stopRequested = true; speechSynthesis?.cancel?.(); };
+document.getElementById('envSelect').onchange = e => buildEnvironment(e.target.value);
+document.getElementById('btnResetProps').onclick = () => buildEnvironment(currentEnv);
+document.getElementById('btnSaveFilm').onclick = () => localStorage.setItem('cabangile_film_v5', JSON.stringify({ script: document.getElementById('scriptInput').value, env: currentEnv }));
+document.getElementById('btnOpenFilm').onclick = () => {
+  const d = JSON.parse(localStorage.getItem('cabangile_film_v5') || 'null'); if (!d) return;
+  document.getElementById('scriptInput').value = d.script; buildEnvironment(d.env || 'kitchen'); beats = interpretScript(d.script); renderTimeline();
+};
 
-document.getElementById('btnSaveProject').addEventListener('click', () => {
-  localStorage.setItem('cabangile_3d_film_project', JSON.stringify({
-    script: document.getElementById('scriptInput').value,
-    env: currentEnv,
-    builderObjects: snapshotBuilder(),
-    castState: Array.from(sceneCast.values()).map(e => ({
-      libraryId: e.libraryId, builtIn: e.builtIn, name: e.name,
-      px: e.root.position.x, pz: e.root.position.z, ry: e.root.rotation.y,
-      targetHeight: e.targetHeight, manualScaleMult: e.manualScaleMult, visible: e.root.visible
-    }))
-  }));
-  document.getElementById('scriptSummary').textContent = 'Film scene saved (script + environment + built objects + cast).';
-});
-
-document.getElementById('btnLoadProject').addEventListener('click', async () => {
-  const raw = localStorage.getItem('cabangile_3d_film_project');
-  if (!raw) return;
-  const data = JSON.parse(raw);
-  document.getElementById('scriptInput').value = data.script || DEFAULT_SCRIPT;
-  buildEnvironment(data.env || 'kitchen');
-  restoreBuilderFromArray(data.builderObjects || []);
-  Array.from(sceneCast.values()).filter(e => !e.builtIn).forEach(e => { e.mixer?.stopAllAction(); scene.remove(e.root); disposeGroup(e.root); sceneCast.delete(e.id); });
-  for (const cs of (data.castState || [])) {
-    if (cs.builtIn) {
-      const t = cs.libraryId === auntie.libraryId ? auntie : uncle;
-      t.root.position.set(cs.px ?? 0, 0, cs.pz ?? 0); t.root.rotation.y = cs.ry ?? 0; t.root.visible = cs.visible !== false;
-    } else if (cs.libraryId) await addLibraryCharacterToScene(cs.libraryId, true, cs);
-  }
-  beats = interpretScript(document.getElementById('scriptInput').value);
-  renderTimeline(); renderSceneCast();
-  document.getElementById('scriptSummary').textContent = 'Film scene restored.';
-});
-
-// Boot
 (async () => {
   buildEnvironment('kitchen');
   beats = interpretScript(DEFAULT_SCRIPT);
-  renderTimeline(); renderSceneCast(); renderBuilderList();
-  await openDB();
-  await refreshLibraryUI();
-  await refreshSceneLibraryUI();
-  await updateStorageBadge();
+  renderTimeline(); renderSceneCast(); updateCountsHUD();
+  await openDB(); await refreshLibraryUI();
   loop();
 })();
 </script>
