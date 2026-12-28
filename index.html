@@ -103,12 +103,12 @@
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   }
   .tabs {
-    display: grid; grid-template-columns: repeat(6, 1fr);
+    display: grid; grid-template-columns: repeat(7, 1fr);
     border-bottom: 1px solid var(--border); background: #12151d;
   }
   .tab-btn {
     border: none; border-radius: 0; background: transparent; color: var(--muted);
-    padding: 9px 2px; font-size: 10.5px; font-weight: 700;
+    padding: 9px 2px; font-size: 9.5px; font-weight: 700;
     border-bottom: 2px solid transparent;
   }
   .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); background: var(--panel); }
@@ -248,6 +248,7 @@
         <button class="tab-btn" data-tab="studio">Studio</button>
         <button class="tab-btn" data-tab="timeline">Timeline</button>
         <button class="tab-btn" data-tab="cast">Cast</button>
+        <button class="tab-btn" data-tab="voicenote">Voice Note</button>
         <button class="tab-btn" data-tab="scene">Scene</button>
         <button class="tab-btn" data-tab="record">Record</button>
       </div>
@@ -391,7 +392,7 @@
 
         <div class="subpane active" id="sub-library">
           <div class="card">
-            <h3><span>Import &amp; Save to Permanent Library</span><span class="badge b-ACTION">IndexedDB</span></h3>
+            <h3><span>ADD CHARACTER — Import &amp; Save</span><span class="badge b-ACTION">IndexedDB</span></h3>
             <div class="grid-2">
               <label>Character Name (optional)
                 <input id="importName" type="text" placeholder="Auto from filename" />
@@ -447,10 +448,49 @@
 
         <div class="subpane" id="sub-scenecast">
           <div class="card">
-            <h3><span>Active Scene Cast</span><span id="castCount" class="badge b-SCENE">2 in scene</span></h3>
-            <div class="status-line">Removing a character from the scene frees GPU memory and does <b>NOT</b> delete it from the Character Library.</div>
+            <h3><span>Character Management</span><span id="castCount" class="badge b-SCENE">2 in scene</span></h3>
+            <div class="row">
+              <select id="manageCharSelect" style="flex:1;"></select>
+              <button id="btnRemoveSelectedChar" class="danger">Remove from Scene</button>
+            </div>
+            <div class="row">
+              <button id="btnRestoreBuiltIns" class="ok">Restore Auntie Bubbles &amp; Uncle Mdu</button>
+            </div>
+            <div class="status-line">Removing a character from the scene cleans up its mixer &amp; scene references without deleting your phone file or library asset.</div>
+          </div>
+          <div class="card">
+            <h3><span>Active Scene Cast</span></h3>
             <div id="castList" class="timeline-list"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- VOICE NOTE TAB (Separate from TTS) -->
+      <section class="tab-pane" id="tab-voicenote">
+        <div class="card">
+          <h3><span>VOICE NOTE (Audio Only · No TTS)</span><span id="vnStateBadge" class="badge b-DIALOGUE">Idle</span></h3>
+          <label>Assign Voice Note to Character
+            <select id="vnCharSelect"></select>
+          </label>
+          <div class="row">
+            <label style="flex:1;">Upload Audio (MP3, WAV, M4A, OGG)
+              <input id="vnFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.webm" />
+            </label>
+          </div>
+          <div class="row">
+            <button id="btnVnRecord" class="danger">● Record Voice Note</button>
+            <button id="btnVnStopRec" disabled>■ Stop Recording</button>
+          </div>
+          <div class="row">
+            <button id="btnVnPlay" class="primary" disabled>▶ Play</button>
+            <button id="btnVnPause" disabled>❚❚ Pause</button>
+            <button id="btnVnStop" disabled>■ Stop</button>
+            <button id="btnVnRemove" class="danger" disabled>Remove / Replace</button>
+          </div>
+          <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
+            <input id="chkVnFocusCam" type="checkbox" checked /> Focus camera on speaking character
+          </label>
+          <div id="vnStatus" class="status-line">No voice note assigned to selected character. Plays raw audio without text-to-speech.</div>
         </div>
       </section>
 
@@ -854,29 +894,40 @@ function resetProps() {
 }
 
 // =========================================================================
-// 3. CHARACTER CREATION, AUTO-FIT & THUMBNAIL GENERATOR
+// 3. CHARACTER CREATION, AUTO-FIT, SAFE REMOVAL & THUMBNAIL GENERATOR
 // =========================================================================
 const sceneCast = new Map();
 let libraryCache = [];
 let activePresenter = null;
+let auntie = null;
+let uncle = null;
+
+// Separate Voice Note registry per character id (never mixed with TTS)
+const voiceNotes = new Map(); // charId -> { url, name, audioEl, sourceNode, gainNode, isBlobUrl }
 
 function updateCountsHUD() {
   document.getElementById('libCountBtn').textContent = libraryCache.length;
   document.getElementById('sceneCountBtn').textContent = sceneCast.size;
   document.getElementById('castCount').textContent = `${sceneCast.size} in scene`;
   document.getElementById('hudCounts').textContent = `Library: ${libraryCache.length} · Scene: ${sceneCast.size}`;
+
   const sel = document.getElementById('presenterCharSelect');
-  if (sel) {
-    const prev = sel.value;
-    sel.innerHTML = '';
+  const manageSel = document.getElementById('manageCharSelect');
+  const vnSel = document.getElementById('vnCharSelect');
+
+  [sel, manageSel, vnSel].forEach(dropdown => {
+    if (!dropdown) return;
+    const prev = dropdown.value;
+    dropdown.innerHTML = '';
     sceneCast.forEach(e => {
       const o = document.createElement('option');
       o.value = e.id;
       o.textContent = e.name;
-      sel.appendChild(o);
+      dropdown.appendChild(o);
     });
-    if (prev && sceneCast.has(prev)) sel.value = prev;
-  }
+    if (prev && sceneCast.has(prev)) dropdown.value = prev;
+  });
+  refreshVoiceNoteUI();
 }
 
 function measureObjectBounds(obj) {
@@ -1024,7 +1075,7 @@ function createProceduralActor(name, { skin, top, bottom, height = 1.70, headwra
     rig: { leftLeg, rightLeg, leftArm, rightArm, head, eyeL, eyeR, browL, browR, mouth, leftHandAnchor, rightHandAnchor, backAnchor },
     mixer: null, clips: [], activeAction: null, selectedClip: '', bonesCount: 0,
     origDims: { w: 0.6, h: 1.75, d: 0.35 }, targetHeight: height, manualScaleMult: 1.0,
-    state: { targetPos: null, moveSpeed: 1.45, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: Math.random() * 3, talkPhase: 0, turnTo: null, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 },
+    state: { targetPos: null, moveSpeed: 1.45, pose: 'idle', expr: 'neutral', speaking: false, voiceNoteSpeaking: false, blinkTimer: Math.random() * 3, talkPhase: 0, turnTo: null, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 },
     voice
   };
   measureAndAutoFit(entry, height, false);
@@ -1032,25 +1083,75 @@ function createProceduralActor(name, { skin, top, bottom, height = 1.70, headwra
   return entry;
 }
 
-const auntie = createProceduralActor('Auntie Bubbles', {
-  skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, headwrap: 0xf59e0b, height: 1.66, widthScale: 1.12,
-  voice: { pitch: 235, speed: 1.05, formant: 1.18, ttsPitch: 1.25, ttsRate: 1.02 }
-});
-auntie.root.position.copy(locations.auntieStart);
+function ensureBuiltInCharacters() {
+  if (!auntie || !sceneCast.has(auntie.id)) {
+    auntie = createProceduralActor('Auntie Bubbles', {
+      skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, headwrap: 0xf59e0b, height: 1.66, widthScale: 1.12,
+      voice: { pitch: 235, speed: 1.05, formant: 1.18, ttsPitch: 1.25, ttsRate: 1.02 }
+    });
+    auntie.root.position.copy(locations.auntieStart);
+  }
+  if (!uncle || !sceneCast.has(uncle.id)) {
+    uncle = createProceduralActor('Uncle Mdu', {
+      skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b, height: 1.78, widthScale: 1.05,
+      voice: { pitch: 122, speed: 0.96, formant: 0.84, ttsPitch: 0.82, ttsRate: 0.95 }
+    });
+    uncle.root.position.copy(locations.uncleStart);
+    uncle.root.rotation.y = -Math.PI * 0.55;
+  }
+  if (!activePresenter || !sceneCast.has(activePresenter.id)) {
+    activePresenter = auntie;
+  }
+}
 
-const uncle = createProceduralActor('Uncle Mdu', {
-  skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b, height: 1.78, widthScale: 1.05,
-  voice: { pitch: 122, speed: 0.96, formant: 0.84, ttsPitch: 0.82, ttsRate: 0.95 }
-});
-uncle.root.position.copy(locations.uncleStart);
-uncle.root.rotation.y = -Math.PI * 0.55;
-activePresenter = auntie;
+ensureBuiltInCharacters();
+
+function removeCharacterFromScene(charId) {
+  const entry = sceneCast.get(charId);
+  if (!entry) return;
+
+  // Stop & detach any voice note playback for this character
+  const vn = voiceNotes.get(charId);
+  if (vn && vn.audioEl) {
+    vn.audioEl.pause();
+    vn.audioEl.currentTime = 0;
+  }
+
+  // Safely clean up animation mixer & scene references
+  if (entry.mixer) {
+    entry.mixer.stopAllAction();
+    entry.mixer.uncacheRoot(entry.model);
+    entry.mixer = null;
+  }
+  if (props.dirtyPlate && props.dirtyPlate.parent && entry.root.children.length && entry.rig && props.dirtyPlate.parent === entry.rig.rightHandAnchor) {
+    resetProps();
+  }
+  if (props.chickenPlate && props.chickenPlate.parent && entry.rig && (props.chickenPlate.parent === entry.rig.rightHandAnchor || props.chickenPlate.parent === entry.rig.backAnchor)) {
+    resetProps();
+  }
+
+  scene.remove(entry.root);
+  disposeGroup(entry.root);
+  sceneCast.delete(charId);
+
+  if (entry.id === auntie?.id) auntie = null;
+  if (entry.id === uncle?.id) uncle = null;
+  if (activePresenter === entry) activePresenter = Array.from(sceneCast.values())[0] || null;
+  if (focusActor === entry) focusActor = activePresenter || Array.from(sceneCast.values())[0] || null;
+
+  renderSceneCast();
+  updateCountsHUD();
+}
 
 function resetCharactersToStart() {
-  auntie.root.position.copy(locations.auntieStart); auntie.root.rotation.y = 0;
-  auntie.state = { ...auntie.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 };
-  uncle.root.position.copy(locations.uncleStart); uncle.root.rotation.y = -Math.PI * 0.55;
-  uncle.state = { ...uncle.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 };
+  if (auntie && sceneCast.has(auntie.id)) {
+    auntie.root.position.copy(locations.auntieStart); auntie.root.rotation.y = 0;
+    auntie.state = { ...auntie.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, voiceNoteSpeaking: false, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 };
+  }
+  if (uncle && sceneCast.has(uncle.id)) {
+    uncle.root.position.copy(locations.uncleStart); uncle.root.rotation.y = -Math.PI * 0.55;
+    uncle.state = { ...uncle.state, pose: 'idle', expr: 'neutral', targetPos: null, speaking: false, voiceNoteSpeaking: false, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 };
+  }
   resetProps();
 }
 
@@ -1130,7 +1231,8 @@ async function importAndSaveToLibrary(file) {
 
     document.getElementById('importName').value = '';
     statusEl.className = 'status-line ok';
-    statusEl.textContent = `Saved "${name}" to Character Library (${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB).`;
+    const animNote = clips.length ? `${clips.length} embedded animation(s)` : 'no embedded animations (idle/fallback rig)';
+    statusEl.textContent = `Saved "${name}" (${animNote}) to Character Library.`;
 
     if (document.getElementById('chkAutoAddScene').checked) {
       await addLibraryCharacterToScene(libRecord.id, false);
@@ -1180,7 +1282,7 @@ async function addLibraryCharacterToScene(libraryId, allowDuplicate = false, ove
     bonesCount: rec.bonesCount || 0, origDims: rec.origDims || { w: 1, h: 1, d: 1 },
     targetHeight: overrides?.targetHeight || rec.targetHeight || 1.70,
     manualScaleMult: overrides?.manualScaleMult || 1.0,
-    state: { targetPos: null, moveSpeed: 1.45, pose: 'idle', expr: 'neutral', speaking: false, blinkTimer: 1, talkPhase: 0, turnTo: null, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 },
+    state: { targetPos: null, moveSpeed: 1.45, pose: 'idle', expr: 'neutral', speaking: false, voiceNoteSpeaking: false, blinkTimer: 1, talkPhase: 0, turnTo: null, shakeHeadTimer: 0, waveTimer: 0, washTimer: 0, cookTimer: 0 },
     voice: { pitch: 170, speed: 1.0, formant: 1.0, ttsPitch: 1.0, ttsRate: 1.0 }
   };
 
@@ -1276,14 +1378,15 @@ function renderSceneCast() {
   updateCountsHUD();
 
   sceneCast.forEach(entry => {
+    const hasVn = voiceNotes.has(entry.id);
     const card = document.createElement('div');
     card.className = 'cast-item';
     card.innerHTML = `
       <div class="cast-head">
-        <strong style="font-size:12px;">${entry.name} ${entry.root.visible ? '' : '<span class="badge b-REVIEW">HIDDEN</span>'}</strong>
+        <strong style="font-size:12px;">${entry.name} ${entry.root.visible ? '' : '<span class="badge b-REVIEW">HIDDEN</span>'} ${hasVn ? '<span class="badge b-DIALOGUE">VOICE NOTE</span>' : ''}</strong>
         <span class="badge b-SCENE">${entry.source}</span>
       </div>
-      <div class="cast-stats">H: <b>${(entry.currentHeight || entry.targetHeight).toFixed(2)} m</b> · Scale: <b>${(entry.currentScale || 1).toFixed(3)}×</b></div>
+      <div class="cast-stats">H: <b>${(entry.currentHeight || entry.targetHeight).toFixed(2)} m</b> · Scale: <b>${(entry.currentScale || 1).toFixed(3)}×</b> · Clips: <b>${entry.clips?.length || 0}</b></div>
       <div class="grid-3">
         <label>Pos X <input data-act="px" type="number" step="0.1" value="${entry.root.position.x.toFixed(2)}" /></label>
         <label>Pos Z <input data-act="pz" type="number" step="0.1" value="${entry.root.position.z.toFixed(2)}" /></label>
@@ -1297,7 +1400,7 @@ function renderSceneCast() {
         <button data-act="rename">Rename</button>
         ${!entry.builtIn ? `<button data-act="dup">Duplicate</button>` : ''}
         <button data-act="autofit">Auto-Fit</button>
-        ${!entry.builtIn ? `<button data-act="remove" class="danger">Remove from Scene</button>` : ''}
+        <button data-act="remove" class="danger">Remove from Scene</button>
       </div>
     `;
 
@@ -1319,16 +1422,23 @@ function renderSceneCast() {
       renderSceneCast();
     });
     card.querySelector('[data-act="dup"]')?.addEventListener('click', () => addLibraryCharacterToScene(entry.libraryId, true));
-    card.querySelector('[data-act="remove"]')?.addEventListener('click', () => {
-      if (entry.mixer) entry.mixer.stopAllAction();
-      scene.remove(entry.root); disposeGroup(entry.root); sceneCast.delete(entry.id);
-      if (activePresenter === entry) activePresenter = Array.from(sceneCast.values())[0] || null;
-      renderSceneCast();
-    });
+    card.querySelector('[data-act="remove"]').addEventListener('click', () => removeCharacterFromScene(entry.id));
 
     list.appendChild(card);
   });
 }
+
+// Character Management bar actions
+document.getElementById('btnRemoveSelectedChar').addEventListener('click', () => {
+  const id = document.getElementById('manageCharSelect').value;
+  if (id) removeCharacterFromScene(id);
+});
+document.getElementById('btnRestoreBuiltIns').addEventListener('click', () => {
+  ensureBuiltInCharacters();
+  resetCharactersToStart();
+  renderSceneCast();
+  updateCountsHUD();
+});
 
 // Library Backup Export / Import
 document.getElementById('btnExportBackup').addEventListener('click', async () => {
@@ -1363,7 +1473,163 @@ document.getElementById('btnCloudStatus').addEventListener('click', () => {
 });
 
 // =========================================================================
-// 5. SCRIPT INTERPRETER, TIMELINE, VOICE & RECORDING
+// 5. VOICE NOTE FEATURE (SEPARATE FROM TTS — NO SPEECH-TO-TEXT / NO TTS)
+// =========================================================================
+let vnMediaRecorder = null;
+let vnChunks = [];
+let vnRecStream = null;
+
+function setVoiceNoteMouth(charId, active) {
+  const actor = sceneCast.get(charId);
+  if (actor) actor.state.voiceNoteSpeaking = active;
+}
+
+function attachVoiceNoteToCharacter(charId, url, name, isBlobUrl) {
+  const prev = voiceNotes.get(charId);
+  if (prev) {
+    prev.audioEl?.pause();
+    try { prev.sourceNode?.disconnect(); } catch {}
+    if (prev.isBlobUrl && prev.url) URL.revokeObjectURL(prev.url);
+  }
+  const audioEl = new Audio();
+  audioEl.src = url;
+  audioEl.preload = 'auto';
+
+  let sourceNode = null;
+  try {
+    ensureAudioGraph();
+    sourceNode = audioCtx.createMediaElementSource(audioEl);
+    sourceNode.connect(masterGain);
+  } catch {}
+
+  const record = { url, name, audioEl, sourceNode, isBlobUrl };
+  audioEl.addEventListener('play', () => {
+    setVoiceNoteMouth(charId, true);
+    const actor = sceneCast.get(charId);
+    if (actor && document.getElementById('chkVnFocusCam').checked) {
+      focusActor = actor;
+      activeShot = 'MEDIUM';
+      userOrbitOverride = false;
+    }
+    document.getElementById('vnStateBadge').textContent = 'Playing';
+    refreshVoiceNoteUI();
+  });
+  audioEl.addEventListener('pause', () => {
+    setVoiceNoteMouth(charId, false);
+    if (!audioEl.ended) document.getElementById('vnStateBadge').textContent = 'Paused';
+    refreshVoiceNoteUI();
+  });
+  audioEl.addEventListener('ended', () => {
+    setVoiceNoteMouth(charId, false);
+    document.getElementById('vnStateBadge').textContent = 'Ended';
+    refreshVoiceNoteUI();
+  });
+
+  voiceNotes.set(charId, record);
+  renderSceneCast();
+  refreshVoiceNoteUI();
+}
+
+function refreshVoiceNoteUI() {
+  const charId = document.getElementById('vnCharSelect')?.value;
+  const rec = charId ? voiceNotes.get(charId) : null;
+  const hasAudio = Boolean(rec && rec.audioEl);
+  const isPlayingVn = Boolean(hasAudio && !rec.audioEl.paused && !rec.audioEl.ended);
+
+  document.getElementById('btnVnPlay').disabled = !hasAudio || isPlayingVn;
+  document.getElementById('btnVnPause').disabled = !isPlayingVn;
+  document.getElementById('btnVnStop').disabled = !hasAudio;
+  document.getElementById('btnVnRemove').disabled = !hasAudio;
+
+  const statusEl = document.getElementById('vnStatus');
+  if (!charId) {
+    statusEl.textContent = 'No character in scene.';
+  } else if (!hasAudio) {
+    statusEl.textContent = 'No voice note assigned to selected character. Upload or record audio (no TTS).';
+  } else {
+    statusEl.textContent = `Assigned: ${rec.name} · ${isPlayingVn ? 'Playing raw audio' : 'Ready'}`;
+  }
+}
+
+document.getElementById('vnCharSelect').addEventListener('change', refreshVoiceNoteUI);
+
+document.getElementById('vnFileInput').addEventListener('change', e => {
+  const f = e.target.files?.[0];
+  const charId = document.getElementById('vnCharSelect').value;
+  if (!f || !charId) return;
+  const url = URL.createObjectURL(f);
+  attachVoiceNoteToCharacter(charId, url, f.name, true);
+  e.target.value = '';
+});
+
+document.getElementById('btnVnRecord').addEventListener('click', async () => {
+  const charId = document.getElementById('vnCharSelect').value;
+  if (!charId) return;
+  try {
+    vnRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    vnChunks = [];
+    vnMediaRecorder = new MediaRecorder(vnRecStream);
+    vnMediaRecorder.ondataavailable = ev => { if (ev.data?.size) vnChunks.push(ev.data); };
+    vnMediaRecorder.onstop = () => {
+      const blob = new Blob(vnChunks, { type: vnMediaRecorder.mimeType || 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      attachVoiceNoteToCharacter(charId, url, `Recorded Voice Note (${new Date().toLocaleTimeString()})`, true);
+      vnRecStream?.getTracks().forEach(t => t.stop());
+      vnRecStream = null;
+      document.getElementById('btnVnRecord').disabled = false;
+      document.getElementById('btnVnStopRec').disabled = true;
+      document.getElementById('vnStateBadge').textContent = 'Ready';
+    };
+    vnMediaRecorder.start();
+    document.getElementById('btnVnRecord').disabled = true;
+    document.getElementById('btnVnStopRec').disabled = false;
+    document.getElementById('vnStateBadge').textContent = 'Recording';
+  } catch (err) {
+    document.getElementById('vnStatus').textContent = `Mic permission error: ${err?.message || 'Denied'}`;
+  }
+});
+
+document.getElementById('btnVnStopRec').addEventListener('click', () => {
+  if (vnMediaRecorder && vnMediaRecorder.state !== 'inactive') vnMediaRecorder.stop();
+});
+
+document.getElementById('btnVnPlay').addEventListener('click', () => {
+  const rec = voiceNotes.get(document.getElementById('vnCharSelect').value);
+  if (!rec) return;
+  ensureAudioGraph();
+  rec.audioEl.play().catch(() => {});
+});
+document.getElementById('btnVnPause').addEventListener('click', () => {
+  const rec = voiceNotes.get(document.getElementById('vnCharSelect').value);
+  if (!rec) return;
+  rec.audioEl.pause();
+});
+document.getElementById('btnVnStop').addEventListener('click', () => {
+  const charId = document.getElementById('vnCharSelect').value;
+  const rec = voiceNotes.get(charId);
+  if (!rec) return;
+  rec.audioEl.pause();
+  rec.audioEl.currentTime = 0;
+  setVoiceNoteMouth(charId, false);
+  document.getElementById('vnStateBadge').textContent = 'Stopped';
+  refreshVoiceNoteUI();
+});
+document.getElementById('btnVnRemove').addEventListener('click', () => {
+  const charId = document.getElementById('vnCharSelect').value;
+  const rec = voiceNotes.get(charId);
+  if (!rec) return;
+  rec.audioEl.pause();
+  try { rec.sourceNode?.disconnect(); } catch {}
+  if (rec.isBlobUrl && rec.url) URL.revokeObjectURL(rec.url);
+  voiceNotes.delete(charId);
+  setVoiceNoteMouth(charId, false);
+  document.getElementById('vnStateBadge').textContent = 'Idle';
+  renderSceneCast();
+  refreshVoiceNoteUI();
+});
+
+// =========================================================================
+// 6. SCRIPT INTERPRETER, TIMELINE, VOICE & RECORDING
 // =========================================================================
 let beats = [];
 let activeBeatIdx = -1;
@@ -1514,7 +1780,10 @@ document.getElementById('btnStartRec').addEventListener('click', startRecording)
 document.getElementById('btnStopRec').addEventListener('click', () => mediaRecorder?.state !== 'inactive' && mediaRecorder?.stop());
 document.getElementById('btnPauseRec').addEventListener('click', () => { mediaRecorder?.pause(); document.getElementById('btnPauseRec').disabled = true; document.getElementById('btnResumeRec').disabled = false; });
 document.getElementById('btnResumeRec').addEventListener('click', () => { mediaRecorder?.resume(); document.getElementById('btnPauseRec').disabled = false; document.getElementById('btnResumeRec').disabled = true; });
-document.getElementById('btnTestAudio').addEventListener('click', async () => { await speakDialogueLine('Testing Auntie Bubbles!', auntie); await speakDialogueLine('Testing Uncle Mdu!', uncle); });
+document.getElementById('btnTestAudio').addEventListener('click', async () => {
+  if (auntie) await speakDialogueLine('Testing Auntie Bubbles!', auntie);
+  if (uncle) await speakDialogueLine('Testing Uncle Mdu!', uncle);
+});
 document.getElementById('btnShowFfmpeg').addEventListener('click', () => {
   document.getElementById('ffmpegCmd').textContent = `ffmpeg -i ~/storage/downloads/${lastSavedFile} -c:v libx264 -pix_fmt yuv420p -crf 23 -c:a aac -movflags +faststart ~/storage/downloads/cabangile-film.mp4`;
   document.getElementById('ffmpegModal').classList.add('open');
@@ -1591,7 +1860,9 @@ function faceTarget(actor, target) {
   actor.root.rotation.y = Math.atan2(d.x, d.z);
 }
 async function executeBeat(beat) {
-  const actor = Array.from(sceneCast.values()).find(e => e.name.toLowerCase() === beat.char.toLowerCase()) || (beat.char.toLowerCase().includes('uncle') ? uncle : (activePresenter || auntie));
+  const fallback = activePresenter || auntie || uncle || Array.from(sceneCast.values())[0];
+  const actor = Array.from(sceneCast.values()).find(e => e.name.toLowerCase() === beat.char.toLowerCase()) || (beat.char.toLowerCase().includes('uncle') && uncle ? uncle : fallback);
+  if (!actor) return;
   focusActor = actor;
   const lower = beat.text.toLowerCase();
 
@@ -1621,8 +1892,8 @@ async function executeBeat(beat) {
     else if (lower.includes('wave')) actor.state.waveTimer = 1.4;
     else if (lower.includes('shrugs')) actor.state.pose = 'shrug';
     else if (lower.includes('shakes')) actor.state.shakeHeadTimer = 1.4;
-    else if (lower.includes('look') && lower.includes('uncle')) faceTarget(actor, uncle);
-    else if (lower.includes('look') && lower.includes('auntie')) faceTarget(actor, auntie);
+    else if (lower.includes('look') && lower.includes('uncle') && uncle) faceTarget(actor, uncle);
+    else if (lower.includes('look') && lower.includes('auntie') && auntie) faceTarget(actor, auntie);
     await sleep(900);
   } else if (beat.type === 'EXPRESSION') {
     if (lower.includes('laugh')) actor.state.expr = 'laugh';
@@ -1688,7 +1959,7 @@ function loop() {
     else if (st.pose === 'shrug') { leftArm.rotation.z = 0.55; rightArm.rotation.z = -0.55; }
     else if (st.waveTimer > 0) { st.waveTimer -= dt; rightArm.rotation.x = -2.4; rightArm.rotation.z = Math.sin(t * 12) * 0.4; }
     else if (st.washTimer > 0 || st.cookTimer > 0) { st.washTimer = Math.max(0, st.washTimer - dt); st.cookTimer = Math.max(0, st.cookTimer - dt); leftArm.rotation.x = -0.9 + Math.sin(t * 10) * 0.25; rightArm.rotation.x = -0.9 - Math.sin(t * 10) * 0.25; }
-    else { leftArm.rotation.z *= 0.85; rightArm.rotation.z *= 0.85; rightArm.rotation.x = st.speaking ? -0.45 + Math.sin(t * 3.5) * 0.14 : rightArm.rotation.x * 0.85; }
+    else { leftArm.rotation.z *= 0.85; rightArm.rotation.z *= 0.85; rightArm.rotation.x = (st.speaking || st.voiceNoteSpeaking) ? -0.45 + Math.sin(t * 3.5) * 0.14 : rightArm.rotation.x * 0.85; }
 
     if (st.shakeHeadTimer > 0) { st.shakeHeadTimer -= dt; head.rotation.y = Math.sin(t * 14) * 0.35; } else head.rotation.y *= 0.85;
     st.blinkTimer -= dt; const bl = st.blinkTimer < 0.12 && st.blinkTimer > 0 ? 0.1 : 1; if (st.blinkTimer < -0.02) st.blinkTimer = 2.6 + Math.random() * 2.5;
@@ -1697,7 +1968,9 @@ function loop() {
     browR.rotation.z = st.expr === 'angry' ? 0.35 : (st.expr === 'surprised' ? -0.2 : 0);
     browL.position.y = st.expr === 'surprised' ? 0.095 : 0.068;
     browR.position.y = st.expr === 'surprised' ? 0.095 : 0.068;
-    mouth.scale.y = st.speaking ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : (st.expr === 'laugh' ? 1.8 : 0.9);
+
+    const anyTalk = st.speaking || st.voiceNoteSpeaking;
+    mouth.scale.y = anyTalk ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : (st.expr === 'laugh' ? 1.8 : 0.9);
   });
 
   const mode = document.getElementById('cameraMode').value;
@@ -1705,7 +1978,8 @@ function loop() {
   if (clipFocusActive && mode !== 'FREE') {
     desiredTarget = new THREE.Vector3(0, 2.05, -2.56); desiredPos = new THREE.Vector3(0, 1.95, 0.35); label = 'TV CLIP';
   } else if (mode !== 'FREE' && !(mode === 'AUTO' && userOrbitOverride)) {
-    const shot = mode === 'AUTO' ? (isPlaying ? activeShot : 'WIDE') : mode;
+    const anyVnTalking = Array.from(sceneCast.values()).some(e => e.state.voiceNoteSpeaking);
+    const shot = mode === 'AUTO' ? ((isPlaying || anyVnTalking) ? activeShot : 'WIDE') : mode;
     label = mode === 'AUTO' ? `AUTO:${shot}` : mode;
     const anchor = focusActor?.root.position || INITIAL_CAM_TARGET;
     if (shot === 'CLOSE') { desiredTarget = new THREE.Vector3(anchor.x, 1.52, anchor.z); desiredPos = new THREE.Vector3(anchor.x, 1.58, anchor.z + 1.55); }
@@ -1730,7 +2004,7 @@ function loop() {
 }
 
 // =========================================================================
-// 6. TABS, SUBTABS, STUDIO & FULL SCENE SAVE / OPEN
+// 7. TABS, SUBTABS, STUDIO & FULL SCENE SAVE / OPEN
 // =========================================================================
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1768,6 +2042,7 @@ document.getElementById('btnNewProject').addEventListener('click', () => {
 
 document.getElementById('btnAssignPresenter').addEventListener('click', () => {
   const actor = sceneCast.get(document.getElementById('presenterCharSelect').value) || auntie;
+  if (!actor) return;
   activePresenter = actor; focusActor = actor;
   actor.root.position.set(-0.55, 0, -0.35); actor.root.rotation.y = 0;
   userOrbitOverride = false; activeShot = 'MEDIUM';
@@ -1838,14 +2113,12 @@ document.getElementById('btnLoadProject').addEventListener('click', async () => 
   document.getElementById('cameraMode').value = data.cameraMode || 'AUTO';
   buildEnvironment(data.env || 'kitchen');
 
-  Array.from(sceneCast.values()).filter(e => !e.builtIn).forEach(e => {
-    if (e.mixer) e.mixer.stopAllAction();
-    scene.remove(e.root); disposeGroup(e.root); sceneCast.delete(e.id);
-  });
+  Array.from(sceneCast.values()).filter(e => !e.builtIn).forEach(e => removeCharacterFromScene(e.id));
 
   for (const cs of (data.castState || [])) {
     if (cs.builtIn) {
-      const target = cs.libraryId === auntie.libraryId ? auntie : (cs.libraryId === uncle.libraryId ? uncle : null);
+      ensureBuiltInCharacters();
+      const target = cs.libraryId === auntie?.libraryId ? auntie : (cs.libraryId === uncle?.libraryId ? uncle : null);
       if (target) {
         target.root.position.set(cs.px ?? 0, 0, cs.pz ?? 0); target.root.rotation.y = cs.ry ?? 0;
         target.root.visible = cs.visible !== false; target.manualScaleMult = cs.manualScaleMult || 1.0;
