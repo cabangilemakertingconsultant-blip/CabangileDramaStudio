@@ -1,1 +1,1215 @@
-a
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CABANGILE AI 3D FILM CREATOR — Cabangile African Studios</title>
+<style>
+  :root {
+    --bg: #0e1015;
+    --panel: #161922;
+    --panel-2: #1d212d;
+    --border: #2a3040;
+    --text: #eef1f6;
+    --muted: #98a2b3;
+    --accent: #f59e0b;
+    --accent-2: #fbbf24;
+    --ok: #22c55e;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 8px; flex-wrap: wrap; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    display: grid; place-items: center; font-weight: 800; color: #111; font-size: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 13px; letter-spacing: 0.4px; }
+  .brand small { display: block; font-size: 10px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select, input, textarea {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 7px;
+  }
+  button { padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.danger { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+  button.ghost { background: transparent; }
+
+  .workspace {
+    flex: 1; display: grid; grid-template-columns: 1fr 410px;
+    min-height: 0; overflow: hidden;
+  }
+  @media (max-width: 920px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: 44% 56%; }
+  }
+  .stage-wrap { position: relative; background: #090b0f; overflow: hidden; min-height: 220px; }
+  #stage { width: 100%; height: 100%; display: block; }
+  .hud-top {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; pointer-events: none; gap: 6px; flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(14,16,21,0.82); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.rec { background: var(--err); }
+  .dot.ok { background: var(--ok); }
+
+  .ticker-wrap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.92); border-top: 2px solid var(--accent);
+    padding: 5px 12px; font-size: 12px; display: none; white-space: nowrap; overflow: hidden;
+  }
+  .ticker-wrap.breaking { background: rgba(127, 29, 29, 0.95); border-top-color: #fca5a5; }
+  .subtitle-bar {
+    position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%);
+    max-width: 90%; text-align: center; padding: 7px 14px; border-radius: 10px;
+    background: rgba(0,0,0,0.78); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 13px; line-height: 1.35; pointer-events: none; display: none;
+  }
+  .subtitle-bar strong { color: var(--accent-2); }
+
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--border); background: #12151d;
+  }
+  .tab-btn {
+    border: none; border-radius: 0; background: transparent; color: var(--muted);
+    padding: 9px 2px; font-size: 10.5px; font-weight: 700;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); background: var(--panel); }
+  .tab-pane {
+    flex: 1; overflow-y: auto; padding: 10px; display: none; flex-direction: column; gap: 10px;
+  }
+  .tab-pane.active { display: flex; }
+
+  .subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .subtabs-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .subtab-btn {
+    padding: 7px 6px; font-size: 10.5px; font-weight: 700; background: #12151d;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .subtab-btn.active { background: rgba(245,158,11,0.16); color: var(--accent-2); border-color: var(--accent); }
+  .subpane { display: none; flex-direction: column; gap: 10px; }
+  .subpane.active { display: flex; }
+
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 12px; color: var(--accent-2); display: flex; align-items: center; justify-content: space-between; }
+  label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+  textarea { width: 100%; resize: vertical; padding: 8px; font-size: 12px; line-height: 1.45; }
+  textarea#scriptInput { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 700; display: inline-block; }
+  .b-DIALOGUE { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .b-ACTION { background: rgba(59,130,246,.2); color: #93c5fd; }
+  .b-VISUAL { background: rgba(20,184,166,.2); color: #5eead4; }
+  .b-SCENE { background: rgba(34,197,94,.2); color: #86efac; }
+
+  .timeline-list { display: flex; flex-direction: column; gap: 6px; }
+  .item-card {
+    border: 1px solid var(--border); background: #141720; border-radius: 8px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .item-card.active { border-color: var(--accent); background: #1f1b10; }
+  .status-line { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .meter { height: 8px; background: #0c0e13; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); }
+  .progress { height: 6px; background: #0c0e13; border-radius: 999px; overflow: hidden; display: none; }
+  .progress-bar { height: 100%; width: 0%; background: var(--accent); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 560px; width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal pre {
+    margin: 0; padding: 10px; background: #0c0e13; border: 1px solid var(--border);
+    border-radius: 8px; overflow-x: auto; font-size: 11px; color: #fcd34d; white-space: pre-wrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <h1>CABANGILE AI 3D FILM CREATOR</h1>
+        <small>Cabangile African Studios · Drama · Presenters · Books · Education · News</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnSaveFilm">Save Film</button>
+      <button id="btnOpenFilm">Open Film</button>
+      <button id="btnPlayFilm" class="primary">▶ Play Production</button>
+      <button id="btnStopFilm">■ Stop</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="hud-top">
+        <div class="pill"><span id="dotState" class="dot"></span><span id="hudStatus">Ready · KITCHEN</span></div>
+        <div class="pill"><span class="dot ok"></span><span id="hudCounts">Chars: 0 · Cast: 2</span></div>
+        <div class="pill"><span id="dotCam" class="dot ok"></span><span id="hudMode">MODE: DRAMA</span></div>
+      </div>
+      <div id="subtitleBar" class="subtitle-bar"></div>
+      <div id="tickerBar" class="ticker-wrap"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="script">Script</button>
+        <button class="tab-btn" data-tab="studio">Studio</button>
+        <button class="tab-btn" data-tab="cast">Cast</button>
+        <button class="tab-btn" data-tab="scene">Scene</button>
+        <button class="tab-btn" data-tab="timeline">Beats</button>
+        <button class="tab-btn" data-tab="record">Record</button>
+      </div>
+
+      <!-- SCRIPT TAB -->
+      <section class="tab-pane active" id="tab-script">
+        <div class="card">
+          <h3><span>Production Script</span><span class="badge b-DIALOGUE">Only Dialogue Spoken</span></h3>
+          <textarea id="scriptInput"></textarea>
+          <div class="row">
+            <button id="btnInterpret" class="primary">Interpret Script</button>
+            <button id="btnLoadDramaTest">Drama Test</button>
+          </div>
+          <div id="scriptSummary" class="status-line">Ready.</div>
+        </div>
+        <div class="card">
+          <h3>Language &amp; Voice</h3>
+          <div class="grid-2">
+            <select id="langSelect">
+              <option value="en">English</option>
+              <option value="zu">isiZulu</option>
+            </select>
+            <select id="voiceEngineSelect">
+              <option value="BROWSER_TTS" selected>Browser SpeechSynthesis (Hear Words)</option>
+              <option value="IMPORTED_AUDIO">Imported Voice Clip (Optional)</option>
+              <option value="SYNTH_RECORDABLE">Recordable Studio Voices (Export Audio)</option>
+            </select>
+          </div>
+          <div id="importedVoiceRow" class="row" style="display:none;">
+            <input id="globalVoiceFile" type="file" accept="audio/*" style="flex:1;" />
+            <button id="btnClearGlobalVoice" class="ghost">Clear</button>
+          </div>
+          <label>Installed Browser Voice
+            <select id="voiceSelect">
+              <option value="">Auto (Best match for selected language)</option>
+            </select>
+          </label>
+          <label>Speaking Speed (<span id="rateVal">1.00×</span>)
+            <input id="rngRate" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
+          </label>
+        </div>
+      </section>
+
+      <!-- STUDIO TAB -->
+      <section class="tab-pane" id="tab-studio">
+        <div class="subtabs-3">
+          <button class="subtab-btn active" data-subtab="educate" data-group="studio">Educate</button>
+          <button class="subtab-btn" data-subtab="book" data-group="studio">Books</button>
+          <button class="subtab-btn" data-subtab="news" data-group="studio">News</button>
+        </div>
+
+        <div class="card">
+          <h3>Presenter Assignment</h3>
+          <div class="grid-2">
+            <select id="presenterCharSelect"></select>
+            <select id="presenterRoleSelect">
+              <option value="News Anchor">News Anchor</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Book Presenter">Book Presenter</option>
+              <option value="Educational Instructor">Educational Instructor</option>
+              <option value="Documentary Presenter">Documentary Presenter</option>
+              <option value="Interview Host">Interview Host</option>
+              <option value="Talk Show Presenter">Talk Show Presenter</option>
+              <option value="Product Presenter">Product Presenter</option>
+              <option value="Storyteller">Storyteller</option>
+              <option value="Sports Presenter">Sports Presenter</option>
+            </select>
+          </div>
+          <button id="btnAssignPresenter">Assign Presenter &amp; Face Screen</button>
+        </div>
+
+        <div class="subpane active" id="sub-educate">
+          <div class="card">
+            <h3>Educational Presentation Generator</h3>
+            <select id="eduSubject">
+              <option value="science">Science (3D Solar System)</option>
+              <option value="math">Mathematics (Ratios &amp; Area)</option>
+              <option value="agriculture">Agriculture (Soil &amp; Crops)</option>
+              <option value="history">African History &amp; Culture</option>
+              <option value="finance">Financial Literacy</option>
+              <option value="health">Health Education</option>
+            </select>
+            <button id="btnGenEdu" class="primary">Generate Lesson Script &amp; 3D Visuals</button>
+            <div class="status-line">Generates structured dialogue + VISUAL screen cues + 3D demonstrations.</div>
+          </div>
+        </div>
+
+        <div class="subpane" id="sub-book">
+          <div class="card">
+            <h3>Book Reading &amp; Presentation</h3>
+            <input id="bookFile" type="file" accept=".txt,.md,.pdf,.epub,.docx" />
+            <input id="bookTitle" type="text" placeholder="Book title (owned / permitted)" />
+            <textarea id="bookPassage" rows="4" placeholder="Paste an owned or permitted passage, summary, or chapter excerpt..."></textarea>
+            <button id="btnGenBook" class="primary">Build Book Presentation</button>
+            <div class="status-line">Shows a virtual book in the presenter's hand and displays the passage on the studio screen. Respect copyright.</div>
+          </div>
+        </div>
+
+        <div class="subpane" id="sub-news">
+          <div class="card">
+            <h3>News Broadcasting Studio</h3>
+            <div class="grid-2">
+              <input id="newsSource" type="text" placeholder="Source (e.g. SABC News)" />
+              <input id="newsDate" type="text" placeholder="Date (e.g. 2026-12-28)" />
+            </div>
+            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
+              <input id="chkBreaking" type="checkbox" /> Breaking News Banner
+            </label>
+            <textarea id="newsArticle" rows="4" placeholder="Paste supplied news facts (never invented)..."></textarea>
+            <input id="newsImageFile" type="file" accept="image/*" />
+            <button id="btnGenNews" class="primary">Generate Broadcast + 2-Anchor Desk</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAST TAB -->
+      <section class="tab-pane" id="tab-cast">
+        <div class="subtabs">
+          <button class="subtab-btn active" data-subtab="library" data-group="cast">LIBRARY (<span id="libCountBtn">0</span>)</button>
+          <button class="subtab-btn" data-subtab="scenecast" data-group="cast">SCENE CAST (<span id="sceneCountBtn">2</span>)</button>
+        </div>
+        <div class="subpane active" id="sub-library">
+          <div class="card">
+            <h3><span>Import 3D Character</span><span class="badge b-ACTION">IndexedDB</span></h3>
+            <div class="grid-2">
+              <select id="importPreset">
+                <option value="adult">Adult (1.70 m)</option>
+                <option value="tall">Tall (1.95 m)</option>
+                <option value="short">Short (1.45 m)</option>
+                <option value="child">Child (1.15 m)</option>
+                <option value="baby">Baby (0.72 m)</option>
+              </select>
+              <input id="importName" type="text" placeholder="Character name" />
+            </div>
+            <input id="importFile" type="file" accept=".glb,.gltf,.fbx" />
+            <div id="importProgressWrap" class="progress"><div id="importProgressBar" class="progress-bar"></div></div>
+            <div id="importStatus" class="status-line">Saved permanently in IndexedDB.</div>
+          </div>
+          <div class="card">
+            <h3><span>Saved Characters</span><span id="storageUsage" class="badge b-SCENE">Storage...</span></h3>
+            <div id="libraryList" class="timeline-list"></div>
+          </div>
+        </div>
+        <div class="subpane" id="sub-scenecast">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <h3 style="margin:0;">Active Scene Cast</h3>
+              <button id="btnResetAllVoices" class="ghost">Reset All Character Voices</button>
+            </div>
+            <div id="castList" class="timeline-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE TAB -->
+      <section class="tab-pane" id="tab-scene">
+        <div class="card">
+          <h3>3D Environments &amp; Studios</h3>
+          <select id="envSelect">
+            <option value="kitchen">African Family Kitchen</option>
+            <option value="news_studio">Television News Studio</option>
+            <option value="classroom">Classroom</option>
+            <option value="lecture">University Lecture Room</option>
+            <option value="library">Library / Book Studio</option>
+            <option value="lab">Science Laboratory</option>
+            <option value="museum">African Cultural Museum</option>
+            <option value="conference">Business Conference Room</option>
+            <option value="interview">Interview Studio</option>
+            <option value="documentary">Documentary Set</option>
+          </select>
+          <div class="row">
+            <button id="btnResetProps">Reset Props</button>
+            <button id="btnSaveSceneLib">Save to Scene Library</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Import 3D Environment (GLB / GLTF / FBX)</h3>
+          <input id="sceneImportFile" type="file" accept=".glb,.gltf,.fbx" />
+          <div id="sceneLibraryList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- TIMELINE TAB -->
+      <section class="tab-pane" id="tab-timeline">
+        <div class="card">
+          <h3><span>Performance Beats</span><span id="beatCount" class="badge b-SCENE">0</span></h3>
+          <div id="timelineList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- RECORD TAB -->
+      <section class="tab-pane" id="tab-record">
+        <div class="card">
+          <h3><span>Voice-to-Video Recording</span><span id="recStateBadge" class="badge b-SCENE">Idle</span></h3>
+          <div class="grid-2">
+            <button id="btnStartRec" class="danger">● Start Recording</button>
+            <button id="btnStopRec" disabled>■ Stop &amp; Save</button>
+            <button id="btnPauseRec" disabled>❚❚ Pause</button>
+            <button id="btnResumeRec" disabled>▶ Resume</button>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row; align-items:center; gap:6px; color:var(--text);">
+              <input id="chkMic" type="checkbox" /> Optional Mic
+            </label>
+            <button id="btnTestAudio">🔊 Audio Test</button>
+            <button id="btnShowFfmpeg" class="ghost">FFmpeg MP4</button>
+          </div>
+          <div class="meter"><div id="audioMeter" class="meter-fill"></div></div>
+          <div class="row">
+            <span id="badgeVTrack" class="badge b-ACTION">Video: Waiting</span>
+            <span id="badgeATrack" class="badge b-DIALOGUE">Audio: Waiting</span>
+          </div>
+          <div id="recStatus" class="status-line">Captures canvas + Web Audio character voices.</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="ffmpegModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin:0; color:var(--accent-2);">Convert WebM to H.264 MP4 (Termux)</h3>
+    <pre id="ffmpegCmd"></pre>
+    <div class="row" style="justify-content:flex-end;">
+      <button id="btnCopyFfmpeg" class="primary">Copy</button>
+      <button id="btnCloseFfmpeg">Close</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+const DEFAULT_SCRIPT = `Auntie Bubbles walks to the sink and picks up a dirty plate.
+
+Auntie Bubbles: Yoh! Who keeps bringing dirty plates into my kitchen?
+
+Uncle Mdu quietly enters, looks around and tries to take a piece of chicken.
+
+Uncle Mdu: I'm just checking whether the chicken is ready.
+
+Auntie Bubbles turns around, notices him and points at the chicken.
+
+Auntie Bubbles: Put that chicken down!
+
+Uncle Mdu quickly hides the chicken behind his back, looks innocent and shrugs.
+
+Uncle Mdu: Which chicken, Auntie?
+
+Auntie Bubbles shakes her head and laughs.`;
+
+const PRESET_HEIGHTS = { adult: 1.70, tall: 1.95, short: 1.45, child: 1.15, baby: 0.72 };
+
+// IndexedDB v3
+const DB_NAME = 'CabangileStudioDB';
+const STORE_CHARS = 'characters';
+const STORE_SCENES = 'scenes';
+const STORE_VOICES = 'voice_clips';
+let idb = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 3);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_CHARS)) db.createObjectStore(STORE_CHARS, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(STORE_SCENES)) db.createObjectStore(STORE_SCENES, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(STORE_VOICES)) db.createObjectStore(STORE_VOICES, { keyPath: 'key' });
+    };
+    req.onsuccess = () => { idb = req.result; resolve(idb); };
+    req.onerror = () => reject(req.error);
+  });
+}
+const idbPut = (store, rec) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).put(rec); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
+const idbGetAll = (store) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).getAll(); req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); });
+const idbGet = (store, id) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readonly'); const req = tx.objectStore(store).get(id); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); });
+const idbDelete = (store, id) => new Promise((res, rej) => { const tx = idb.transaction(store, 'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
+
+function getRecordBytes(rec) {
+  if (!rec) return 0;
+  if (typeof rec.sizeBytes === 'number' && rec.sizeBytes > 0) return rec.sizeBytes;
+  if (rec.buffer instanceof ArrayBuffer) return rec.buffer.byteLength;
+  if (rec.buffer?.byteLength) return rec.buffer.byteLength;
+  return 0;
+}
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / Math.pow(1024, idx);
+  return `${val >= 100 || idx === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[idx]}`;
+}
+async function updateStorageUsageBadge() {
+  const badge = document.getElementById('storageUsage');
+  if (!badge || !idb) return;
+  try {
+    const [chars, scenes, voices] = await Promise.all([idbGetAll(STORE_CHARS), idbGetAll(STORE_SCENES), idbGetAll(STORE_VOICES)]);
+    const cB = chars.reduce((s, r) => s + getRecordBytes(r), 0);
+    const sB = scenes.reduce((s, r) => s + getRecordBytes(r), 0);
+    const vB = voices.reduce((s, r) => s + getRecordBytes(r), 0);
+    badge.textContent = formatBytes(cB + sB + vB);
+    badge.title = `Characters (${chars.length}): ${formatBytes(cB)} · Scenes (${scenes.length}): ${formatBytes(sB)} · Voice clips (${voices.length}): ${formatBytes(vB)}`;
+    if (navigator.storage?.estimate) {
+      const { usage, quota } = await navigator.storage.estimate();
+      if (typeof usage === 'number' && typeof quota === 'number' && quota > 0) {
+        badge.title += ` · Quota: ${formatBytes(usage)} / ${formatBytes(quota)} (${((usage / quota) * 100).toFixed(1)}%)`;
+      }
+    }
+  } catch { badge.textContent = 'Storage N/A'; }
+}
+
+// Three.js Setup
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#181c26');
+const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.05, 100);
+camera.position.set(0, 2.35, 6.4);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 1.15, -0.4);
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight(0xfff5e4, 0x30364a, 0.95));
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.5);
+sunLight.position.set(5, 8, 5);
+scene.add(sunLight);
+
+const envGroup = new THREE.Group();
+const importedEnvGroup = new THREE.Group();
+const studioScreenGroup = new THREE.Group();
+const solarGroup = new THREE.Group();
+scene.add(envGroup, importedEnvGroup, studioScreenGroup, solarGroup);
+solarGroup.visible = false;
+
+const makeMat = (color, roughness = 0.75) => new THREE.MeshStandardMaterial({ color, roughness });
+function addBox(parent, w, h, d, color, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), makeMat(color));
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function disposeGroup(group) {
+  while (group.children.length > 0) {
+    const c = group.children[0]; group.remove(c);
+    c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.map?.dispose?.(); m.dispose?.(); }); } });
+  }
+}
+
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 1024; screenCanvas.height = 576;
+const screenCtx = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawPresentationScreen({ title = 'CABANGILE STUDIO', subtitle = '', body = '', badge = 'LIVE', breaking = false, image = null }) {
+  screenCtx.fillStyle = '#0f172a'; screenCtx.fillRect(0, 0, 1024, 576);
+  if (image) { screenCtx.globalAlpha = 0.35; screenCtx.drawImage(image, 0, 0, 1024, 576); screenCtx.globalAlpha = 1; }
+  screenCtx.fillStyle = breaking ? '#dc2626' : '#f59e0b'; screenCtx.fillRect(0, 0, 1024, 68);
+  screenCtx.fillStyle = breaking ? '#fff' : '#111'; screenCtx.font = 'bold 28px system-ui, sans-serif';
+  screenCtx.fillText(`${badge}: ${title}`, 32, 44);
+  screenCtx.fillStyle = '#f8fafc'; screenCtx.font = 'bold 34px system-ui, sans-serif';
+  screenCtx.fillText(subtitle, 36, 130);
+  screenCtx.fillStyle = '#cbd5e1'; screenCtx.font = '26px system-ui, sans-serif';
+  let line = '', y = 195;
+  for (const w of (body || '').split(/\s+/)) {
+    const test = line + w + ' ';
+    if (screenCtx.measureText(test).width > 940) { screenCtx.fillText(line, 36, y); line = w + ' '; y += 38; if (y > 520) break; }
+    else line = test;
+  }
+  screenCtx.fillText(line, 36, y);
+  screenTex.needsUpdate = true;
+}
+drawPresentationScreen({ title: 'CABANGILE AFRICAN STUDIOS', subtitle: 'Drama · Books · Education · News', body: 'Select a Studio mode or press Play Production.' });
+
+function buildPresentationScreen3D() {
+  disposeGroup(studioScreenGroup);
+  addBox(studioScreenGroup, 4.4, 2.55, 0.14, 0x1e293b, 0, 2.0, -2.55);
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.15, 2.3), new THREE.MeshBasicMaterial({ map: screenTex }));
+  screenMesh.position.set(0, 2.0, -2.47); studioScreenGroup.add(screenMesh);
+}
+buildPresentationScreen3D();
+
+function buildSolarSystem() {
+  disposeGroup(solarGroup);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+  sun.position.set(0, 1.85, -1.6); solarGroup.add(sun);
+  const planets = [
+    { r: 0.07, d: 0.65, c: 0x94a3b8, s: 1.8 },
+    { r: 0.11, d: 1.05, c: 0xf97316, s: 1.2 },
+    { r: 0.12, d: 1.48, c: 0x3b82f6, s: 0.85 },
+    { r: 0.18, d: 1.98, c: 0xd97706, s: 0.5 }
+  ];
+  solarGroup.userData.planets = planets.map(p => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 12, 10), makeMat(p.c));
+    solarGroup.add(m); return { ...p, mesh: m, angle: Math.random() * 6 };
+  });
+}
+buildSolarSystem();
+
+const props = { bookProp: null };
+let currentEnv = 'kitchen';
+function buildEnvironment(type = 'kitchen') {
+  currentEnv = type; disposeGroup(envGroup);
+  const floorColors = {
+    kitchen: 0x8b6b4a, news_studio: 0x1e293b, classroom: 0xb6a388, lecture: 0x5c3a21,
+    library: 0x4a3222, lab: 0xdbeafe, museum: 0x78350f, conference: 0x334155,
+    interview: 0x27272a, documentary: 0x3f6212
+  };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), makeMat(floorColors[type] || 0x555555, 0.9));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; envGroup.add(floor);
+  addBox(envGroup, 10, 3.8, 0.2, type === 'news_studio' ? 0x0f172a : 0xe8dcc8, 0, 1.9, -2.85);
+  if (type === 'kitchen') {
+    addBox(envGroup, 3.2, 0.88, 0.82, 0x6b4423, -2.1, 0.44, -2.28);
+    addBox(envGroup, 1.8, 0.08, 1.0, 0x8d5524, 0.55, 0.78, -0.45);
+    addBox(envGroup, 0.3, 0.04, 0.3, 0xd6d3c4, -2.1, 0.92, -2.22);
+    addBox(envGroup, 0.36, 0.08, 0.36, 0xb45309, 0.55, 0.86, -0.45);
+  } else if (type === 'news_studio') {
+    addBox(envGroup, 3.8, 0.95, 0.9, 0x111827, 0, 0.475, -0.65);
+    addBox(envGroup, 3.85, 0.08, 0.95, 0xf59e0b, 0, 0.96, -0.65);
+  } else {
+    addBox(envGroup, 2.6, 0.78, 0.85, 0x475569, 0, 0.39, -0.75);
+  }
+  props.bookProp = addBox(envGroup, 0.28, 0.05, 0.2, 0xfef3c7, 0, -5, 0);
+  props.bookProp.visible = false;
+  document.getElementById('hudStatus').textContent = `Ready · ${type.toUpperCase()}`;
+}
+
+// Characters & Auto-Fit
+const sceneCast = new Map();
+let libraryCache = [];
+const gltfLoader = new GLTFLoader();
+const fbxLoader = new FBXLoader();
+
+function measureAndAutoFit(entry, targetHeight = 1.70, reposition = false) {
+  entry.targetHeight = targetHeight;
+  entry.fitGroup.scale.set(1, 1, 1); entry.fitGroup.position.set(0, 0, 0);
+  const box = new THREE.Box3().setFromObject(entry.model);
+  const size = new THREE.Vector3(); box.getSize(size);
+  const scale = targetHeight / Math.max(0.001, size.y);
+  entry.fitGroup.scale.setScalar(scale);
+  const scaled = new THREE.Box3().setFromObject(entry.fitGroup);
+  entry.fitGroup.position.x -= (scaled.getCenter(new THREE.Vector3()).x - entry.root.position.x);
+  entry.fitGroup.position.z -= (scaled.getCenter(new THREE.Vector3()).z - entry.root.position.z);
+  entry.fitGroup.position.y -= scaled.min.y;
+  if (reposition) { entry.root.position.set((sceneCast.size - 2) * 0.9, 0, 0.35); entry.root.rotation.y = 0; }
+}
+
+function createProceduralActor(name, { skin, top, bottom, height, headwrap, voice }) {
+  const root = new THREE.Group(); const fitGroup = new THREE.Group(); const model = new THREE.Group();
+  root.add(fitGroup); fitGroup.add(model);
+  addBox(model, 0.14, 0.82, 0.15, bottom, -0.12, 0.41, 0);
+  addBox(model, 0.14, 0.82, 0.15, bottom, 0.12, 0.41, 0);
+  addBox(model, 0.38, 0.56, 0.22, top, 0, 1.16, 0);
+  const leftArm = new THREE.Group(); leftArm.position.set(-0.26, 1.38, 0);
+  addBox(leftArm, 0.11, 0.52, 0.11, skin, 0, -0.24, 0);
+  const rightArm = new THREE.Group(); rightArm.position.set(0.26, 1.38, 0);
+  addBox(rightArm, 0.11, 0.52, 0.11, skin, 0, -0.24, 0);
+  model.add(leftArm, rightArm);
+  const head = new THREE.Group(); head.position.set(0, 1.59, 0);
+  addBox(head, 0.28, 0.3, 0.28, skin, 0, 0, 0);
+  if (headwrap) addBox(head, 0.31, 0.12, 0.31, headwrap, 0, 0.15, 0);
+  addBox(head, 0.04, 0.035, 0.02, 0x111111, -0.06, 0.03, 0.145);
+  addBox(head, 0.04, 0.035, 0.02, 0x111111, 0.06, 0.03, 0.145);
+  const mouth = addBox(head, 0.08, 0.025, 0.02, 0x5a1a1a, 0, -0.06, 0.145);
+  model.add(head); scene.add(root);
+
+  const id = `builtin_${name.toLowerCase().replace(/\s+/g, '_')}`;
+  const entry = {
+    id, libraryId: id, name, source: 'Procedural', builtIn: true, role: 'Cast',
+    root, fitGroup, model, rig: { leftArm, rightArm, head, mouth },
+    mixer: null, clips: [], targetHeight: height,
+    state: { speaking: false }, voice
+  };
+  measureAndAutoFit(entry, height, false);
+  sceneCast.set(id, entry);
+  return entry;
+}
+
+const auntie = createProceduralActor('Auntie Bubbles', { skin: 0x7c4a2d, top: 0xd946ef, bottom: 0x4c1d95, height: 1.66, headwrap: 0xf59e0b, voice: { pitch: 235, formant: 1.18 } });
+auntie.root.position.set(-0.75, 0, -0.15);
+const uncle = createProceduralActor('Uncle Mdu', { skin: 0x6b3f26, top: 0x0ea5e9, bottom: 0x1e293b, height: 1.78, voice: { pitch: 122, formant: 0.84 } });
+uncle.root.position.set(1.25, 0, -0.15);
+let activePresenter = auntie;
+
+// Voice & Pitch Persistence
+const STORAGE_VOICE_KEY = 'cabangile_tts_voice_uri';
+const CHAR_VOICES_KEY = 'cabangile_char_voices_v1';
+const CHAR_PITCH_KEY = 'cabangile_char_pitch_v1';
+let characterVoiceMap = JSON.parse(localStorage.getItem(CHAR_VOICES_KEY) || '{}');
+let characterPitchMap = JSON.parse(localStorage.getItem(CHAR_PITCH_KEY) || '{}');
+
+const langSelectEl = document.getElementById('langSelect');
+const voiceSelectEl = document.getElementById('voiceSelect');
+const voiceEngineEl = document.getElementById('voiceEngineSelect');
+
+function getDefaultPitchForActor(actor) { return actor?.name?.toLowerCase().includes('uncle') ? 0.82 : 1.18; }
+function getCharacterPitch(actor) {
+  if (!actor) return 1.0;
+  const saved = characterPitchMap[actor.libraryId || actor.id];
+  return typeof saved === 'number' ? saved : getDefaultPitchForActor(actor);
+}
+function setCharacterPitch(actor, pitch) {
+  if (!actor) return;
+  characterPitchMap[actor.libraryId || actor.id] = pitch;
+  localStorage.setItem(CHAR_PITCH_KEY, JSON.stringify(characterPitchMap));
+}
+function getCharacterVoiceUri(actor) {
+  if (!actor) return '';
+  return characterVoiceMap[actor.libraryId] || characterVoiceMap[actor.id] || '';
+}
+function setCharacterVoiceUri(actor, uri) {
+  if (!actor) return;
+  const k = actor.libraryId || actor.id;
+  if (uri) characterVoiceMap[k] = uri; else delete characterVoiceMap[k];
+  localStorage.setItem(CHAR_VOICES_KEY, JSON.stringify(characterVoiceMap));
+}
+function getAvailableVoices() { return ('speechSynthesis' in window) ? speechSynthesis.getVoices() : []; }
+
+function pickVoiceForLine(langCode) {
+  const voices = getAvailableVoices();
+  if (!voices.length) return null;
+  if (voiceSelectEl.value) {
+    const exact = voices.find(v => v.voiceURI === voiceSelectEl.value);
+    if (exact) return exact;
+  }
+  const chain = langCode.toLowerCase().startsWith('zu') ? ['zu-za', 'zu', 'en-za', 'en'] : ['en-za', 'en-gb', 'en-us', 'en'];
+  for (const tag of chain) {
+    const hit = voices.find(v => v.lang.toLowerCase().startsWith(tag));
+    if (hit) return hit;
+  }
+  return voices[0];
+}
+
+function populateBrowserVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = getAvailableVoices();
+  const savedUri = localStorage.getItem(STORAGE_VOICE_KEY) || '';
+  const pref = langSelectEl.value === 'zu' ? 'zu' : 'en';
+  const sorted = [...voices].sort((a, b) => (a.lang.toLowerCase().startsWith(pref) ? 0 : 1) - (b.lang.toLowerCase().startsWith(pref) ? 0 : 1) || a.name.localeCompare(b.name));
+  voiceSelectEl.innerHTML = '';
+  const autoOpt = document.createElement('option'); autoOpt.value = ''; autoOpt.textContent = `Auto (Best ${pref === 'zu' ? 'isiZulu/ZA' : 'English/ZA'} fallback)`;
+  voiceSelectEl.appendChild(autoOpt);
+  for (const v of sorted) {
+    const opt = document.createElement('option'); opt.value = v.voiceURI; opt.textContent = `${v.name} (${v.lang})${v.localService ? ' · Local' : ''}`;
+    if (v.voiceURI === savedUri) opt.selected = true;
+    voiceSelectEl.appendChild(opt);
+  }
+  renderSceneCast();
+}
+voiceSelectEl.onchange = () => localStorage.setItem(STORAGE_VOICE_KEY, voiceSelectEl.value);
+langSelectEl.onchange = populateBrowserVoices;
+if ('speechSynthesis' in window) { populateBrowserVoices(); speechSynthesis.onvoiceschanged = populateBrowserVoices; }
+
+// Web Audio + Optional IndexedDB Voice Clips
+let audioCtx = null, audioDest = null, analyser = null, masterGain = null;
+const importedAudioBuffers = new Map();
+let activeVoiceSource = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC();
+    masterGain = audioCtx.createGain(); masterGain.gain.value = 1.6;
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 128;
+    audioDest = audioCtx.createMediaStreamDestination();
+    masterGain.connect(analyser); analyser.connect(audioCtx.destination); analyser.connect(audioDest);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+}
+
+async function storeImportedVoice(key, file) {
+  if (!file || !idb) return null;
+  ensureAudio();
+  const rawBuffer = await file.arrayBuffer();
+  const rec = { key, name: file.name, mimeType: file.type || 'audio/*', sizeBytes: rawBuffer.byteLength, updatedAt: Date.now(), buffer: rawBuffer };
+  await idbPut(STORE_VOICES, rec);
+  const audioBuf = await audioCtx.decodeAudioData(rawBuffer.slice(0));
+  const entry = { name: rec.name, buffer: audioBuf, sizeBytes: rec.sizeBytes };
+  importedAudioBuffers.set(key, entry);
+  updateGlobalVoiceUI(); renderSceneCast(); await updateStorageUsageBadge();
+  return entry;
+}
+
+async function deleteImportedVoice(key) {
+  importedAudioBuffers.delete(key);
+  if (idb) await idbDelete(STORE_VOICES, key);
+  updateGlobalVoiceUI(); renderSceneCast(); await updateStorageUsageBadge();
+}
+
+async function restoreImportedVoices() {
+  if (!idb) return;
+  const recs = await idbGetAll(STORE_VOICES);
+  if (!recs.length) { await updateStorageUsageBadge(); return; }
+  ensureAudio();
+  for (const rec of recs) {
+    if (!rec?.buffer) continue;
+    try {
+      const audioBuf = await audioCtx.decodeAudioData(rec.buffer.slice(0));
+      importedAudioBuffers.set(rec.key, { name: rec.name, buffer: audioBuf, sizeBytes: rec.sizeBytes || rec.buffer.byteLength });
+    } catch {}
+  }
+  updateGlobalVoiceUI(); renderSceneCast(); await updateStorageUsageBadge();
+}
+
+function getImportedVoiceForActor(actor) {
+  const k = actor?.libraryId || actor?.id;
+  if (k && importedAudioBuffers.has(k)) return importedAudioBuffers.get(k);
+  return importedAudioBuffers.get('GLOBAL') || null;
+}
+
+function updateGlobalVoiceUI() {
+  const g = importedAudioBuffers.get('GLOBAL');
+  const btn = document.getElementById('btnClearGlobalVoice');
+  if (!btn) return;
+  btn.textContent = g ? `Clear (${g.name.slice(0, 12)})` : 'Clear';
+  btn.title = g ? `Saved: ${g.name}` : 'No global voice clip saved';
+}
+
+function stopImportedVoice() {
+  if (activeVoiceSource) { try { activeVoiceSource.stop(); } catch {} activeVoiceSource.disconnect?.(); activeVoiceSource = null; }
+}
+
+function playAudioBuffer(entry, actor) {
+  return new Promise(resolve => {
+    ensureAudio(); stopImportedVoice();
+    const src = audioCtx.createBufferSource();
+    src.buffer = entry.buffer;
+    src.playbackRate.value = parseFloat(document.getElementById('rngRate').value) || 1.0;
+    src.detune.value = Math.max(-600, Math.min(600, (getCharacterPitch(actor) - 1.0) * 400));
+    src.connect(masterGain); activeVoiceSource = src;
+    let done = false;
+    const finish = () => { if (done) return; done = true; if (activeVoiceSource === src) activeVoiceSource = null; resolve(); };
+    src.onended = finish; src.start();
+    setTimeout(finish, (entry.buffer.duration / Math.max(0.5, src.playbackRate.value)) * 1000 + 250);
+  });
+}
+
+function speakRecordable(text, actor) {
+  return new Promise(resolve => {
+    ensureAudio();
+    const rate = parseFloat(document.getElementById('rngRate').value) || 1.0;
+    const p = actor?.voice || { pitch: 180, formant: 1.0 };
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const now = audioCtx.currentTime; let cur = now + 0.04;
+    words.forEach((w, i) => {
+      const dur = Math.max(0.11, Math.min(0.26, (w.length * 0.045) / rate));
+      const o1 = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      o1.type = 'sawtooth'; o1.frequency.setValueAtTime(p.pitch * (0.94 + Math.sin(i * 1.4) * 0.08), cur);
+      f.type = 'bandpass'; f.frequency.setValueAtTime(620 * p.formant, cur); f.Q.value = 3.0;
+      g.gain.setValueAtTime(0.0001, cur); g.gain.linearRampToValueAtTime(0.32, cur + 0.02); g.gain.exponentialRampToValueAtTime(0.001, cur + dur);
+      o1.connect(f); f.connect(g); g.connect(masterGain);
+      o1.start(cur); o1.stop(cur + dur + 0.02); cur += dur + 0.05;
+    });
+    setTimeout(resolve, Math.max(500, (cur - now) * 1000 + 120));
+  });
+}
+
+// Library & Cast UI
+async function parseModelFromBuffer(buffer, ext) {
+  const url = URL.createObjectURL(new Blob([buffer]));
+  try {
+    if (ext === 'fbx') { const fbx = await new Promise((res, rej) => fbxLoader.load(url, res, undefined, rej)); return { model: fbx, clips: fbx.animations || [] }; }
+    const gltf = await new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej));
+    return { model: gltf.scene, clips: gltf.animations || [] };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const ext = f.name.split('.').pop().toLowerCase();
+  const buffer = await f.arrayBuffer();
+  const name = document.getElementById('importName').value.trim() || f.name.replace(/\.[^.]+$/, '');
+  const targetHeight = PRESET_HEIGHTS[document.getElementById('importPreset').value] || 1.70;
+  const rec = { id: `lib_${Date.now()}`, name, ext, sizeBytes: buffer.byteLength, targetHeight, buffer };
+  await idbPut(STORE_CHARS, rec); await refreshLibraryUI(); await addLibraryCharacterToScene(rec.id); e.target.value = '';
+});
+
+async function addLibraryCharacterToScene(id) {
+  const rec = await idbGet(STORE_CHARS, id); if (!rec?.buffer) return;
+  const { model, clips } = await parseModelFromBuffer(rec.buffer, rec.ext);
+  const root = new THREE.Group(); const fitGroup = new THREE.Group(); root.add(fitGroup); fitGroup.add(model); scene.add(root);
+  const mixer = clips.length ? new THREE.AnimationMixer(model) : null;
+  const entry = {
+    id: `inst_${Date.now()}`, libraryId: rec.id, name: rec.name, source: rec.ext.toUpperCase(), builtIn: false, role: 'Presenter',
+    root, fitGroup, model, rig: null, mixer, clips, targetHeight: rec.targetHeight, state: { speaking: false }, voice: { pitch: 170, formant: 1.0 }
+  };
+  measureAndAutoFit(entry, rec.targetHeight, true);
+  if (mixer && clips[0]) mixer.clipAction(clips[0]).play();
+  sceneCast.set(entry.id, entry); renderSceneCast(); updateCountsHUD();
+}
+
+function updateCountsHUD() {
+  document.getElementById('libCountBtn').textContent = libraryCache.length;
+  document.getElementById('sceneCountBtn').textContent = sceneCast.size;
+  document.getElementById('hudCounts').textContent = `Chars: ${libraryCache.length} · Cast: ${sceneCast.size}`;
+  const sel = document.getElementById('presenterCharSelect'); sel.innerHTML = '';
+  sceneCast.forEach(e => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; sel.appendChild(o); });
+}
+
+async function refreshLibraryUI() {
+  libraryCache = await idbGetAll(STORE_CHARS);
+  updateCountsHUD(); await updateStorageUsageBadge();
+  const list = document.getElementById('libraryList'); list.innerHTML = '';
+  libraryCache.forEach(item => {
+    const d = document.createElement('div'); d.className = 'item-card';
+    d.innerHTML = `<div class="row" style="justify-content:space-between;"><strong>${item.name}</strong><span class="badge b-ACTION">${item.ext.toUpperCase()}</span></div>
+      <div class="row"><button class="primary" data-add>Add to Scene</button><button class="danger" data-del>Delete</button></div>`;
+    d.querySelector('[data-add]').onclick = () => addLibraryCharacterToScene(item.id);
+    d.querySelector('[data-del]').onclick = async () => { if (confirm(`Permanently delete ${item.name}?`)) { await idbDelete(STORE_CHARS, item.id); refreshLibraryUI(); } };
+    list.appendChild(d);
+  });
+}
+
+function renderSceneCast() {
+  const list = document.getElementById('castList'); if (!list) return;
+  list.innerHTML = '';
+  const voices = getAvailableVoices();
+  const pref = langSelectEl.value === 'zu' ? 'zu' : 'en';
+  const sorted = [...voices].sort((a, b) => (a.lang.toLowerCase().startsWith(pref) ? 0 : 1) - (b.lang.toLowerCase().startsWith(pref) ? 0 : 1) || a.name.localeCompare(b.name));
+
+  sceneCast.forEach(actor => {
+    const card = document.createElement('div'); card.className = 'item-card';
+    const top = document.createElement('div'); top.className = 'row'; top.style.justifyContent = 'space-between';
+    top.innerHTML = `<strong>${actor.name}</strong><span class="badge b-SCENE">${actor.role}</span>`;
+
+    const vRow = document.createElement('div'); vRow.className = 'row';
+    const sel = document.createElement('select'); sel.style.flex = '1';
+    const def = document.createElement('option'); def.value = ''; def.textContent = 'Default (Global / Auto fallback)'; sel.appendChild(def);
+    sorted.forEach(v => { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.appendChild(o); });
+    sel.value = getCharacterVoiceUri(actor);
+    sel.onchange = () => setCharacterVoiceUri(actor, sel.value);
+
+    const testBtn = document.createElement('button'); testBtn.textContent = 'Test';
+    testBtn.onclick = () => {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(`Sawubona, I am ${actor.name}.`);
+      const m = voices.find(v => v.voiceURI === sel.value) || pickVoiceForLine(langSelectEl.value === 'zu' ? 'zu-ZA' : 'en-ZA');
+      if (m) { u.voice = m; u.lang = m.lang; }
+      u.rate = parseFloat(document.getElementById('rngRate').value) || 1.0;
+      u.pitch = getCharacterPitch(actor);
+      speechSynthesis.speak(u);
+    };
+    vRow.append(sel, testBtn);
+
+    const pRow = document.createElement('label'); pRow.style.flexDirection = 'row'; pRow.style.alignItems = 'center'; pRow.style.gap = '8px';
+    const pLbl = document.createElement('span'); const initP = getCharacterPitch(actor); pLbl.textContent = `Pitch: ${initP.toFixed(2)}×`;
+    const pRng = document.createElement('input'); pRng.type = 'range'; pRng.min = '0.5'; pRng.max = '1.6'; pRng.step = '0.02'; pRng.value = String(initP); pRng.style.flex = '1';
+    pRng.oninput = () => { const v = parseFloat(pRng.value) || 1.0; pLbl.textContent = `Pitch: ${v.toFixed(2)}×`; setCharacterPitch(actor, v); };
+    pRow.append(pLbl, pRng);
+
+    const cRow = document.createElement('div'); cRow.className = 'row';
+    const cInp = document.createElement('input'); cInp.type = 'file'; cInp.accept = 'audio/*'; cInp.style.flex = '1';
+    const key = actor.libraryId || actor.id;
+    const savedClip = importedAudioBuffers.get(key);
+    const cBadge = document.createElement('span'); cBadge.className = 'badge b-VISUAL'; cBadge.textContent = savedClip ? savedClip.name.slice(0, 14) : 'No clip';
+    cInp.onchange = async e => { const f = e.target.files?.[0]; if (f) await storeImportedVoice(key, f); };
+    cRow.append(cInp, cBadge);
+    if (savedClip) {
+      const delC = document.createElement('button'); delC.className = 'ghost'; delC.textContent = '×'; delC.onclick = () => deleteImportedVoice(key);
+      cRow.append(delC);
+    }
+
+    card.append(top, vRow, pRow, cRow); list.appendChild(card);
+  });
+}
+
+document.getElementById('btnResetAllVoices').onclick = () => {
+  characterVoiceMap = {}; characterPitchMap = {};
+  localStorage.removeItem(CHAR_VOICES_KEY); localStorage.removeItem(CHAR_PITCH_KEY);
+  renderSceneCast();
+};
+
+voiceEngineEl.onchange = () => {
+  document.getElementById('importedVoiceRow').style.display = voiceEngineEl.value === 'IMPORTED_AUDIO' ? 'flex' : 'none';
+};
+document.getElementById('globalVoiceFile').onchange = async e => { const f = e.target.files?.[0]; if (f) await storeImportedVoice('GLOBAL', f); };
+document.getElementById('btnClearGlobalVoice').onclick = () => { deleteImportedVoice('GLOBAL'); document.getElementById('globalVoiceFile').value = ''; };
+
+// Scripts & Studio Generators
+let beats = [], activeBeatIdx = -1;
+function interpretScript(raw) {
+  const out = [];
+  for (const line of raw.split(/\n+/).map(l => l.trim()).filter(Boolean)) {
+    if (/^VISUAL:/i.test(line)) out.push({ type: 'VISUAL', char: 'Screen', text: line.replace(/^VISUAL:\s*/i, '') });
+    else {
+      const dlg = line.match(/^([A-Za-z][A-Za-z\s.'-]{1,30}):\s*(.+)$/);
+      if (dlg) out.push({ type: 'DIALOGUE', char: dlg[1].trim(), text: dlg[2].trim() });
+      else out.push({ type: 'ACTION', char: line.toLowerCase().includes('uncle') ? 'Uncle Mdu' : 'Auntie Bubbles', text: line });
+    }
+  }
+  return out;
+}
+function renderTimeline() {
+  const list = document.getElementById('timelineList'); list.innerHTML = '';
+  document.getElementById('beatCount').textContent = beats.length;
+  beats.forEach((b, i) => {
+    const d = document.createElement('div'); d.className = `item-card ${i === activeBeatIdx ? 'active' : ''}`;
+    d.innerHTML = `<div class="row" style="justify-content:space-between;"><span class="badge b-${b.type}">${b.type}</span><small>${b.char}</small></div><div>${b.text}</div>`;
+    list.appendChild(d);
+  });
+}
+
+document.getElementById('btnAssignPresenter').onclick = () => {
+  const actor = sceneCast.get(document.getElementById('presenterCharSelect').value) || auntie;
+  const role = document.getElementById('presenterRoleSelect').value;
+  actor.role = role; activePresenter = actor;
+  actor.root.position.set(-0.5, 0, -0.35); actor.root.rotation.y = 0;
+  document.getElementById('hudMode').textContent = `ROLE: ${role.toUpperCase()}`;
+  renderSceneCast();
+};
+
+document.getElementById('btnGenEdu').onclick = () => {
+  const subj = document.getElementById('eduSubject').value;
+  buildEnvironment('lecture'); document.getElementById('envSelect').value = 'lecture';
+  solarGroup.visible = subj === 'science';
+  const script = langSelectEl.value === 'zu'
+    ? `Auntie Bubbles: Namuhla sifunda nge-${subj} e-Cabangile Studio.\nVISUAL: Isifundo se-${subj} | Amaphuzu abalulekile | Qala la\nAuntie Bubbles: Ake sibuke isibonelo esicacile esikrinini.`
+    : `VISUAL: ${subj.toUpperCase()} LESSON | Visual Demonstration | Step-by-Step\nAuntie Bubbles: Welcome to Cabangile Studio. Today we explore ${subj} with clear visual examples.\nUncle Mdu: Let us break down the core idea and apply it in real life.`;
+  document.getElementById('scriptInput').value = script; beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('btnGenBook').onclick = () => {
+  const title = document.getElementById('bookTitle').value.trim() || 'Featured Book';
+  const passage = document.getElementById('bookPassage').value.trim() || 'Chapter 1: Storytelling preserves wisdom across generations.';
+  buildEnvironment('library'); document.getElementById('envSelect').value = 'library';
+  if (props.bookProp) props.bookProp.visible = true;
+  const script = `VISUAL: BOOK PRESENTATION | ${title} | Owned / Permitted Excerpt\nAuntie Bubbles: Today we introduce ${title}.\nAuntie Bubbles: ${passage}\nUncle Mdu: What practical lesson can learners take from this passage?`;
+  document.getElementById('scriptInput').value = script; beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('btnGenNews').onclick = () => {
+  const src = document.getElementById('newsSource').value.trim() || 'Supplied Source';
+  const date = document.getElementById('newsDate').value.trim() || '2026-12-28';
+  const breaking = document.getElementById('chkBreaking').checked;
+  const body = document.getElementById('newsArticle').value.trim() || 'Verify and paste factual report text here.';
+  buildEnvironment('news_studio'); document.getElementById('envSelect').value = 'news_studio';
+  const ticker = document.getElementById('tickerBar');
+  ticker.textContent = `${breaking ? 'BREAKING NEWS · ' : ''}${src} (${date}) · ${body}`;
+  ticker.className = `ticker-wrap ${breaking ? 'breaking' : ''}`; ticker.style.display = 'block';
+  const script = `VISUAL: ${breaking ? 'BREAKING NEWS' : 'NEWS DESK'} | ${src} · ${date} | ${body}\nAuntie Bubbles: Reporting from ${src} on ${date}. ${body}\nUncle Mdu: Let us separate verified facts from commentary as we follow this story.`;
+  document.getElementById('scriptInput').value = script; beats = interpretScript(script); renderTimeline();
+};
+
+document.getElementById('bookFile').onchange = async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  document.getElementById('bookTitle').value = f.name;
+  if (f.name.endsWith('.txt') || f.name.endsWith('.md')) document.getElementById('bookPassage').value = (await f.text()).slice(0, 600);
+};
+document.getElementById('newsImageFile').onchange = e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const img = new Image(); img.onload = () => drawPresentationScreen({ title: 'NEWS PHOTO', subtitle: f.name, body: 'Displayed on studio screen.', image: img });
+  img.src = URL.createObjectURL(f);
+};
+
+// Recording & FFmpeg
+let mediaRecorder = null, chunks = [], lastSavedFile = 'cabangile-film.webm';
+document.getElementById('btnStartRec').onclick = () => {
+  ensureAudio();
+  const v = canvas.captureStream(30).getVideoTracks();
+  const a = audioDest ? audioDest.stream.getAudioTracks() : [];
+  document.getElementById('badgeVTrack').textContent = `Video: ${v.length ? 'OK' : 'NO'}`;
+  document.getElementById('badgeATrack').textContent = `Audio: ${a.length ? 'OK' : 'NO'}`;
+  const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  chunks = [];
+  mediaRecorder = new MediaRecorder(new MediaStream([...v, ...a]), mime ? { mimeType: mime } : undefined);
+  mediaRecorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const ext = (mediaRecorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+    lastSavedFile = `cabangile-${Date.now()}.${ext}`;
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob(chunks, { type: mediaRecorder.mimeType || 'video/webm' }));
+    link.download = lastSavedFile; link.click();
+    document.getElementById('recStateBadge').textContent = 'Saved';
+    document.getElementById('btnStartRec').disabled = false; document.getElementById('btnStopRec').disabled = true;
+  };
+  mediaRecorder.start(250);
+  document.getElementById('recStateBadge').textContent = 'Recording';
+  document.getElementById('btnStartRec').disabled = true; document.getElementById('btnStopRec').disabled = false; document.getElementById('btnPauseRec').disabled = false;
+};
+document.getElementById('btnStopRec').onclick = () => mediaRecorder?.state !== 'inactive' && mediaRecorder?.stop();
+document.getElementById('btnPauseRec').onclick = () => { mediaRecorder?.pause(); document.getElementById('btnPauseRec').disabled = true; document.getElementById('btnResumeRec').disabled = false; };
+document.getElementById('btnResumeRec').onclick = () => { mediaRecorder?.resume(); document.getElementById('btnPauseRec').disabled = false; document.getElementById('btnResumeRec').disabled = true; };
+document.getElementById('btnTestAudio').onclick = async () => { await speakRecordable('Cabangile voice check.', auntie); };
+document.getElementById('btnShowFfmpeg').onclick = () => {
+  document.getElementById('ffmpegCmd').textContent = `ffmpeg -i ~/storage/downloads/${lastSavedFile} -c:v libx264 -pix_fmt yuv420p -crf 23 -c:a aac -movflags +faststart ~/storage/downloads/cabangile-film.mp4`;
+  document.getElementById('ffmpegModal').classList.add('open');
+};
+document.getElementById('btnCloseFfmpeg').onclick = () => document.getElementById('ffmpegModal').classList.remove('open');
+document.getElementById('btnCopyFfmpeg').onclick = () => navigator.clipboard?.writeText(document.getElementById('ffmpegCmd').textContent);
+
+// Playback
+let isPlaying = false, stopRequested = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function playFilm() {
+  if (isPlaying) return;
+  beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline();
+  isPlaying = true; stopRequested = false;
+  for (let i = 0; i < beats.length; i++) {
+    if (stopRequested) break; activeBeatIdx = i; renderTimeline();
+    const b = beats[i];
+    if (b.type === 'VISUAL') {
+      const [title, subtitle, body] = b.text.split('|').map(s => s.trim());
+      drawPresentationScreen({ title: title || 'VISUAL', subtitle: subtitle || '', body: body || '', breaking: document.getElementById('chkBreaking').checked });
+      await sleep(700);
+    } else if (b.type === 'DIALOGUE') {
+      const actor = Array.from(sceneCast.values()).find(e => e.name.toLowerCase() === b.char.toLowerCase()) || activePresenter;
+      actor.state.speaking = true;
+      const bar = document.getElementById('subtitleBar'); bar.innerHTML = `<strong>${b.char}:</strong> ${b.text}`; bar.style.display = 'block';
+      const engine = voiceEngineEl.value;
+      const importedClip = engine === 'IMPORTED_AUDIO' ? getImportedVoiceForActor(actor) : null;
+      if (importedClip) {
+        await playAudioBuffer(importedClip, actor);
+      } else if (engine === 'BROWSER_TTS' && 'speechSynthesis' in window) {
+        ensureAudio(); speechSynthesis.cancel();
+        const langCode = langSelectEl.value === 'zu' ? 'zu-ZA' : 'en-ZA';
+        const rate = parseFloat(document.getElementById('rngRate').value) || 1.0;
+        const assignedUri = getCharacterVoiceUri(actor);
+        const matched = (assignedUri && getAvailableVoices().find(v => v.voiceURI === assignedUri)) || pickVoiceForLine(langCode);
+        await new Promise(resolve => {
+          let done = false;
+          const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
+          const u = new SpeechSynthesisUtterance(b.text);
+          if (matched) { u.voice = matched; u.lang = matched.lang; } else u.lang = langCode;
+          u.rate = rate; u.pitch = getCharacterPitch(actor);
+          u.onend = finish; u.onerror = finish;
+          const timer = setTimeout(finish, Math.max(2500, b.text.length * 95 / rate));
+          speechSynthesis.speak(u);
+        });
+      } else {
+        await speakRecordable(b.text, actor);
+      }
+      actor.state.speaking = false; bar.style.display = 'none';
+    } else {
+      await sleep(700);
+    }
+  }
+  isPlaying = false;
+}
+
+// Render Loop
+const clock = new THREE.Clock(); const meterData = new Uint8Array(64);
+function loop() {
+  requestAnimationFrame(loop);
+  const wrap = canvas.parentElement;
+  if (canvas.width !== wrap.clientWidth || canvas.height !== wrap.clientHeight) {
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+    camera.aspect = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight)); camera.updateProjectionMatrix();
+  }
+  const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+  if (solarGroup.visible && solarGroup.userData.planets) {
+    solarGroup.userData.planets.forEach(p => {
+      p.angle += dt * p.s;
+      p.mesh.position.set(Math.cos(p.angle) * p.d, 1.85 + Math.sin(p.angle) * 0.2, -1.6 + Math.sin(p.angle) * p.d * 0.4);
+    });
+  }
+  sceneCast.forEach(e => {
+    e.mixer?.update(dt);
+    if (!e.rig) return;
+    e.rig.mouth.scale.y = e.state.speaking ? (0.8 + Math.abs(Math.sin(t * 16)) * 1.9) : 0.9;
+    e.rig.rightArm.rotation.x = e.state.speaking ? -0.45 + Math.sin(t * 3) * 0.15 : 0;
+  });
+  if (analyser) {
+    analyser.getByteFrequencyData(meterData);
+    document.getElementById('audioMeter').style.width = `${Math.min(100, Math.round((meterData.reduce((a, b) => a + b, 0) / meterData.length) * 1.4))}%`;
+  }
+  controls.update(); renderer.render(scene, camera);
+}
+
+// Tabs & Persistence
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(`tab-${b.dataset.tab}`).classList.add('active');
+});
+document.querySelectorAll('.subtab-btn').forEach(b => b.onclick = () => {
+  const g = b.dataset.group;
+  document.querySelectorAll(`.subtab-btn[data-group="${g}"]`).forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  if (g === 'studio') ['educate', 'book', 'news'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === b.dataset.subtab));
+  if (g === 'cast') ['library', 'scenecast'].forEach(id => document.getElementById(`sub-${id}`).classList.toggle('active', id === b.dataset.subtab));
+});
+document.getElementById('rngRate').oninput = e => document.getElementById('rateVal').textContent = `${parseFloat(e.target.value).toFixed(2)}×`;
+document.getElementById('scriptInput').value = DEFAULT_SCRIPT;
+document.getElementById('btnLoadDramaTest').onclick = () => { document.getElementById('scriptInput').value = DEFAULT_SCRIPT; beats = interpretScript(DEFAULT_SCRIPT); renderTimeline(); };
+document.getElementById('btnInterpret').onclick = () => { beats = interpretScript(document.getElementById('scriptInput').value); renderTimeline(); };
+document.getElementById('btnPlayFilm').onclick = playFilm;
+document.getElementById('btnStopFilm').onclick = () => { stopRequested = true; stopImportedVoice(); speechSynthesis?.cancel?.(); };
+document.getElementById('envSelect').onchange = e => buildEnvironment(e.target.value);
+document.getElementById('btnResetProps').onclick = () => buildEnvironment(currentEnv);
+document.getElementById('btnSaveFilm').onclick = () => localStorage.setItem('cabangile_film_v5', JSON.stringify({ script: document.getElementById('scriptInput').value, env: currentEnv }));
+document.getElementById('btnOpenFilm').onclick = () => {
+  const d = JSON.parse(localStorage.getItem('cabangile_film_v5') || 'null'); if (!d) return;
+  document.getElementById('scriptInput').value = d.script; buildEnvironment(d.env || 'kitchen'); beats = interpretScript(d.script); renderTimeline();
+};
+
+(async () => {
+  buildEnvironment('kitchen');
+  beats = interpretScript(DEFAULT_SCRIPT);
+  renderTimeline(); renderSceneCast(); updateCountsHUD();
+  await openDB(); await refreshLibraryUI(); await restoreImportedVoices();
+  loop();
+})();
+</script>
+</body>
+</html>
